@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Time Capsule — Letters for another day</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Pinyon+Script&family=Special+Elite&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/layout.css" />
+<link rel="stylesheet" href="css/components/buttons.css" />
+<link rel="stylesheet" href="css/components/envelope.css" />
+<link rel="stylesheet" href="css/home.css" />
+<link rel="stylesheet" href="css/legacy-compose.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="nav-wrap">
+    <a href="#" class="brand" onclick="TC.showView('home');return false;">
+      <span class="brand__emblem" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true">
+          <rect x="4" y="4" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1"/>
+          <line x1="4" y1="4" x2="36" y2="36" stroke="currentColor" stroke-width="0.5" opacity="0.35"/>
+          <line x1="36" y1="4" x2="4" y2="36" stroke="currentColor" stroke-width="0.5" opacity="0.35"/>
+          <text x="20" y="26" text-anchor="middle" font-family="IM Fell English SC, serif" font-size="13" fill="currentColor">TC</text>
+        </svg>
+      </span>
+      <span class="brand__name">Time Capsule</span>
+    </a>
+
+    <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="site-nav" aria-label="Main navigation">
+      <button class="nav-link is-active" type="button" data-view="home">Home</button>
+      <button class="nav-link" type="button" data-view="compose">Write</button>
+      <button class="nav-link" type="button" data-view="vault">The Vault</button>
+      <button class="nav-link" type="button" data-view="about">Colophon</button>
+    </nav>
+  </div>
+</header>
+
+<main class="stage">
+
+  <!-- HOME -->
+  <section id="view-home" class="view">
+
+    <div class="home-intro">
+      <div class="home-intro__copy">
+        <p class="home-intro__kicker">Est. 2026 · Kathmandu</p>
+        <h1 class="home-intro__title">Letters for another day.</h1>
+        <p class="home-intro__lede">
+          Sit down with a sheet of cream stock, say what must be said, and post it forward in time.
+          Nothing leaves this browser—no clerk, no ledger, no stranger reading over your shoulder.
+          When the date arrives, the letter is yours to open.
+        </p>
+        <div class="home-intro__actions">
+          <button class="btn btn--wax" type="button" onclick="TC.startNewLetter()">Compose a letter</button>
+          <button class="text-link" type="button" onclick="TC.showView('vault')">Visit the vault</button>
+        </div>
+      </div>
+
+      <button class="home-envelope" id="homeEnvelope" type="button" aria-label="Open the envelope and compose a letter">
+        <div class="env">
+          <div class="env__shell"></div>
+          <div class="env__liner" aria-hidden="true"></div>
+          <div class="env__flap" aria-hidden="true"></div>
+          <div class="env__seal" aria-hidden="true">TC</div>
+          <div class="env__address">
+            <span class="env__address-label">To:</span>
+            Myself, a year from now
+          </div>
+          <div class="env__stamp" aria-hidden="true">
+            <span class="env__stamp-mark">TC</span>
+            <span class="env__stamp-sub">NEPAL</span>
+          </div>
+          <div class="env__postmark" aria-hidden="true">
+            <span>KATHMANDU</span>
+            <span id="homePostmarkDate">—</span>
+          </div>
+        </div>
+      </button>
+    </div>
+
+    <div class="home-below">
+      <h2 class="home-section-label">How it works</h2>
+      <ol class="home-steps">
+        <li class="home-steps__item">
+          <p class="home-steps__num">I.</p>
+          <h3 class="home-steps__title">Write</h3>
+          <p class="home-steps__text">Put the day’s truth on paper—plain words, no audience but your future self.</p>
+        </li>
+        <li class="home-steps__item">
+          <p class="home-steps__num">II.</p>
+          <h3 class="home-steps__title">Seal</h3>
+          <p class="home-steps__text">Address the envelope, choose the day it may be opened, and press the wax shut.</p>
+        </li>
+        <li class="home-steps__item">
+          <p class="home-steps__num">III.</p>
+          <h3 class="home-steps__title">Wait</h3>
+          <p class="home-steps__text">The letter rests in your vault until the hour comes round again.</p>
+        </li>
+      </ol>
+
+      <div class="home-specimen">
+        <figure class="home-specimen__frame">
+          <p class="home-specimen__meta">
+            <strong>Written</strong> 2 October 2021<br />
+            <strong>Opened</strong> 2 October 2026
+          </p>
+          <blockquote class="home-specimen__body">
+            You were afraid the city would outgrow you. It did not. You are still here, still curious,
+            still willing to begin again. Keep the letter; keep the habit.
+          </blockquote>
+        </figure>
+        <p class="home-specimen__caption">A specimen opened after five years</p>
+      </div>
+
+      <p class="home-vault-line" id="homeVaultCount" aria-live="polite">
+        <strong>0</strong> letters are waiting in your vault.
+      </p>
+    </div>
+  </section>
+
+  <!-- COMPOSE (legacy layout — phase 2) -->
+  <section id="view-compose" class="view" hidden>
+    <div class="section-head">
+      <p class="section-head__kicker">A letter to keep</p>
+      <h2 class="section-head__title">Compose Your Letter</h2>
+      <div class="section-head__rule" aria-hidden="true">— · —</div>
+    </div>
+
+    <div class="compose">
+      <article class="paper" aria-label="Letter paper">
+        <div class="paper__head">
+          <span class="paper__date" id="paperDate">—</span>
+        </div>
+
+        <div class="paper__salutation">
+          <span>Dear</span>
+          <input type="text" id="recipientName" class="paper__hand" placeholder="future me" maxlength="40" autocomplete="off" aria-label="Recipient" />
+          <span>,</span>
+        </div>
+
+        <div class="paper__writing">
+          <textarea id="letterMessage" class="paper__body" placeholder="Write from the heart. There is no hurry…" maxlength="2000" aria-label="Letter content"></textarea>
+        </div>
+
+        <div class="paper__footer">
+          <span class="paper__counter"><span id="charCount">0</span> / 2000</span>
+          <div class="paper__signature">
+            <span>— </span>
+            <input type="text" id="senderName" class="paper__hand paper__hand--sign" placeholder="your name" maxlength="40" autocomplete="off" aria-label="Your name" />
+          </div>
+        </div>
+
+        <div class="postage" aria-hidden="true">
+          <div class="postage__stamp">
+            <div class="postage__stamp-inner">
+              <span class="postage__stamp-top">TIME CAPSULE</span>
+              <span class="postage__stamp-mark">TC</span>
+              <span class="postage__stamp-bottom">NEPAL</span>
+            </div>
+          </div>
+          <div class="postage__postmark">
+            <span class="postage__postmark-line">KATHMANDU</span>
+            <span class="postage__postmark-line" id="postmarkDate">— · —</span>
+            <span class="postage__postmark-line">GMT +5:45</span>
+          </div>
+        </div>
+      </article>
+
+      <aside class="desk">
+        <div class="tag-card">
+          <p class="tag-card__label">Opening Date</p>
+          <div class="presets" role="group" aria-label="Quick dates">
+            <button type="button" class="preset" data-months="1">+1 mo</button>
+            <button type="button" class="preset" data-months="6">+6 mo</button>
+            <button type="button" class="preset" data-months="12">+1 yr</button>
+            <button type="button" class="preset" data-months="60">+5 yr</button>
+          </div>
+          <input type="date" id="letterDate" class="date-input" aria-label="Opening date" />
+          <p class="arrival">Your letter arrives in <strong id="arrivalText">—</strong></p>
+        </div>
+
+        <div class="tag-card">
+          <p class="tag-card__label">Recipient</p>
+          <div class="recipient-toggle" role="group" aria-label="Recipient type">
+            <button type="button" class="recipient-btn is-active" data-recipient="self">To future me</button>
+            <button type="button" class="recipient-btn" data-recipient="other">To someone else</button>
+          </div>
+          <input type="email" id="recipientEmail" class="date-input recipient-email" placeholder="their@email.com" aria-label="Recipient email" hidden />
+        </div>
+
+        <div class="tag-card">
+          <p class="tag-card__label">A Memory</p>
+          <label class="photo-frame" for="photoInput">
+            <input type="file" id="photoInput" accept="image/*" hidden />
+            <span class="photo-frame__tape" aria-hidden="true"></span>
+            <img id="photoPreview" class="photo-frame__img" alt="" hidden />
+            <span class="photo-frame__text" id="photoText">Attach a photograph</span>
+          </label>
+        </div>
+
+        <div class="tag-card">
+          <p class="tag-card__label">Mood</p>
+          <div class="mood-chips" role="group" aria-label="Letter mood">
+            <button type="button" class="mood-chip" data-mood="hopeful">Hopeful</button>
+            <button type="button" class="mood-chip" data-mood="nostalgic">Nostalgic</button>
+            <button type="button" class="mood-chip" data-mood="grateful">Grateful</button>
+            <button type="button" class="mood-chip" data-mood="wistful">Wistful</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="seal-area">
+      <button id="sealBtn" class="seal-button" disabled type="button" aria-label="Seal your letter" title="Fill in recipient, date and letter to enable">
+        <span class="seal-button__wax" aria-hidden="true">
+          <span class="seal-button__wax-inner">TC</span>
+        </span>
+      </button>
+      <p class="seal-button__label">Seal Your Letter</p>
+      <p class="hint" id="sealHint">Fill in the recipient, date, and letter to seal.</p>
+    </div>
+  </section>
+
+  <section id="view-vault" class="view" hidden>
+    <div class="section-head">
+      <p class="section-head__kicker">The archive</p>
+      <h2 class="section-head__title">The Vault</h2>
+      <div class="section-head__rule" aria-hidden="true">— · —</div>
+    </div>
+    <div id="vaultList" class="vault-list" aria-live="polite"></div>
+  </section>
+
+  <section id="view-about" class="view" hidden>
+    <div class="section-head">
+      <p class="section-head__kicker">Colophon</p>
+      <h2 class="section-head__title">About This Desk</h2>
+      <div class="section-head__rule" aria-hidden="true">— · —</div>
+    </div>
+    <div class="prose">
+      <p>Time Capsule is a quiet, local-first workshop for writing letters to your future self. Nothing leaves your browser — no servers, no accounts, no tracking.</p>
+      <p>Write when you're happy. Write when you're lost. Choose a date in the future. Seal the letter with wax. Post it. Then wait. When the day arrives, your past self will be there waiting to speak.</p>
+      <p class="prose__sign">Set in IM Fell English. Sealed in Kathmandu.</p>
+    </div>
+  </section>
+
+  <section id="view-open" class="view" hidden>
+    <div class="open-intro" id="openIntro">
+      <p class="section-head__kicker">Your letter has arrived</p>
+      <div class="hero__divider" aria-hidden="true"><span class="hero__fleuron">·</span></div>
+      <h2 class="section-head__title" id="openIntroDate">—</h2>
+      <p class="open-intro__sub">A message from your past self.</p>
+      <button class="btn btn--wax" type="button" id="openEnvelopeBtn">Break the Seal</button>
+    </div>
+
+    <article class="letter-reveal" id="letterReveal" hidden>
+      <div class="letter-reveal__head">
+        <span>To: <strong id="openedRecipient"></strong></span>
+        <span>Sealed: <strong id="openedDate"></strong></span>
+      </div>
+      <div class="letter-reveal__body" id="openedMessage"></div>
+      <img id="openedPhoto" class="letter-reveal__photo" alt="" hidden />
+      <div class="letter-reveal__foot">
+        <button class="btn btn--tag" type="button" id="backToVaultBtn">Return to the Vault</button>
+      </div>
+    </article>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>Set in IM Fell English · Sealed in Kathmandu · Kept locally in your browser</p>
+</footer>
+
+<div id="sealOverlay" class="seal-overlay" hidden aria-hidden="true">
+  <div class="seal-overlay__stage">
+    <div class="seal-envelope">
+      <div class="seal-envelope__body"></div>
+      <div class="seal-envelope__flap"></div>
+      <div class="seal-envelope__wax"><span>TC</span></div>
+    </div>
+    <p class="seal-overlay__msg">Your letter has been sealed.</p>
+    <p class="seal-overlay__sub">Until the day it finds you again.</p>
+    <p class="seal-overlay__id" id="sealReceipt"></p>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="script.js"></script>
+</body>
+</html>

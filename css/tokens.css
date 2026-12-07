@@ -1,0 +1,39 @@
+/* ============================================================
+   TIME CAPSULE — Design tokens (Victorian stationer)
+   ============================================================ */
+:root {
+  /* Stock & surfaces */
+  --page:        #F2EAD8;
+  --paper:       #FBF6E8;
+
+  /* Ink */
+  --ink:         #1F2733;
+  --ink-soft:    #4A4F5A;
+
+  /* Accent — one per screen (oxblood wax) */
+  --wax:         #8B2A2E;
+  --wax-dark:    #5E181C;
+
+  /* Hairlines only */
+  --brass:       #A8812F;
+
+  /* Envelope liner */
+  --liner:       #23364A;
+
+  /* Rules */
+  --rule:        rgba(31, 39, 51, 0.18);
+
+  /* Typography families */
+  --f-body:      'IM Fell English', Georgia, serif;
+  --f-display:   'IM Fell English SC', Georgia, serif;
+  --f-script:    'Pinyon Script', cursive;
+  --f-typewriter:'Special Elite', 'Courier New', monospace;
+
+  /* Motion */
+  --ease:        cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur:         0.4s;
+
+  /* Layout */
+  --stage-max:   1200px;
+  --gutter:      clamp(20px, 4vw, 48px);
+}

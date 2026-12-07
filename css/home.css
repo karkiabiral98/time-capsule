@@ -1,0 +1,180 @@
+/* ============================================================
+   TIME CAPSULE — Home (editorial layout)
+   ============================================================ */
+
+.home-intro {
+  display: grid;
+  grid-template-columns: 1fr minmax(280px, 42%);
+  gap: clamp(32px, 6vw, 72px);
+  align-items: center;
+  margin-bottom: clamp(48px, 8vw, 88px);
+}
+
+.home-intro__kicker {
+  font-family: var(--f-display);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 20px;
+}
+
+.home-intro__title {
+  font-family: var(--f-body);
+  font-size: clamp(2.75rem, 5.5vw, 4.5rem);
+  line-height: 1.08;
+  max-width: 11ch;
+  margin-bottom: 24px;
+}
+
+.home-intro__lede {
+  font-size: 20px;
+  line-height: 1.7;
+  color: var(--ink);
+  max-width: 520px;
+  margin-bottom: 32px;
+}
+
+.home-intro__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 28px;
+}
+
+.home-below {
+  border-top: 1px solid var(--rule);
+  padding-top: clamp(40px, 6vw, 64px);
+}
+
+.home-section-label {
+  font-family: var(--f-display);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 28px;
+}
+
+/* How it works — numbered editorial list */
+.home-steps {
+  list-style: none;
+  max-width: 720px;
+  margin-bottom: clamp(48px, 8vw, 72px);
+}
+
+.home-steps__item {
+  padding: 28px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.home-steps__item:first-child {
+  border-top: 1px solid var(--rule);
+}
+
+.home-steps__num {
+  font-family: var(--f-display);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  margin-bottom: 8px;
+}
+
+.home-steps__title {
+  font-family: var(--f-body);
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.home-steps__text {
+  font-size: 18px;
+  color: var(--ink-soft);
+  max-width: 540px;
+}
+
+/* Specimen letter */
+.home-specimen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px 40px;
+  align-items: start;
+  margin-bottom: 40px;
+}
+
+.home-specimen__frame {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: clamp(28px, 4vw, 40px);
+  box-shadow: 0 8px 24px rgba(31, 39, 51, 0.06);
+  max-width: 640px;
+}
+
+.home-specimen__meta {
+  font-family: var(--f-typewriter);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+
+.home-specimen__meta strong {
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.home-specimen__body {
+  font-family: var(--f-body);
+  font-size: 19px;
+  line-height: 1.75;
+  color: var(--ink);
+}
+
+.home-specimen__body::first-letter {
+  float: left;
+  font-size: 3.2rem;
+  line-height: 0.85;
+  padding: 4px 12px 0 0;
+  color: var(--wax);
+}
+
+.home-specimen__caption {
+  font-family: var(--f-display);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  max-width: 200px;
+  padding-top: 8px;
+}
+
+.home-vault-line {
+  font-family: var(--f-body);
+  font-size: 18px;
+  color: var(--ink-soft);
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+
+.home-vault-line strong {
+  color: var(--ink);
+  font-weight: 400;
+}
+
+@media (max-width: 900px) {
+  .home-intro {
+    grid-template-columns: 1fr;
+  }
+
+  .home-intro__title {
+    max-width: none;
+  }
+
+  .home-specimen {
+    grid-template-columns: 1fr;
+  }
+
+  .home-specimen__caption {
+    max-width: none;
+  }
+}
