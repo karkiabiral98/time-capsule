@@ -5,17 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Time Capsule — Letters for another day</title>
 
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Pinyon+Script&family=Special+Elite&display=swap" rel="stylesheet" />
-
 <link rel="stylesheet" href="css/tokens.css" />
 <link rel="stylesheet" href="css/base.css" />
 <link rel="stylesheet" href="css/layout.css" />
 <link rel="stylesheet" href="css/components/buttons.css" />
 <link rel="stylesheet" href="css/components/envelope.css" />
 <link rel="stylesheet" href="css/home.css" />
-<link rel="stylesheet" href="css/legacy-compose.css" />
+<link rel="stylesheet" href="css/components/compose.css" />
+<link rel="stylesheet" href="css/components/vault.css" />
+<link rel="stylesheet" href="css/components/open.css" />
+<link rel="stylesheet" href="css/components/overlay.css" />
 </head>
 <body>
 
@@ -27,7 +26,7 @@
           <rect x="4" y="4" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1"/>
           <line x1="4" y1="4" x2="36" y2="36" stroke="currentColor" stroke-width="0.5" opacity="0.35"/>
           <line x1="36" y1="4" x2="4" y2="36" stroke="currentColor" stroke-width="0.5" opacity="0.35"/>
-          <text x="20" y="26" text-anchor="middle" font-family="IM Fell English SC, serif" font-size="13" fill="currentColor">TC</text>
+          <text x="20" y="26" text-anchor="middle" font-family="'Fraunces', Georgia, serif" font-size="13" fill="currentColor">TC</text>
         </svg>
       </span>
       <span class="brand__name">Time Capsule</span>
@@ -53,7 +52,7 @@
 
     <div class="home-intro">
       <div class="home-intro__copy">
-        <p class="home-intro__kicker">Est. 2026 · Kathmandu</p>
+        <p class="home-intro__kicker">Est. 2016 · Kathmandu</p>
         <h1 class="home-intro__title">Letters for another day.</h1>
         <p class="home-intro__lede">
           Sit down with a sheet of cream stock, say what must be said, and post it forward in time.
@@ -111,8 +110,8 @@
       <div class="home-specimen">
         <figure class="home-specimen__frame">
           <p class="home-specimen__meta">
-            <strong>Written</strong> 2 October 2021<br />
-            <strong>Opened</strong> 2 October 2026
+            <strong>Written</strong> five years earlier, the same month<br />
+            <strong>Opened</strong> this morning, on the desk
           </p>
           <blockquote class="home-specimen__body">
             You were afraid the city would outgrow you. It did not. You are still here, still curious,
@@ -148,12 +147,38 @@
           <span>,</span>
         </div>
 
+        <div class="paper__subject">
+          <span class="paper__subject-label">Subject <span class="paper__subject-opt">optional</span></span>
+          <input type="text" id="letterSubject" class="paper__hand paper__hand--subject" placeholder="a line to help you find it later" maxlength="80" autocomplete="off" aria-label="Subject (optional)" />
+        </div>
+
+        <div class="tag-card">
+          <p class="tag-card__label">Deliver on</p>
+          <div class="presets" role="group" aria-label="Quick dates">
+            <button type="button" class="preset" data-months="1">+1 mo</button>
+            <button type="button" class="preset" data-months="6">+6 mo</button>
+            <button type="button" class="preset" data-months="12">+1 yr</button>
+            <button type="button" class="preset" data-months="60">+5 yr</button>
+          </div>
+          <input type="date" id="letterDate" class="date-input" aria-label="Delivery date" />
+          <p class="arrival">Your letter arrives in <strong id="arrivalText">—</strong></p>
+        </div>
+
         <div class="paper__writing">
           <textarea id="letterMessage" class="paper__body" placeholder="Write from the heart. There is no hurry…" maxlength="2000" aria-label="Letter content"></textarea>
         </div>
 
+        <div class="paper__memory">
+          <label class="memory" for="photoInput">
+            <span class="memory__label">Enclose a photograph <span class="memory__opt">optional</span></span>
+            <input type="file" id="photoInput" accept="image/*" hidden aria-label="Photograph to enclose" />
+            <span class="memory__cue" id="photoText">Attach a photograph</span>
+          </label>
+          <img id="photoPreview" class="memory__preview" alt="" hidden />
+        </div>
+
         <div class="paper__footer">
-          <span class="paper__counter"><span id="charCount">0</span> / 2000</span>
+          <span class="paper__counter"><span id="wordCount">0</span> words</span>
           <div class="paper__signature">
             <span>— </span>
             <input type="text" id="senderName" class="paper__hand paper__hand--sign" placeholder="your name" maxlength="40" autocomplete="off" aria-label="Your name" />
@@ -176,48 +201,6 @@
         </div>
       </article>
 
-      <aside class="desk">
-        <div class="tag-card">
-          <p class="tag-card__label">Opening Date</p>
-          <div class="presets" role="group" aria-label="Quick dates">
-            <button type="button" class="preset" data-months="1">+1 mo</button>
-            <button type="button" class="preset" data-months="6">+6 mo</button>
-            <button type="button" class="preset" data-months="12">+1 yr</button>
-            <button type="button" class="preset" data-months="60">+5 yr</button>
-          </div>
-          <input type="date" id="letterDate" class="date-input" aria-label="Opening date" />
-          <p class="arrival">Your letter arrives in <strong id="arrivalText">—</strong></p>
-        </div>
-
-        <div class="tag-card">
-          <p class="tag-card__label">Recipient</p>
-          <div class="recipient-toggle" role="group" aria-label="Recipient type">
-            <button type="button" class="recipient-btn is-active" data-recipient="self">To future me</button>
-            <button type="button" class="recipient-btn" data-recipient="other">To someone else</button>
-          </div>
-          <input type="email" id="recipientEmail" class="date-input recipient-email" placeholder="their@email.com" aria-label="Recipient email" hidden />
-        </div>
-
-        <div class="tag-card">
-          <p class="tag-card__label">A Memory</p>
-          <label class="photo-frame" for="photoInput">
-            <input type="file" id="photoInput" accept="image/*" hidden />
-            <span class="photo-frame__tape" aria-hidden="true"></span>
-            <img id="photoPreview" class="photo-frame__img" alt="" hidden />
-            <span class="photo-frame__text" id="photoText">Attach a photograph</span>
-          </label>
-        </div>
-
-        <div class="tag-card">
-          <p class="tag-card__label">Mood</p>
-          <div class="mood-chips" role="group" aria-label="Letter mood">
-            <button type="button" class="mood-chip" data-mood="hopeful">Hopeful</button>
-            <button type="button" class="mood-chip" data-mood="nostalgic">Nostalgic</button>
-            <button type="button" class="mood-chip" data-mood="grateful">Grateful</button>
-            <button type="button" class="mood-chip" data-mood="wistful">Wistful</button>
-          </div>
-        </div>
-      </aside>
     </div>
 
     <div class="seal-area">
@@ -249,7 +232,7 @@
     <div class="prose">
       <p>Time Capsule is a quiet, local-first workshop for writing letters to your future self. Nothing leaves your browser — no servers, no accounts, no tracking.</p>
       <p>Write when you're happy. Write when you're lost. Choose a date in the future. Seal the letter with wax. Post it. Then wait. When the day arrives, your past self will be there waiting to speak.</p>
-      <p class="prose__sign">Set in IM Fell English. Sealed in Kathmandu.</p>
+      <p class="prose__sign">Set in Fraunces and Newsreader. Sealed in Kathmandu.</p>
     </div>
   </section>
 
@@ -278,7 +261,7 @@
 </main>
 
 <footer class="site-footer">
-  <p>Set in IM Fell English · Sealed in Kathmandu · Kept locally in your browser</p>
+  <p>Set in Fraunces &amp; Newsreader · Sealed in Kathmandu · Kept locally in your browser</p>
 </footer>
 
 <div id="sealOverlay" class="seal-overlay" hidden aria-hidden="true">
@@ -296,6 +279,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+<script src="lib/image.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

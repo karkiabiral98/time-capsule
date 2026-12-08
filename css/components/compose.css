@@ -1,0 +1,505 @@
+﻿/* ============================================================
+   TIME CAPSULE — Compose (Write) view
+   Job: the letter sheet on the quiet print-studio desk.
+   Centred cream stock, printed mono micro labels, hairline
+   underlines that darken to ink on focus, the Deliver-on
+   field group, the postage mark, and the wax seal-press.
+   Migrated to the print-studio system in step 5; the
+   legacy dark-page overrides (legacy-compose.css) were
+   deleted with this rewrite.
+   ============================================================ */
+
+.compose {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+/* ---------- The sheet ---------- */
+.paper {
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 56px 64px;
+  box-shadow:
+    0 1px 2px rgba(34, 52, 74, 0.05),
+    0 4px 10px rgba(34, 52, 74, 0.06),
+    0 18px 40px rgba(34, 52, 74, 0.07);
+}
+
+.paper__head {
+  margin-bottom: 36px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--f-label);
+  font-size: var(--type-label);
+  letter-spacing: var(--label-track);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* ---------- Printed fields ----------
+   A printed field is a mono micro label above a hairline;
+   the field itself is a single underline that darkens to
+   ink on focus. No boxes, no fills, no floating labels. */
+.paper__salutation {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-family: var(--f-body);
+  font-size: 1.15rem;
+  color: var(--ink);
+  margin-bottom: 20px;
+}
+
+.paper__hand {
+  flex: 0 1 260px;
+  min-width: 140px;
+  font-family: var(--f-body);
+  font-size: 1.15rem;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--rule);
+  padding: 2px 4px;
+  outline: none;
+}
+
+.paper__hand::placeholder {
+  font-family: var(--f-label);
+  font-size: var(--type-label);
+  letter-spacing: var(--label-track);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  opacity: 0.6;
+}
+
+.paper__hand:focus { border-bottom-color: var(--ink); }
+
+.paper__subject { margin-bottom: 24px; }
+
+.paper__subject-label {
+  display: block;
+  font-family: var(--f-label);
+  font-size: var(--type-label);
+  letter-spacing: var(--label-track);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+
+.paper__subject-opt {
+  text-transform: lowercase;
+  opacity: 0.6;
+}
+
+.paper__hand--subject {
+  display: block;
+  width: 100%;
+  flex: none;
+  min-width: 0;
+}
+
+/* ---------- Deliver on (printed field group) ---------- */
+.tag-card {
+  margin: 0 0 24px;
+  display: grid;
+  gap: 12px;
+}
+
+.tag-card__label {
+  font-family: var(--f-label);
+  font-size: var(--type-label);
+  letter-spacing: var(--label-track);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.preset {
+  font-family: var(--f-label);
+  font-size: var(--type-label);
+  letter-spacing: var(--label-track);
+  text-transform: uppercase;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--rule);
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.preset:hover { border-color: var(--ink); }
+
+.preset.is-active {
+  background: var(--burgundy);
+  border-color: var(--burgundy-deep);
+  color: var(--paper);
+}
+
+/* Native date input — the mobile picker is kept; only the
+   underline and type are styled. */
+.date-input {
+  width: 100%;
+  font-family: var(--f-label);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--rule);
+  padding: 6px 2px;
+  outline: none;
+}
+
+.date-input:focus { border-bottom-color: var(--ink); }
+
+.arrival {
+  font-family: var(--f-body);
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.arrival strong { color: var(--ink); font-weight: 600; }
+
+.arrival.is-error { color: var(--burgundy); }
+.arrival.is-error strong { color: var(--burgundy); }
+
+/* ---------- The letter body ---------- */
+.paper__writing { margin: 0 0 8px; }
+
+.paper__body {
+  display: block;
+  width: 100%;
+  min-height: 280px;
+  font-family: var(--f-body);
+  font-size: 1.125rem;
+  line-height: 1.65;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+}
+
+.paper__body::placeholder {
+  font-family: var(--f-label);
+  font-size: var(--type-label);
+  letter-spacing: var(--label-track);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  opacity: 0.6;
+}
+
+/* ---------- Enclosed photograph (printed field, optional) ----------
+   A mono micro label with a hairline, like every other printed
+   field; when a photo is attached, a small cream-frame preview
+   sits above the signature line. */
+.paper__memory { margin: 0 0 8px; }
+
+.memory {
+  display: grid;
+  gap: 4px;
+  font-family: var(--f-label);
+  font-size: var(--type-label);
+  letter-spacing: var(--label-track);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+}
+
+.memory:hover { color: var(--ink); }
+.memory:hover { border-bottom-color: var(--ink); }
+
+.memory__opt {
+  text-transform: lowercase;
+  opacity: 0.6;
+}
+
+.memory__cue { color: var(--ink-soft); }
+.memory:has(input:checked) .memory__cue { color: var(--ink); }
+
+.memory__preview {
+  display: block;
+  width: 128px;
+  max-height: 128px;
+  object-fit: cover;
+  margin: 14px 0 0;
+  border: 4px solid var(--paper);
+  outline: 1px solid var(--rule);
+  box-shadow: 0 1px 2px rgba(34, 52, 74, 0.10);
+}
+
+.memory:focus-within .memory__label { color: var(--ink); }
+
+/* ---------- Footer: word count (bottom-left) + signature ---------- */
+.paper__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+
+.paper__counter {
+  font-family: var(--f-label);
+  font-size: var(--type-label);
+  letter-spacing: var(--label-track);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.paper__signature {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--f-body);
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+
+.paper__hand--sign { min-width: 120px; }
+
+/* ---------- Postage mark (decorative, ink on cream) ---------- */
+.postage {
+  position: absolute;
+  top: 28px;
+  right: 28px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.postage__stamp {
+  position: relative;
+  width: 84px;
+  height: 98px;
+  padding: 4px;
+  background: var(--paper);
+  -webkit-mask:
+    radial-gradient(circle at 0 0, transparent 4px, #000 4.5px) top left,
+    radial-gradient(circle at 100% 0, transparent 4px, #000 4.5px) top right,
+    radial-gradient(circle at 0 100%, transparent 4px, #000 4.5px) bottom left,
+    radial-gradient(circle at 100% 100%, transparent 4px, #000 4.5px) bottom right;
+  -webkit-mask-size: 51% 51%;
+  -webkit-mask-repeat: no-repeat;
+  mask:
+    radial-gradient(circle at 0 0, transparent 4px, #000 4.5px) top left,
+    radial-gradient(circle at 100% 0, transparent 4px, #000 4.5px) top right,
+    radial-gradient(circle at 0 100%, transparent 4px, #000 4.5px) bottom left,
+    radial-gradient(circle at 100% 100%, transparent 4px, #000 4.5px) bottom right;
+  mask-size: 51% 51%;
+  mask-repeat: no-repeat;
+  transform: rotate(2deg);
+  box-shadow: 0 1px 2px rgba(34, 52, 74, 0.10);
+}
+
+.postage__stamp-inner {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--ink-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 6px;
+}
+
+.postage__stamp-top {
+  font-family: var(--f-label);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--ink-soft);
+  text-align: center;
+  line-height: 1.3;
+}
+
+.postage__stamp-mark {
+  font-family: var(--f-display);
+  font-weight: 300;
+  font-size: 16px;
+  letter-spacing: 0.1em;
+  color: var(--burgundy);
+}
+
+.postage__stamp-bottom {
+  font-family: var(--f-label);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--ink-soft);
+}
+
+.postage__postmark {
+  border: 1px solid var(--ink-soft);
+  border-radius: 50%;
+  width: 92px;
+  height: 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.55;
+  transform: rotate(-8deg);
+  margin-top: 10px;
+  margin-left: -36px;
+  font-family: var(--f-label);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  line-height: 1.6;
+  text-align: center;
+}
+
+.postage__postmark-line { display: block; }
+
+/* ---------- The seal-press ---------- */
+.seal-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin: 56px auto 0;
+  max-width: 340px;
+  text-align: center;
+}
+
+.seal-button {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #A0353A 0%, var(--burgundy) 45%, var(--burgundy-deep) 100%);
+  box-shadow:
+    0 1px 2px rgba(34, 52, 74, 0.08),
+    0 4px 10px rgba(34, 52, 74, 0.10),
+    inset 0 2px 3px rgba(246, 240, 228, 0.25),
+    inset 0 -3px 6px rgba(34, 52, 74, 0.35);
+  transition: transform var(--dur) var(--ease);
+}
+
+/* The raised rim of the wax disc */
+.seal-button::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(246, 240, 228, 0.35);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.seal-button__wax {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.seal-button__wax-inner {
+  font-family: var(--f-display);
+  font-weight: 300;
+  font-size: 22px;
+  letter-spacing: 0.14em;
+  color: rgba(246, 240, 228, 0.85);
+}
+
+.seal-button:hover:not(:disabled) { transform: scale(1.04); }
+.seal-button:active:not(:disabled) { transform: scale(0.94); }
+
+.seal-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.seal-button:focus-visible {
+  outline: 2px solid var(--burgundy);
+  outline-offset: 2px;
+}
+
+.seal-button__label {
+  font-family: var(--f-label);
+  font-size: var(--type-label);
+  letter-spacing: var(--label-track);
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.hint {
+  font-family: var(--f-body);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* ---------- Keyboard focus in the Write view ----------
+   2px burgundy ring, 2px offset — never a glow. */
+#view-compose input:focus-visible,
+#view-compose textarea:focus-visible {
+  outline: 2px solid var(--burgundy);
+  outline-offset: 2px;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 900px) {
+  .paper { padding: 44px 32px; }
+
+  .postage {
+    top: 18px;
+    right: 18px;
+    transform: scale(0.85);
+    transform-origin: top right;
+  }
+}
+
+@media (max-width: 560px) {
+  /* 375px class: 24px padding, every field full width,
+     the seal area spans the sheet, no horizontal overflow. */
+  .paper { padding: 24px; }
+
+  .postage {
+    top: 14px;
+    right: 14px;
+    transform: scale(0.7);
+  }
+
+  .paper__hand--subject { width: 100%; }
+
+  .paper__salutation .paper__hand {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .paper__footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .paper__signature {
+    width: 100%;
+  }
+
+  .paper__hand--sign {
+    flex: 1 1 140px;
+    min-width: 120px;
+  }
+
+  .seal-area {
+    max-width: none;
+    margin-top: 40px;
+  }
+}

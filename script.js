@@ -10,16 +10,12 @@
   ---------------------------------------------------------- */
   const STORAGE_KEY = 'timeCapsules';
   const DRAFT_KEY   = 'timeCapsuleDraft';
-  const MAX_IMAGE_WIDTH = 640;
-  const IMAGE_QUALITY   = 0.7;
 
   /* ----------------------------------------------------------
      STATE
   ---------------------------------------------------------- */
   const state = {
     currentPhotoDataUrl: null,
-    recipientType: 'self',
-    moods: [],
     countdownTimers: new Map(),
   };
 
@@ -40,11 +36,10 @@
     el.postmarkDate   = document.getElementById('postmarkDate');
     el.paperDate      = document.getElementById('paperDate');
     el.recipient      = document.getElementById('recipientName');
-    el.recipientEmail = document.getElementById('recipientEmail');
-    el.recipientBtns  = document.querySelectorAll('.recipient-btn');
+    el.subject        = document.getElementById('letterSubject');
     el.sender         = document.getElementById('senderName');
     el.message        = document.getElementById('letterMessage');
-    el.charCount      = document.getElementById('charCount');
+    el.wordCount      = document.getElementById('wordCount');
     el.letterDate     = document.getElementById('letterDate');
     el.arrivalText    = document.getElementById('arrivalText');
     el.arrivalBlock   = document.querySelector('.arrival');
@@ -52,7 +47,6 @@
     el.photoInput     = document.getElementById('photoInput');
     el.photoPreview   = document.getElementById('photoPreview');
     el.photoText      = document.getElementById('photoText');
-    el.moodChips      = document.querySelectorAll('.mood-chip');
     el.sealBtn        = document.getElementById('sealBtn');
     el.sealHint       = document.getElementById('sealHint');
     el.vaultList      = document.getElementById('vaultList');
@@ -98,10 +92,18 @@
     });
   }
 
-  function todayISO() {
+  function localDateISO(offsetDays) {
     const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    return d.toISOString().split('T')[0];
+    d.setDate(d.getDate() + (offsetDays || 0));
+    const y   = d.getFullYear();
+    const m   = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function countWords(text) {
+    const m = String(text).trim().split(/\s+/);
+    return m.length && m[0] !== '' ? m.length : 0;
   }
 
   function uid() {
@@ -212,24 +214,29 @@
      COMPOSE INITIALISATION
   ---------------------------------------------------------- */
   function initCompose() {
-    el.letterDate.min = todayISO();
+    el.letterDate.min = localDateISO(1); // deliver-on: earliest tomorrow
     updatePaperDate();
     updatePostmarkDate();
 
-    // Character count
+    // Live word count
     el.message.addEventListener('input', () => {
-      el.charCount.textContent = el.message.value.length;
+      el.wordCount.textContent = countWords(el.message.value);
       checkSealReady();
       saveDraft();
     });
 
-    el.recipient.addEventListener('input', checkSealReady);
-    el.sender.addEventListener('input', checkSealReady);
+    el.recipient.addEventListener('input', () => { checkSealReady(); saveDraft(); });
+    el.sender.addEventListener('input', () => { checkSealReady(); saveDraft(); });
+    el.subject.addEventListener('input', saveDraft); // optional — never blocks sealing
+
+    // Enclosed photograph (EXIF stripped)
+    el.photoInput.addEventListener('change', handlePhotoUpload);
 
     // Date change
     el.letterDate.addEventListener('change', () => {
       updateArrivalText();
       checkSealReady();
+      saveDraft();
       el.presets.forEach(p => p.classList.remove('is-active'));
     });
 
@@ -239,43 +246,11 @@
         const months = parseInt(btn.dataset.months, 10);
         const d = new Date();
         d.setMonth(d.getMonth() + months);
-        el.letterDate.value = d.toISOString().split('T')[0];
+        el.letterDate.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         updateArrivalText();
         checkSealReady();
         el.presets.forEach(p => p.classList.remove('is-active'));
         btn.classList.add('is-active');
-      });
-    });
-
-    // Photo
-    el.photoInput.addEventListener('change', handlePhotoUpload);
-
-    // Recipient toggle
-    el.recipientBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        el.recipientBtns.forEach(b => b.classList.remove('is-active'));
-        btn.classList.add('is-active');
-        state.recipientType = btn.dataset.recipient;
-        if (state.recipientType === 'other') {
-          el.recipientEmail.hidden = false;
-        } else {
-          el.recipientEmail.hidden = true;
-          el.recipientEmail.value = '';
-        }
-        checkSealReady();
-      });
-    });
-
-    // Mood chips
-    el.moodChips.forEach(chip => {
-      chip.addEventListener('click', () => {
-        chip.classList.toggle('is-active');
-        const mood = chip.dataset.mood;
-        if (state.moods.includes(mood)) {
-          state.moods = state.moods.filter(m => m !== mood);
-        } else {
-          state.moods.push(mood);
-        }
       });
     });
 
@@ -407,12 +382,11 @@
     try {
       const draft = {
         recipient: el.recipient.value,
-        sender: el.sender.value,
-        message: el.message.value,
-        date: el.letterDate.value,
-        photo: state.currentPhotoDataUrl,
-        moods: state.moods,
-        recipientType: state.recipientType,
+        sender:    el.sender.value,
+        subject:   el.subject.value,
+        message:   el.message.value,
+        date:      el.letterDate.value,
+        photo:     state.currentPhotoDataUrl,
       };
       localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
     } catch (_) {}
@@ -428,9 +402,10 @@
       // Only restore if fields are empty (don't clobber user input)
       if (!el.recipient.value && d.recipient) el.recipient.value = d.recipient;
       if (!el.sender.value && d.sender) el.sender.value = d.sender;
+      if (!el.subject.value && d.subject) el.subject.value = d.subject;
       if (!el.message.value && d.message) {
         el.message.value = d.message;
-        el.charCount.textContent = d.message.length;
+        el.wordCount.textContent = countWords(d.message);
       }
       if (!el.letterDate.value && d.date) el.letterDate.value = d.date;
       if (d.photo && !state.currentPhotoDataUrl) {
@@ -438,17 +413,6 @@
         el.photoPreview.src = d.photo;
         el.photoPreview.hidden = false;
         el.photoText.textContent = 'Change photograph';
-      }
-      if (Array.isArray(d.moods)) {
-        state.moods = d.moods;
-        el.moodChips.forEach(c => {
-          if (d.moods.includes(c.dataset.mood)) c.classList.add('is-active');
-        });
-      }
-      if (d.recipientType === 'other') {
-        state.recipientType = 'other';
-        el.recipientBtns.forEach(b => b.classList.toggle('is-active', b.dataset.recipient === 'other'));
-        el.recipientEmail.hidden = false;
       }
       updateArrivalText();
     } catch (_) {}
@@ -459,20 +423,27 @@
   }
 
   /* ----------------------------------------------------------
-     PHOTO HANDLING
+     v2 IDEAS (still not built — see TASKS.md P2):
+       1. mood tags on each letter
+       2. letters to someone else, delivered by email
+     (photo memory was built in P2: attach + EXIF-strip above)
+  ---------------------------------------------------------- */
+
+  /* ----------------------------------------------------------
+     PHOTO — attach a memory, EXIF-stripped
+     The image is redrawn onto a canvas and re-encoded as
+     JPEG. A canvas never carries the file's EXIF block, so
+     geolocation, camera model and timestamps do not travel
+     with the letter.
   ---------------------------------------------------------- */
   function handlePhotoUpload(e) {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      showToast('Only photographic memories, please.');
-      el.photoInput.value = '';
-      return;
-    }
-    if (file.size > 8 * 1024 * 1024) {
-      showToast('That image is too large (max 8 MB).');
-      el.photoInput.value = '';
+    const check = window.TCImage.acceptedImage(file.type, file.size);
+    if (!check.ok) {
+      showToast(check.reason);
+      e.target.value = '';
       return;
     }
 
@@ -480,18 +451,14 @@
     reader.onload = (ev) => {
       const img = new Image();
       img.onload = () => {
+        const size = window.TCImage.computeResize(img.width, img.height);
         const canvas = document.createElement('canvas');
-        let { width, height } = img;
-        if (width > MAX_IMAGE_WIDTH) {
-          height = Math.round((height * MAX_IMAGE_WIDTH) / width);
-          width = MAX_IMAGE_WIDTH;
-        }
-        canvas.width = width;
-        canvas.height = height;
+        canvas.width  = size.width;
+        canvas.height = size.height;
         const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
+        ctx.drawImage(img, 0, 0, size.width, size.height);
         try {
-          state.currentPhotoDataUrl = canvas.toDataURL('image/jpeg', IMAGE_QUALITY);
+          state.currentPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.7);
           el.photoPreview.src = state.currentPhotoDataUrl;
           el.photoPreview.hidden = false;
           el.photoText.textContent = 'Change photograph';
@@ -515,10 +482,9 @@
     const hasMessage   = el.message.value.trim().length > 0;
     const hasDate      = !!el.letterDate.value;
     const futureDate   = hasDate && new Date(el.letterDate.value) > new Date();
-    const needsEmail   = state.recipientType === 'other';
-    const hasEmail     = !needsEmail || /\S+@\S+\.\S+/.test(el.recipientEmail.value.trim());
 
-    const ready = hasRecipient && hasMessage && hasDate && futureDate && hasEmail;
+    // Subject is optional and never blocks sealing.
+    const ready = hasRecipient && hasMessage && hasDate && futureDate;
     el.sealBtn.disabled = !ready;
 
     if (ready) {
@@ -531,8 +497,6 @@
       el.sealHint.textContent = 'Choose the day your letter should arrive.';
     } else if (!futureDate) {
       el.sealHint.textContent = 'Pray, choose a date in the future.';
-    } else if (!hasEmail) {
-      el.sealHint.textContent = 'Add a valid email for your recipient.';
     } else {
       el.sealHint.textContent = 'Fill in the recipient, date, and letter to seal.';
     }
@@ -544,6 +508,7 @@
   async function handleSeal() {
     const recipient = el.recipient.value.trim();
     const sender    = el.sender.value.trim();
+    const subject   = el.subject.value.trim();
     const message   = el.message.value.trim();
     const openDate  = el.letterDate.value;
 
@@ -562,16 +527,14 @@
       id: uid(),
       recipient,
       sender,
+      subject: subject || null,
       message,
       openDate,
+      image:   state.currentPhotoDataUrl || null,
       createdAt: new Date().toISOString(),
       sealedAt:  new Date().toISOString(),
       openedAt:  null,
       status: 'sealed',
-      image: state.currentPhotoDataUrl || null,
-      moods: state.moods.slice(),
-      recipientType: state.recipientType,
-      recipientEmail: state.recipientType === 'other' ? el.recipientEmail.value.trim() : null,
     };
 
     const list = loadCapsules();
@@ -618,23 +581,18 @@
   function resetComposeForm() {
     el.recipient.value = '';
     el.sender.value = '';
+    el.subject.value = '';
     el.message.value = '';
     el.letterDate.value = '';
-    el.recipientEmail.value = '';
-    el.recipientEmail.hidden = true;
-    el.charCount.textContent = '0';
+    el.wordCount.textContent = '0';
     el.arrivalText.textContent = '—';
     el.arrivalBlock.classList.remove('is-error');
+    el.presets.forEach(p => p.classList.remove('is-active'));
     el.photoPreview.hidden = true;
     el.photoPreview.src = '';
     el.photoInput.value = '';
     el.photoText.textContent = 'Attach a photograph';
     state.currentPhotoDataUrl = null;
-    state.moods = [];
-    state.recipientType = 'self';
-    el.moodChips.forEach(c => c.classList.remove('is-active'));
-    el.recipientBtns.forEach(b => b.classList.toggle('is-active', b.dataset.recipient === 'self'));
-    el.presets.forEach(p => p.classList.remove('is-active'));
     checkSealReady();
   }
 
@@ -673,14 +631,6 @@
     card.className = 'capsule';
     if (s === 'waiting') card.classList.add('is-locked');
 
-    const moodHtml = (capsule.moods && capsule.moods.length)
-      ? `<span class="capsule__mood">${escapeHtml(capsule.moods[0])}</span>`
-      : '';
-
-    const photoHtml = capsule.image
-      ? `<span class="capsule__photo">✧ photograph enclosed</span>`
-      : '';
-
     // Countdown block
     const countdownHtml = (s === 'waiting')
       ? `<div class="capsule__countdown" data-countdown="${capsule.id}">Opens in — </div>`
@@ -709,7 +659,6 @@
         <div class="capsule__wax" aria-hidden="true">TC</div>
       </div>
       <span class="capsule__badge capsule__badge--${meta.cls}">${meta.label}</span>
-      ${moodHtml}
       ${countdownHtml}
       <div class="capsule__dates">
         <div>
@@ -721,7 +670,6 @@
           <span class="capsule__date-value">${formatLongDate(capsule.openDate)}</span>
         </div>
       </div>
-      ${photoHtml}
       <div class="capsule__actions">${actionsHtml}</div>
     `;
 
