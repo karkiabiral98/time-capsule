@@ -50,6 +50,10 @@
     el.sealBtn        = document.getElementById('sealBtn');
     el.sealHint       = document.getElementById('sealHint');
     el.vaultList      = document.getElementById('vaultList');
+    el.vaultExportBtn   = document.getElementById('vaultExportBtn');
+    el.vaultImportBtn   = document.getElementById('vaultImportBtn');
+    el.vaultImportInput = document.getElementById('vaultImportInput');
+    el.vaultBackupReport = document.getElementById('vaultBackupReport');
     el.sealOverlay    = document.getElementById('sealOverlay');
     el.sealReceipt    = document.getElementById('sealReceipt');
     el.openIntro      = document.getElementById('openIntro');
@@ -130,13 +134,13 @@
     }
   }
 
-  function saveCapsules(list) {
+  function saveCapsules(list, quiet) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
       return true;
     } catch (e) {
       console.error('Storage full', e);
-      showToast('The drawer is too full. Try removing older letters.');
+      if (!quiet) showToast('The drawer is too full. Try removing older letters.');
       return false;
     }
   }
@@ -412,7 +416,7 @@
         state.currentPhotoDataUrl = d.photo;
         el.photoPreview.src = d.photo;
         el.photoPreview.hidden = false;
-        el.photoText.textContent = 'Change photograph';
+        el.photoText.textContent = 'A photograph is enclosed';
       }
       updateArrivalText();
     } catch (_) {}
@@ -423,10 +427,11 @@
   }
 
   /* ----------------------------------------------------------
-     v2 IDEAS (still not built — see TASKS.md P2):
-       1. mood tags on each letter
-       2. letters to someone else, delivered by email
-     (photo memory was built in P2: attach + EXIF-strip above)
+     SCOPE (see TASKS.md → DECISIONS CUT):
+       - mood tags: cut (decoration, no effect on anything)
+       - email delivery: cut (no backend — this site cannot send mail)
+       - photo attach: kept, constrained — one per letter,
+         1200px long edge, under 250KB after compression
   ---------------------------------------------------------- */
 
   /* ----------------------------------------------------------
@@ -457,21 +462,47 @@
         canvas.height = size.height;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, size.width, size.height);
-        try {
-          state.currentPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.7);
-          el.photoPreview.src = state.currentPhotoDataUrl;
-          el.photoPreview.hidden = false;
-          el.photoText.textContent = 'Change photograph';
-          saveDraft();
-        } catch (_) {
-          showToast('The photograph could not be kept.');
+
+        const encoded = encodePhotoUnderCap(canvas);
+        if (!encoded.ok) {
+          showToast(encoded.reason);
+          e.target.value = '';
+          return;
         }
+
+        state.currentPhotoDataUrl = encoded.url;
+        el.photoPreview.src = encoded.url;
+        el.photoPreview.hidden = false;
+        el.photoText.textContent = 'A photograph is enclosed';
+        saveDraft();
       };
       img.onerror = () => showToast('That image could not be read.');
       img.src = ev.target.result;
     };
     reader.onerror = () => showToast('That file could not be read.');
     reader.readAsDataURL(file);
+  }
+
+  /* One photo per letter, kept under MAX_COMPRESSED_BYTES.
+     Step the JPEG quality down until the encoded photo fits the
+     cap, keeping the highest quality that does. If even the
+     lowest is still over, hand back the plain reason instead of
+     keeping it — no silent failure. */
+  function encodePhotoUnderCap(canvas) {
+    const cap = window.TCImage.MAX_COMPRESSED_BYTES;
+    const qualities = [0.8, 0.7, 0.6, 0.5, 0.4, 0.3];
+    let last = '';
+    try {
+      for (let i = 0; i < qualities.length; i++) {
+        last = canvas.toDataURL('image/jpeg', qualities[i]);
+        if (window.TCImage.fitsWithinLimit(last, cap).ok) {
+          return { ok: true, url: last };
+        }
+      }
+    } catch (_) {
+      return { ok: false, url: '', reason: 'The photograph could not be kept.' };
+    }
+    return { ok: false, url: '', reason: window.TCImage.fitsWithinLimit(last, cap).reason };
   }
 
   /* ----------------------------------------------------------
@@ -591,7 +622,7 @@
     el.photoPreview.hidden = true;
     el.photoPreview.src = '';
     el.photoInput.value = '';
-    el.photoText.textContent = 'Attach a photograph';
+    el.photoText.textContent = 'Choose a photograph to enclose';
     state.currentPhotoDataUrl = null;
     checkSealReady();
   }
@@ -729,6 +760,123 @@
   }
 
   /* ----------------------------------------------------------
+     BACKUP — export / import (P3)
+     Pure work (serialise / parse / merge) lives in lib/backup.js;
+     this is the browser edge: the download, the file input, and
+     the plain report. Photos ride inside the backup, so a backup
+     that drops them is not a backup.
+  ---------------------------------------------------------- */
+  function exportBackup() {
+    const letters = loadCapsules();
+    const r = window.TCBackup.serialise(letters);
+    if (!r.ok) {
+      showToast(r.reason);
+      return;
+    }
+
+    const blob = new Blob([r.json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'time-capsule-backup-' + localDateISO(0) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    // Tell the visitor how many letters are in the file, so an
+    // empty backup cannot pass as a real one.
+    showToast(r.count === 0
+      ? '0 letters saved — the drawer is empty, so this backup holds nothing.'
+      : r.count + (r.count === 1 ? ' letter' : ' letters') + ' saved to this backup.');
+  }
+
+  function importBackupFile(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const parsed = window.TCBackup.parse(String(reader.result));
+      if (!parsed.ok) {
+        // Plain refusal — no stack traces, no raw JSON.
+        showBackupRefusal(parsed.reason);
+        return;
+      }
+
+      const existing = loadCapsules();
+      const m = window.TCBackup.merge(existing, parsed.letters);
+      const newly = m.letters.filter(
+        l => existing.findIndex(e => e.id === l.id) === -1
+      );
+
+      // 1. Try to save the whole merged list at once.
+      if (saveCapsules(m.letters, true)) {
+        showImportReport(m, null, null);
+        renderVault();
+        return;
+      }
+
+      // 2. The drawer is full: keep what fits, letter by letter,
+      //    and name exactly what did and did not save.
+      let kept = existing.slice();
+      const didSave = [];
+      const didNotSave = [];
+      newly.forEach((l) => {
+        const trial = kept.concat([l]);
+        if (saveCapsules(trial, true)) {
+          kept = trial;
+          didSave.push(l);
+        } else {
+          didNotSave.push(l);
+        }
+      });
+      showImportReport(m, didSave, didNotSave);
+      renderVault();
+    };
+    reader.onerror = () => {
+      showBackupRefusal('I could not read that file. Leave it as it is and try again.');
+    };
+    reader.readAsText(file);
+  }
+
+  function letterLine(c) {
+    return 'To: ' + (c.recipient || '—');
+  }
+
+  function showBackupRefusal(reason) {
+    el.vaultBackupReport.hidden = false;
+    el.vaultBackupReport.innerHTML =
+      '<p class="vault-report__title vault-report__title--bad">Not imported.</p>' +
+      '<p>' + escapeHtml(reason) + '</p>';
+  }
+
+  function showImportReport(m, didSave, didNotSave) {
+    let html = '';
+    if (didSave) {
+      // Quota path: say exactly what did and did not save.
+      html += '<p class="vault-report__title vault-report__title--bad">The drawer is too full — some new letters did not save.</p>';
+      html += '<p>' + didSave.length + ' new letter' + (didSave.length === 1 ? '' : 's') + ' saved' +
+        (didSave.length ? ': ' + didSave.map(letterLine).join(', ') : '') + '.</p>';
+      if (didNotSave.length) {
+        html += '<p>' + didNotSave.length + ' did not save: ' +
+          didNotSave.map(letterLine).join(', ') +
+          ' — make room in the drawer and bring this file back; the letters already here are untouched.</p>';
+      }
+    } else {
+      html += '<p class="vault-report__title">Import finished: ' +
+        m.added + ' added, ' + m.skipped + ' skipped, ' + m.refused + ' refused.</p>';
+      if (m.conflicts.length) {
+        // Conflicts are reported by the To: line and delivery date —
+        // the visitor resolves them; the existing letter was kept.
+        html += '<p>Refused, and left as they were: ' +
+          m.conflicts.map(c => 'To: ' + escapeHtml(c.recipient || '—') +
+            ' — opens ' + formatLongDate(c.openDate)).join('; ') +
+          '.</p>';
+      }
+    }
+    el.vaultBackupReport.hidden = false;
+    el.vaultBackupReport.innerHTML = html;
+  }
+
+  /* ----------------------------------------------------------
      OPEN EXPERIENCE
   ---------------------------------------------------------- */
   function openCapsuleExperience(id) {
@@ -788,6 +936,15 @@
 
     // Back button from open view
     el.backToVaultBtn.addEventListener('click', () => showView('vault'));
+
+    // Vault backup actions (P3)
+    el.vaultExportBtn.addEventListener('click', exportBackup);
+    el.vaultImportBtn.addEventListener('click', () => el.vaultImportInput.click());
+    el.vaultImportInput.addEventListener('change', () => {
+      const f = el.vaultImportInput.files && el.vaultImportInput.files[0];
+      if (f) importBackupFile(f);
+      el.vaultImportInput.value = ''; // allow the same file to be chosen again
+    });
 
     // Initial route
     showView('home');

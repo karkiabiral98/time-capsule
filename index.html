@@ -172,7 +172,7 @@
           <label class="memory" for="photoInput">
             <span class="memory__label">Enclose a photograph <span class="memory__opt">optional</span></span>
             <input type="file" id="photoInput" accept="image/*" hidden aria-label="Photograph to enclose" />
-            <span class="memory__cue" id="photoText">Attach a photograph</span>
+            <span class="memory__cue" id="photoText">Choose a photograph to enclose</span>
           </label>
           <img id="photoPreview" class="memory__preview" alt="" hidden />
         </div>
@@ -219,6 +219,15 @@
       <p class="section-head__kicker">The archive</p>
       <h2 class="section-head__title">The Vault</h2>
       <div class="section-head__rule" aria-hidden="true">— · —</div>
+    </div>
+    <div class="vault-backup">
+      <div class="vault-backup__row">
+        <button id="vaultExportBtn" class="vault-backup__btn" type="button">Export a backup</button>
+        <button id="vaultImportBtn" class="vault-backup__btn" type="button">Import a backup</button>
+        <input id="vaultImportInput" type="file" accept="application/json,.json" hidden />
+      </div>
+      <p class="vault-backup__warning">Letters live in this browser only. Clearing your browsing data deletes them. Keep a backup.</p>
+      <div id="vaultBackupReport" class="vault-report" hidden aria-live="polite"></div>
     </div>
     <div id="vaultList" class="vault-list" aria-live="polite"></div>
   </section>
@@ -280,6 +289,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="lib/image.js"></script>
+<script src="lib/backup.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
