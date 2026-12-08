@@ -1,39 +1,69 @@
 /* ============================================================
-   TIME CAPSULE — Design tokens (Victorian stationer)
+   TIME CAPSULE — Design tokens (quiet print-studio desk)
+   Single source of truth. Every other stylesheet reads these.
    ============================================================ */
 :root {
-  /* Stock & surfaces */
-  --page:        #F2EAD8;
-  --paper:       #FBF6E8;
+  /* Stock & surfaces — cream, no dark mode */
+  --paper:   #F6F0E4;   /* lightest stock: cards, letter sheets   */
+  --paper-2: #EFE6D6;   /* darker stock: page background, trays  */
+  --page:    var(--paper-2);
 
-  /* Ink */
-  --ink:         #1F2733;
-  --ink-soft:    #4A4F5A;
+  /* Ink — navy */
+  --ink:      #22344A;
+  --ink-soft: #55606E;
 
-  /* Accent — one per screen (oxblood wax) */
-  --wax:         #8B2A2E;
-  --wax-dark:    #5E181C;
+  /* Accent — burgundy wax */
+  --burgundy:      #8B2E33;
+  --burgundy-deep: #5E1F24;
 
-  /* Hairlines only */
-  --brass:       #A8812F;
+  /* Hairlines */
+  --rule: #D9CFBB;
 
-  /* Envelope liner */
-  --liner:       #23364A;
+  /* Shape */
+  --radius: 0;
 
-  /* Rules */
-  --rule:        rgba(31, 39, 51, 0.18);
+  /* 4px spacing scale */
+  --s-1:  4px;
+  --s-2:  8px;
+  --s-3:  12px;
+  --s-4:  16px;
+  --s-5:  24px;
+  --s-6:  32px;
+  --s-7:  48px;
+  --s-8:  64px;
+  --s-9:  96px;
+  --s-10: 140px;
 
-  /* Typography families */
-  --f-body:      'IM Fell English', Georgia, serif;
-  --f-display:   'IM Fell English SC', Georgia, serif;
-  --f-script:    'Pinyon Script', cursive;
-  --f-typewriter:'Special Elite', 'Courier New', monospace;
+  /* Type scale */
+  --type-display: clamp(2.75rem, 4.25vw, 4.5rem);            /* 44–72px */
+  --type-section: clamp(1.75rem, 1.4rem + 0.8vw, 2.25rem);   /* 28–36px */
+  --type-body:    clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);  /* 17–18px */
+  --type-label:   clamp(0.6875rem, 0.66rem + 0.08vw, 0.75rem); /* 11–12px */
+  --label-track:  0.14em;
+  --measure:      62ch;
+  --section-gap:  clamp(96px, 4vw + 72px, 140px);
 
-  /* Motion */
-  --ease:        cubic-bezier(0.22, 0.61, 0.36, 1);
-  --dur:         0.4s;
+  /* Families — self-hosted variable woff2 (fonts/), latin subset */
+  --f-display:    'Fraunces', Georgia, serif;
+  --f-body:       'Newsreader', Georgia, serif;
+  --f-label:      'JetBrains Mono', 'Courier New', monospace;
+
+  /* Motion — ease-out only; 150–300ms window */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur:  0.25s;
 
   /* Layout */
-  --stage-max:   1200px;
-  --gutter:      clamp(20px, 4vw, 48px);
+  --stage-max: 1100px;
+  --gutter:    clamp(20px, 4vw, 48px);
+
+  /* ---------- Legacy aliases ----------
+     Kept only until the component files are migrated in steps 4–5.
+     New code should use the tokens above directly. */
+  --f-typewriter:   var(--f-label);
+  --f-script:       var(--f-body);   /* Pinyon dropped; italic body stands in */
+  --wax:            var(--burgundy);
+  --wax-dark:       var(--burgundy-deep);
+  --brass:          var(--rule);
+  --liner:          var(--ink);
+  --rule-red:       rgba(139, 46, 51, 0.45);
 }

@@ -1,0 +1,143 @@
+﻿/* ============================================================
+   TIME CAPSULE — Open / reveal view
+   Job: Arrived letter view: intro, hero divider, letter-reveal
+   and its keyframes. Migrated to the print-studio system
+   (step 4): cream stock card, layered ink shadows, mono
+   micro-labels. The dead `lampOn` reference (its keyframes
+   lived only in the unused root style.css) is replaced by a
+   local `letterIntro` fade/rise.
+   ============================================================ */
+
+.hero__divider {
+  margin: 12px 0 20px;
+  font-size: 18px;
+  color: var(--ink-soft);
+}
+
+.open-intro {
+  text-align: center;
+  padding: 90px 20px 60px;
+  animation: letterIntro 0.7s var(--ease) both;
+}
+
+@keyframes letterIntro {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.open-intro__sub {
+  margin: 24px auto 40px;
+  font-family: var(--f-body);
+  font-style: italic;
+  font-size: 17px;
+  color: var(--ink-soft);
+  max-width: 440px;
+}
+
+.letter-reveal {
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: 60px 70px;
+  color: var(--ink);
+  max-width: 760px;
+  margin: 40px auto 0;
+  box-shadow:
+    0 1px 2px rgba(34, 52, 74, 0.05),
+    0 4px 10px rgba(34, 52, 74, 0.06),
+    0 18px 40px rgba(34, 52, 74, 0.07);
+  animation: revealLetter 1.2s var(--ease) both;
+}
+
+@keyframes revealLetter {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.letter-reveal__head {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 30px;
+  font-family: var(--f-label);
+  font-size: var(--type-label);
+  letter-spacing: var(--label-track);
+  color: var(--ink-soft);
+  text-transform: uppercase;
+}
+
+.letter-reveal__head strong {
+  font-family: var(--f-body);
+  font-size: 1rem;
+  color: var(--ink);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+
+.letter-reveal__body {
+  font-family: var(--f-body);
+  font-size: 1.3rem;
+  line-height: 1.85;
+  color: var(--ink);
+  white-space: pre-wrap;
+  margin-bottom: 30px;
+}
+
+.letter-reveal__photo {
+  display: block;
+  max-width: 100%;
+  max-height: 400px;
+  margin: 0 0 30px;
+  border: 8px solid var(--paper-2);
+  box-shadow:
+    0 1px 2px rgba(34, 52, 74, 0.06),
+    0 8px 18px rgba(34, 52, 74, 0.10);
+  object-fit: cover;
+}
+
+.letter-reveal__foot { text-align: center; padding-top: 10px; }
+
+/* ============================================================
+   PRINT — a letter on its own sheet
+   Job: when the Open view is printed, only the letter (and its
+   photograph) reaches the paper. The site chrome, the "Break
+   the Seal" intro and the "Return to the Vault" button stay
+   on screen. Cream stock is forced with print-color-adjust,
+   so a printer that skips backgrounds still prints it white —
+   the ink always carries the letter.
+   ============================================================ */
+@media print {
+  .site-header,
+  .site-footer,
+  .seal-overlay,
+  #toast,
+  .open-intro,
+  .letter-reveal__foot {
+    display: none !important;
+  }
+
+  body {
+    display: block;
+    background: #fff;
+  }
+
+  .letter-reveal {
+    margin: 0;
+    padding: 40px 48px;
+    box-shadow: none;
+    border: 1px solid var(--rule);
+    animation: none;
+    background: var(--paper);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .letter-reveal__photo {
+    max-height: 480px;
+    box-shadow: none;
+  }
+}
