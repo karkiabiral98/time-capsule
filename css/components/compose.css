@@ -20,10 +20,7 @@
   background: var(--paper);
   color: var(--ink);
   padding: 56px 64px;
-  box-shadow:
-    0 1px 2px rgba(34, 52, 74, 0.05),
-    0 4px 10px rgba(34, 52, 74, 0.06),
-    0 18px 40px rgba(34, 52, 74, 0.07);
+  box-shadow: var(--shadow-paper);
 }
 
 .paper__head {
@@ -233,7 +230,7 @@
   margin: 14px 0 0;
   border: 4px solid var(--paper);
   outline: 1px solid var(--rule);
-  box-shadow: 0 1px 2px rgba(34, 52, 74, 0.10);
+  box-shadow: var(--shadow-paper-strong);
 }
 
 .memory:focus-within .memory__label { color: var(--ink); }
@@ -301,7 +298,7 @@
   mask-size: 51% 51%;
   mask-repeat: no-repeat;
   transform: rotate(2deg);
-  box-shadow: 0 1px 2px rgba(34, 52, 74, 0.10);
+  box-shadow: var(--shadow-paper-strong);
 }
 
 .postage__stamp-inner {
@@ -382,12 +379,9 @@
   padding: 0;
   cursor: pointer;
   border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%, #A0353A 0%, var(--burgundy) 45%, var(--burgundy-deep) 100%);
+  background: radial-gradient(circle at 34% 30%, var(--wax-light) 0%, var(--burgundy) 45%, var(--burgundy-deep) 100%);
   box-shadow:
-    0 1px 2px rgba(34, 52, 74, 0.08),
-    0 4px 10px rgba(34, 52, 74, 0.10),
-    inset 0 2px 3px rgba(246, 240, 228, 0.25),
-    inset 0 -3px 6px rgba(34, 52, 74, 0.35);
+    var(--shadow-paper-inner);
   transition: transform var(--dur) var(--ease);
 }
 

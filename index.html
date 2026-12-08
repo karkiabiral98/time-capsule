@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="css/components/envelope.css" />
 <link rel="stylesheet" href="css/home.css" />
 <link rel="stylesheet" href="css/components/compose.css" />
+    <link rel="stylesheet" href="css/components/hero-object.css" />
 <link rel="stylesheet" href="css/components/vault.css" />
 <link rel="stylesheet" href="css/components/open.css" />
 <link rel="stylesheet" href="css/components/overlay.css" />
@@ -52,7 +53,7 @@
 
     <div class="home-intro">
       <div class="home-intro__copy">
-        <p class="home-intro__kicker">Est. 2016 · Kathmandu</p>
+        <p class="home-intro__kicker">Made in Kathmandu</p>
         <h1 class="home-intro__title">Letters for another day.</h1>
         <p class="home-intro__lede">
           Sit down with a sheet of cream stock, say what must be said, and post it forward in time.
@@ -65,8 +66,12 @@
         </div>
       </div>
 
-      <button class="home-envelope" id="homeEnvelope" type="button" aria-label="Open the envelope and compose a letter">
-        <div class="env">
+      <button class="hero-object home-envelope" id="homeEnvelope" type="button" aria-label="Open the envelope and compose a letter" aria-hidden="true">
+        <div class="hero-object__layers" aria-hidden="true">
+          <div class="letter-sheet" aria-hidden="true"></div>
+          <div class="wax-seal" aria-hidden="true"></div>
+        </div>
+        <div class="env" aria-hidden="true">
           <div class="env__shell"></div>
           <div class="env__liner" aria-hidden="true"></div>
           <div class="env__flap" aria-hidden="true"></div>
@@ -80,8 +85,15 @@
             <span class="env__stamp-sub">NEPAL</span>
           </div>
           <div class="env__postmark" aria-hidden="true">
-            <span>KATHMANDU</span>
-            <span id="homePostmarkDate">—</span>
+            <svg viewBox="0 0 72 72" role="img" aria-label="Postmark">
+              <circle cx="36" cy="36" r="32" fill="none" stroke="var(--ink)" stroke-width="1.5" />
+              <text x="36" y="24" text-anchor="middle" font-family="var(--f-label)" font-size="10" font-weight="600" fill="var(--ink)">KATHMANDU</text>
+              <text x="36" y="44" text-anchor="middle" font-family="var(--f-label)" font-size="8" fill="var(--ink-soft)" id="homePostmarkDate">—</text>
+              <path d="M20 48 Q 36 44 52 48" stroke="var(--ink-soft)" stroke-width="0.5" fill="none" stroke-linecap="round" />
+              <path d="M20 52 Q 36 56 52 52" stroke="var(--ink-soft)" stroke-width="0.5" fill="none" stroke-linecap="round" />
+              <path d="M24 50 Q 36 46 48 50" stroke="var(--ink-soft)" stroke-width="0.5" fill="none" stroke-linecap="round" />
+              <path d="M24 54 Q 36 58 48 54" stroke="var(--ink-soft)" stroke-width="0.5" fill="none" stroke-linecap="round" />
+            </svg>
           </div>
         </div>
       </button>
@@ -241,7 +253,7 @@
     <div class="prose">
       <p>Time Capsule is a quiet, local-first workshop for writing letters to your future self. Nothing leaves your browser — no servers, no accounts, no tracking.</p>
       <p>Write when you're happy. Write when you're lost. Choose a date in the future. Seal the letter with wax. Post it. Then wait. When the day arrives, your past self will be there waiting to speak.</p>
-      <p class="prose__sign">Set in Fraunces and Newsreader. Sealed in Kathmandu.</p>
+      <p class="prose__sign">Set in Fraunces and Newsreader. Made in Kathmandu.</p>
     </div>
   </section>
 
@@ -270,7 +282,7 @@
 </main>
 
 <footer class="site-footer">
-  <p>Set in Fraunces &amp; Newsreader · Sealed in Kathmandu · Kept locally in your browser</p>
+  <p>Set in Fraunces &amp; Newsreader · Made in Kathmandu · Kept locally in your browser</p>
 </footer>
 
 <div id="sealOverlay" class="seal-overlay" hidden aria-hidden="true">
@@ -291,5 +303,6 @@
 <script src="lib/image.js"></script>
 <script src="lib/backup.js"></script>
 <script src="script.js"></script>
+    <script src="js/postmark-date.js"></script>
 </body>
 </html>

@@ -13,39 +13,32 @@
   font-size: 15px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  border-radius: 2px;
+  border-radius: 0;
   cursor: pointer;
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), transform var(--dur) var(--ease);
   text-decoration: none;
   border: 1px solid transparent;
 }
 
 .btn:focus-visible {
-  outline: 2px solid var(--brass);
+  outline: 2px solid var(--burgundy);
   outline-offset: 3px;
 }
 
 .btn--wax {
-  background: var(--wax);
+  background: var(--burgundy);
   color: var(--paper);
-  border-color: var(--wax-dark);
+  border-color: var(--burgundy-deep);
 }
 
 .btn--wax:hover {
-  background: var(--wax-dark);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .btn--wax:hover {
-    transform: translateY(-1px);
-  }
+  background: var(--burgundy-deep);
 }
 
 .btn--tag {
   background: var(--paper);
   color: var(--ink);
   border-color: var(--rule);
-  font-family: var(--f-typewriter);
+  font-family: var(--f-label);
   font-size: 14px;
   letter-spacing: 0.06em;
   text-transform: lowercase;
@@ -68,15 +61,14 @@
   border-bottom: 1px solid var(--ink);
   cursor: pointer;
   text-decoration: none;
-  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
 }
 
 .text-link:hover {
-  color: var(--wax);
-  border-bottom-color: var(--wax);
+  color: var(--burgundy);
+  border-bottom-color: var(--burgundy);
 }
 
 .text-link:focus-visible {
-  outline: 2px solid var(--brass);
+  outline: 2px solid var(--burgundy);
   outline-offset: 3px;
 }

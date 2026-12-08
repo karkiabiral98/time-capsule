@@ -1,3 +1,5 @@
+SUPERSEDED by CLAUDE.md. Do not follow the old P1-P3 list.
+
 # Time Capsule — Phases
 
 ## DECISIONS CUT — read before proposing features
