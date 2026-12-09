@@ -35,3 +35,7 @@
 - Hero object added: css/components/hero-object.css (600ms settle animation, wax-seal SVG, mono micro-labels, cream stock, layered ink shadow); self-hosted variable woff2 in fonts/ (Fraunces/Newsreader/JetBrains Mono, latin subset) already in place; index.html linked hero-object.css; layout.css .site-header::after brass gradient removed, replaced with plain double hairline using --rule (1px top + 1px bottom, no gradient).
 - open.css line 117 checked: !important is inside @media print (line 110) — no change needed.
 - postmark-date.js: timeZone fixed from Asia/Kolkata to Asia/Kathmandu; tests/postmark-date.test.js added (fixed Date at 2026-12-08T00:00:00Z near midnight UTC in Kathmandu, expects "Tue, Dec 8, 2026").
+
+- lib/crypto.js: AES-GCM 256-bit encrypt/decrypt using Web Crypto API (globalThis.crypto.subtle); generateKey/exportKey/importKey/encryptLetter/decryptLetter with base64url (no padding); wrong key & tampered ciphertext throw plain user-facing Error; 9/9 node --test pass.
+- lib/link.js: buildLink(origin,id,keyB64) → origin/#/l/id.keyB64; parseLink(hash) → {id,key} or null; ID_REGEX /^[A-Za-z0-9_-]{16,32}$/ validates; handles trailing slashes, rejects garbage; 15/15 node --test pass.
+- lib/store.js: LocalStore wraps existing localStorage "timeCapsules" key (format unchanged); async put/get/remove/list (list sorted newest-first by createdAt); ServerStore stub throws "not configured"; 10/10 node --test pass with queued async checks.

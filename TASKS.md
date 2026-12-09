@@ -13,4 +13,5 @@ SUPERSEDED by CLAUDE.md. Do not follow the old P1-P3 list.
 - [x] **P3** — Export / import JSON backup
 - [x] **P4** — Vintage redesign: Write page
 - [x] **P5** — Vintage redesign: Vault / Home / About / Open
+- [x] **Core libs** — crypto.js (AES-GCM), link.js (share links), store.js (localStorage/ServerStore) + tests (34/34 pass)
 - [ ] **P6** — Polish
