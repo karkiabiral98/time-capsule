@@ -3,7 +3,8 @@
      node tests/store.test.js
    Covers: LocalStore put/get/remove/list round trip,
    existing letters in old format still list,
-   ServerStore throws "not configured".
+   ServerStore throws "not configured" and error mappings,
+   fetch-shape verification with mock fetch.
    Uses a fake in-memory localStorage.
    ============================================================ */
 'use strict';
@@ -40,19 +41,46 @@ function sampleLetter(id, overrides) {
   return Object.assign(base, overrides || {});
 }
 
+/* Mock fetch — captures calls, configurable responses */
+function makeFetchMock() {
+  var fetchCalls = [];
+  var responses = [];
+  var rejectError = null; // when set, fetch rejects with this error
+
+  function mockFetch(url, init) {
+    fetchCalls.push({ url: url, method: init.method, headers: init.headers, body: init.body });
+    if (rejectError) {
+      return Promise.reject(rejectError);
+    }
+    var respDef = responses.shift() || { ok: true, status: 200, json: [] };
+    return Promise.resolve({
+      ok: respDef.ok,
+      status: respDef.status,
+      statusText: respDef.statusText || 'OK',
+      json: function () { return Promise.resolve(respDef.json); },
+      text: function () { return Promise.resolve(''); },
+    });
+  }
+
+  mockFetch.calls = function () { return fetchCalls.slice(); };
+  mockFetch.setResponses = function (arr) { responses = arr.slice(); };
+  mockFetch.setReject = function (err) { rejectError = err; };
+
+  return mockFetch;
+}
+
+/* Async-aware check: chains onto a queue so tests run in order */
 let passed = 0;
 let total = 0;
 let queue = Promise.resolve();
 
 function check(name, fn) {
   total++;
-  // chain onto the queue so tests run one after another,
-  // never sharing globalThis.localStorage at the same time
   queue = queue.then(function () {
     return fn().then(function () {
       passed++;
       console.log('  ok  ' + name);
-    }).catch(function (e) {
+    }, function (e) {
       console.error('FAIL: ' + name + ' - ' + e.message);
     });
   });
@@ -60,49 +88,49 @@ function check(name, fn) {
 
 console.log('store helpers');
 
-check('LocalStore put/get round trip', async () => {
+check('LocalStore put/get round trip', async function () {
   globalThis.localStorage = makeFakeStorage();
-  const ls = store.LocalStore();
-  const letter = sampleLetter('TC-261208-ABCD');
+  var ls = store.LocalStore();
+  var letter = sampleLetter('TC-261208-ABCD');
   await ls.put(letter.id, letter);
-  const got = await ls.get(letter.id);
+  var got = await ls.get(letter.id);
   assert.deepStrictEqual(got, letter);
 });
 
-check('LocalStore get returns null for missing id', async () => {
+check('LocalStore get returns null for missing id', async function () {
   globalThis.localStorage = makeFakeStorage();
-  const ls = store.LocalStore();
-  const got = await ls.get('nonexistent');
+  var ls = store.LocalStore();
+  var got = await ls.get('nonexistent');
   assert.strictEqual(got, null);
 });
 
-check('LocalStore put overwrites existing id', async () => {
+check('LocalStore put overwrites existing id', async function () {
   globalThis.localStorage = makeFakeStorage();
-  const ls = store.LocalStore();
-  const letter1 = sampleLetter('TC-261208-ABCD', { message: 'first' });
-  const letter2 = sampleLetter('TC-261208-ABCD', { message: 'second' });
+  var ls = store.LocalStore();
+  var letter1 = sampleLetter('TC-261208-ABCD', { message: 'first' });
+  var letter2 = sampleLetter('TC-261208-ABCD', { message: 'second' });
   await ls.put(letter1.id, letter1);
   await ls.put(letter2.id, letter2);
-  const got = await ls.get(letter1.id);
+  var got = await ls.get(letter1.id);
   assert.strictEqual(got.message, 'second');
 });
 
-check('LocalStore remove deletes the letter', async () => {
+check('LocalStore remove deletes the letter', async function () {
   globalThis.localStorage = makeFakeStorage();
-  const ls = store.LocalStore();
-  const letter = sampleLetter('TC-261208-ABCD');
+  var ls = store.LocalStore();
+  var letter = sampleLetter('TC-261208-ABCD');
   await ls.put(letter.id, letter);
   await ls.remove(letter.id);
-  const got = await ls.get(letter.id);
+  var got = await ls.get(letter.id);
   assert.strictEqual(got, null);
 });
 
-check('LocalStore list returns letters newest first', async () => {
+check('LocalStore list returns letters newest first', async function () {
   globalThis.localStorage = makeFakeStorage();
-  const ls = store.LocalStore();
-  const a = sampleLetter('TC-261208-AAAA', { createdAt: '2026-12-08T08:00:00.000Z' });
-  const b = sampleLetter('TC-261208-BBBB', { createdAt: '2026-12-08T09:00:00.000Z' });
-  const c = sampleLetter('TC-261208-CCCC', { createdAt: '2026-12-08T10:00:00.000Z' });
+  var ls = store.LocalStore();
+  var a = sampleLetter('TC-261208-AAAA', { createdAt: '2026-12-08T08:00:00.000Z' });
+  var b = sampleLetter('TC-261208-BBBB', { createdAt: '2026-12-08T09:00:00.000Z' });
+  var c = sampleLetter('TC-261208-CCCC', { createdAt: '2026-12-08T10:00:00.000Z' });
   await ls.put(b.id, b);
   await ls.put(a.id, a);
   await ls.put(c.id, c);
@@ -113,10 +141,10 @@ check('LocalStore list returns letters newest first', async () => {
   assert.strictEqual(list[2].id, 'TC-261208-AAAA');
 });
 
-check('LocalStore list returns copies, not references', async () => {
+check('LocalStore list returns copies, not references', async function () {
   globalThis.localStorage = makeFakeStorage();
-  const ls = store.LocalStore();
-  const letter = sampleLetter('TC-261208-ABCD');
+  var ls = store.LocalStore();
+  var letter = sampleLetter('TC-261208-ABCD');
   await ls.put(letter.id, letter);
   var list = await ls.list();
   list[0].message = 'tampered';
@@ -124,30 +152,27 @@ check('LocalStore list returns copies, not references', async () => {
   assert.strictEqual(got.message, 'Dear self, hold on.');
 });
 
-check('LocalStore handles empty storage gracefully', async () => {
+check('LocalStore handles empty storage gracefully', async function () {
   globalThis.localStorage = makeFakeStorage();
-  const ls = store.LocalStore();
+  var ls = store.LocalStore();
   var list = await ls.list();
   assert.deepStrictEqual(list, []);
 });
 
-check('LocalStore survives corrupted JSON in localStorage', async () => {
+check('LocalStore survives corrupted JSON in localStorage', async function () {
   globalThis.localStorage = makeFakeStorage();
   globalThis.localStorage.setItem('timeCapsules', 'not valid json{');
-  const ls = store.LocalStore();
+  var ls = store.LocalStore();
   var list = await ls.list();
   assert.deepStrictEqual(list, []);
-  // Put should still work after corruption
-  const letter = sampleLetter('TC-261208-ABCD');
+  var letter = sampleLetter('TC-261208-ABCD');
   await ls.put(letter.id, letter);
   var got = await ls.get(letter.id);
   assert.deepStrictEqual(got, letter);
 });
 
-check('LocalStore existing letters in old format still list', async () => {
+check('LocalStore existing letters in old format still list', async function () {
   globalThis.localStorage = makeFakeStorage();
-  // Simulate letters saved by the old app (before crypto/link/store)
-  // They have the same shape but may lack some newer fields
   var oldLetters = [
     {
       id: 'OLD-261208-001',
@@ -175,26 +200,22 @@ check('LocalStore existing letters in old format still list', async () => {
     },
   ];
   globalThis.localStorage.setItem('timeCapsules', JSON.stringify(oldLetters));
-
-  const ls = store.LocalStore();
+  var ls = store.LocalStore();
   var list = await ls.list();
   assert.strictEqual(list.length, 2);
-  // newest first by createdAt (2025 letter is newer than 2024 letter)
   assert.strictEqual(list[0].id, 'OLD-261208-002');
   assert.strictEqual(list[1].id, 'OLD-261208-001');
-  // Missing fields should be undefined, not cause errors
-  // (OLD-261208-002 is the newer one and lacks image/openedAt/status)
   assert.strictEqual(list[0].image, undefined);
   assert.strictEqual(list[0].openedAt, undefined);
   assert.strictEqual(list[0].status, undefined);
 });
 
-check('ServerStore throws "not configured" for all methods', async () => {
-  const ss = store.ServerStore();
-  var methods = ['put', 'get', 'remove', 'list'];
+check('ServerStore throws "not configured" for put/get without config', async function () {
+  var ss = store.ServerStore(); // no config
+  var methods = ['put', 'get'];
   for (var m = 0; m < methods.length; m++) {
     try {
-      await ss[methods[m]]('id', {});
+      await ss[methods[m]]('id', 'date', 'iv', 'ct');
       assert.fail('ServerStore.' + methods[m] + ' must throw');
     } catch (e) {
       assert.strictEqual(e.message, 'ServerStore not configured');
@@ -202,7 +223,180 @@ check('ServerStore throws "not configured" for all methods', async () => {
   }
 });
 
-// All tests are chained onto `queue`, so wait for it to finish
+check('ServerStore placeholder config refuses to send any request', async function () {
+  var fetchMock = makeFetchMock();
+  var ss = store.ServerStore(
+    { SUPABASE_URL: 'PASTE_PROJECT_URL_HERE', SUPABASE_PUBLISHABLE_KEY: 'PASTE_PUBLISHABLE_KEY_HERE' },
+    fetchMock
+  );
+  try {
+    await ss.put('id', 'date', 'iv', 'ct');
+    assert.fail('should throw for placeholder config');
+  } catch (e) {
+    assert.strictEqual(e.message, 'ServerStore not configured');
+  }
+  assert.strictEqual(fetchMock.calls().length, 0, 'no fetch calls should be made');
+});
+
+check('ServerStore.put sends correct URL, method, headers, body shape', async function () {
+  var fetchMock = makeFetchMock();
+  fetchMock.setResponses([{ ok: true, status: 200, json: [] }]);
+  var ss = store.ServerStore(
+    { SUPABASE_URL: 'https://example.com', SUPABASE_PUBLISHABLE_KEY: 'pk-test' },
+    fetchMock
+  );
+  await ss.put('TC-261208-XYZZ', '2027-03-03T18:15:00.000Z', 'iv-base64', 'ct-base64');
+  var call = fetchMock.calls()[0];
+  assert.ok(call, 'fetch should have been called');
+  assert.strictEqual(call.method, 'POST');
+  assert.ok(call.url.includes('/rest/v1/capsules'), 'URL should include /rest/v1/capsules');
+  assert.strictEqual(call.headers['apikey'], 'pk-test');
+  assert.strictEqual(call.headers['Authorization'], 'Bearer pk-test');
+  assert.strictEqual(call.headers['Content-Type'], 'application/json');
+  assert.strictEqual(call.headers['Prefer'], 'return=minimal');
+  // Body contains ONLY id, unlock_at, iv, ct
+  var body = JSON.parse(call.body);
+  assert.strictEqual(Object.keys(body).length, 4);
+  assert.strictEqual(body.id, 'TC-261208-XYZZ');
+  assert.strictEqual(body.unlock_at, '2027-03-03T18:15:00.000Z');
+  assert.strictEqual(body.iv, 'iv-base64');
+  assert.strictEqual(body.ct, 'ct-base64');
+});
+
+check('ServerStore.get sends correct URL, method, headers, body shape', async function () {
+  var fetchMock = makeFetchMock();
+  fetchMock.setResponses([{ ok: true, status: 200, json: [] }]);
+  var ss = store.ServerStore(
+    { SUPABASE_URL: 'https://example.com', SUPABASE_PUBLISHABLE_KEY: 'pk-test' },
+    fetchMock
+  );
+  await ss.get('TC-261208-XYZZ');
+  var call = fetchMock.calls()[0];
+  assert.ok(call, 'fetch should have been called');
+  assert.strictEqual(call.method, 'POST');
+  assert.ok(call.url.includes('/rest/v1/rpc/get_capsule'), 'URL should include /rest/v1/rpc/get_capsule');
+  assert.strictEqual(call.headers['apikey'], 'pk-test');
+  assert.strictEqual(call.headers['Authorization'], 'Bearer pk-test');
+  assert.strictEqual(call.headers['Content-Type'], 'application/json');
+  assert.strictEqual(call.headers['Prefer'], 'return=minimal');
+  // Body contains ONLY p_id
+  var body = JSON.parse(call.body);
+  assert.strictEqual(Object.keys(body).length, 1);
+  assert.strictEqual(body.p_id, 'TC-261208-XYZZ');
+});
+
+check('ServerStore.get returns null for unknown id (empty rows)', async function () {
+  var fetchMock = makeFetchMock();
+  fetchMock.setResponses([{ ok: true, status: 200, json: [] }]);
+  var ss = store.ServerStore(
+    { SUPABASE_URL: 'https://example.com', SUPABASE_PUBLISHABLE_KEY: 'pk-test' },
+    fetchMock
+  );
+  var result = await ss.get('nonexistent');
+  assert.strictEqual(result, null);
+});
+
+check('ServerStore.get returns {id, unlockAt, serverNow, released, iv, ct} on success', async function () {
+  var fetchMock = makeFetchMock();
+  fetchMock.setResponses([{
+    ok: true, status: 200,
+    json: [{ id: 'TC-261208-XYZZ', unlock_at: '2026-12-08T09:00:00Z', server_now: '2026-12-08T09:30:00Z', released: false, iv: 'iv123', ct: 'ct456' }]
+  }]);
+  var ss = store.ServerStore(
+    { SUPABASE_URL: 'https://example.com', SUPABASE_PUBLISHABLE_KEY: 'pk-test' },
+    fetchMock
+  );
+  var result = await ss.get('TC-261208-XYZZ');
+  assert.ok(result !== null);
+  assert.strictEqual(result.id, 'TC-261208-XYZZ');
+  assert.strictEqual(result.unlockAt, '2026-12-08T09:00:00Z');
+  assert.strictEqual(result.serverNow, '2026-12-08T09:30:00Z');
+  assert.strictEqual(result.released, false);
+  assert.strictEqual(result.iv, 'iv123');
+  assert.strictEqual(result.ct, 'ct456');
+});
+
+check('ServerStore.put maps network down error', async function () {
+  var fetchMock = makeFetchMock();
+  fetchMock.setReject(new Error('NetworkError'));
+  var ss = store.ServerStore(
+    { SUPABASE_URL: 'https://example.com', SUPABASE_PUBLISHABLE_KEY: 'pk-test' },
+    fetchMock
+  );
+  try {
+    await ss.put('id', 'date', 'iv', 'ct');
+    assert.fail('must throw');
+  } catch (e) {
+    assert.strictEqual(e.message, 'Could not reach the server. Check your connection and try again.');
+  }
+});
+
+check('ServerStore.put maps 4xx/5xx error', async function () {
+  var fetchMock = makeFetchMock();
+  fetchMock.setResponses([{ ok: false, status: 500, statusText: 'Internal Server Error', json: {} }]);
+  var ss = store.ServerStore(
+    { SUPABASE_URL: 'https://example.com', SUPABASE_PUBLISHABLE_KEY: 'pk-test' },
+    fetchMock
+  );
+  try {
+    await ss.put('id', 'date', 'iv', 'ct');
+    assert.fail('must throw');
+  } catch (e) {
+    assert.strictEqual(e.message, 'The server could not save this letter.');
+  }
+});
+
+check('ServerStore.get maps network down error', async function () {
+  var fetchMock = makeFetchMock();
+  fetchMock.setReject(new Error('NetworkError'));
+  var ss = store.ServerStore(
+    { SUPABASE_URL: 'https://example.com', SUPABASE_PUBLISHABLE_KEY: 'pk-test' },
+    fetchMock
+  );
+  try {
+    await ss.get('id');
+    assert.fail('must throw');
+  } catch (e) {
+    assert.strictEqual(e.message, 'Could not reach the server. Check your connection and try again.');
+  }
+});
+
+check('ServerStore.get maps 4xx/5xx error', async function () {
+  var fetchMock = makeFetchMock();
+  fetchMock.setResponses([{ ok: false, status: 400, statusText: 'Bad Request', json: {} }]);
+  var ss = store.ServerStore(
+    { SUPABASE_URL: 'https://example.com', SUPABASE_PUBLISHABLE_KEY: 'pk-test' },
+    fetchMock
+  );
+  try {
+    await ss.get('id');
+    assert.fail('must throw');
+  } catch (e) {
+    assert.strictEqual(e.message, 'The server could not load this letter.');
+  }
+});
+
+check('ServerStore.remove throws "Not supported on the server."', async function () {
+  var ss = store.ServerStore();
+  try {
+    await ss.remove('id');
+    assert.fail('must throw');
+  } catch (e) {
+    assert.strictEqual(e.message, 'Not supported on the server.');
+  }
+});
+
+check('ServerStore.list throws "Not supported on the server."', async function () {
+  var ss = store.ServerStore();
+  try {
+    await ss.list();
+    assert.fail('must throw');
+  } catch (e) {
+    assert.strictEqual(e.message, 'Not supported on the server.');
+  }
+});
+
+// Wait for all queued tests to complete
 queue.then(function () {
   console.log('passed ' + passed + '/' + total + ' test' + (passed === 1 ? '' : 's'));
   if (passed < total) process.exit(1);
