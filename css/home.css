@@ -8,6 +8,11 @@
   gap: clamp(32px, 6vw, 72px);
   align-items: start;
   margin-bottom: var(--section-gap);
+  overflow: hidden;
+}
+
+.home-intro > * {
+  min-width: 0;
 }
 
 .home-intro__kicker {

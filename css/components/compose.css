@@ -32,18 +32,18 @@
   filter: drop-shadow(var(--shadow-paper));
 }
 
-/* Translucent tape on top-left corner of sheet */
+/* Translucent tape on top-center edge of sheet (2° rotation) */
 .paper::after {
   content: '';
   position: absolute;
   top: 10px;
-  left: 10px;
+  left: 50%;
   width: 90px;
   height: 26px;
   background: rgba(242, 232, 210, 0.5);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  transform: rotate(3deg);
+  transform: translateX(-50%) rotate(2deg);
   z-index: 1;
 }
 

@@ -31,9 +31,30 @@
     };
   }
 
+  // Clock-dial positions for the twelve Roman numerals, in clockwise
+  // order starting at the top (XII). Same math the CSS bakes in:
+  //   x = cx + r*sin(theta),  y = cy - r*cos(theta),  theta = hour*30deg
+  // XII at top, III straight right, VI straight down, IX straight left.
+  // Returns 12 { label, x, y, hour } objects.
+  function dialNumeralPositions(cx, cy, r) {
+    var labels = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+    var out = [];
+    for (var k = 0; k < 12; k++) {
+      var theta = (k * 30 * Math.PI) / 180;
+      out.push({
+        label: labels[k],
+        hour:  (k === 0) ? 12 : k,
+        x:     cx + r * Math.sin(theta),
+        y:     cy - r * Math.cos(theta)
+      });
+    }
+    return out;
+  }
+
   return {
     dialYears: dialYears,
-    cssVars: cssVars
+    cssVars: cssVars,
+    dialNumeralPositions: dialNumeralPositions
   };
 });
 
