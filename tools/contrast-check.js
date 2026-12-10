@@ -10,41 +10,53 @@
    ============================================================ */
 'use strict';
 
-// Resolved token values per theme (accents resolved from
-// --accent = --lavender, and --on-accent from its target).
+// Resolved token values per theme (warm palette, no navy/teal).
+// Night default (:root); [data-theme="light"] overrides.
+// --accent resolves to --ember; --on-accent to --bg (night) or
+// --sheet (day), so their resolved hex values are written below.
 var themes = {
-  dark: {
-    bg: '#14121F',
-    text: '#EDE7F6',
-    'text-soft': '#A9A0C4',
-    sheet: '#F3E9DC',
-    'sheet-ink': '#2B2540',
-    'sheet-ink-soft': '#6B6485',
-    accent: '#B8A4FF',
-    'on-accent': '#2B2540' // dark --on-accent = --sheet-ink
+  night: {
+    bg:        '#15110D',
+    surface:   '#1D1813',
+    text:      '#EFE4CC',
+    'text-soft': '#B3A58A',
+    line:      '#7A6E5C',
+    sheet:     '#F2E8D2',
+    'sheet-ink':    '#1C1712',
+    'sheet-ink-soft': '#5A5045',
+    brass:     '#C9A25A',
+    ember:     '#E0552B',
+    accent:    '#E0552B',   // = --ember
+    'on-accent': '#15110D'  // = --bg
   },
-  light: {
-    bg: '#EFE9F6',
-    text: '#2B2540',
-    'text-soft': '#6B6485',
-    sheet: '#FBF6EE',
-    'sheet-ink': '#2B2540',
-    'sheet-ink-soft': '#6B6485',
-    accent: '#6D55C8',
-    'on-accent': '#FBF6EE' // light --on-accent = --sheet
+  day: {
+    bg:        '#DCCFB4',
+    surface:   '#E8DDC4',
+    text:      '#1C1712',
+    'text-soft': '#4A4034',
+    line:      '#786850',
+    sheet:     '#FAF4E4',
+    'sheet-ink':    '#1C1712',
+    'sheet-ink-soft': '#4A4034',
+    brass:     '#7A5A20',
+    ember:     '#9A3812',
+    accent:    '#9A3812',   // = --ember
+    'on-accent': '#FAF4E4'  // = --sheet
   }
 };
 
-// Each pair the brief asks us to check, with the level it must
-// meet. "large" = headings/large text (3.0:1); "body" = running
+// Each pair the brief asks us to check, with the level it must meet.
+// "large" = headings/large text / non-text (3.0:1); "body" = running
 // text (4.5:1).
 function pairs(t) {
   return [
-    { name: 'text on bg',            fg: t.text,          bg: t.bg,     need: 4.5, level: 'body' },
-    { name: 'text-soft on bg',       fg: t['text-soft'],  bg: t.bg,     need: 4.5, level: 'body' },
-    { name: 'sheet-ink on sheet',    fg: t['sheet-ink'],  bg: t.sheet,  need: 4.5, level: 'body' },
-    { name: 'sheet-ink-soft on sheet', fg: t['sheet-ink-soft'], bg: t.sheet, need: 3.0, level: 'large' },
-    { name: 'on-accent on accent',   fg: t['on-accent'],  bg: t.accent, need: 4.5, level: 'body' }
+    { name: 'text on bg',              fg: t.text,           bg: t.bg,        need: 4.5, level: 'body' },
+    { name: 'text-soft on bg',          fg: t['text-soft'],   bg: t.bg,        need: 4.5, level: 'body' },
+    { name: 'text-soft on surface',     fg: t['text-soft'],   bg: t.surface,   need: 4.5, level: 'body' },
+    { name: 'sheet-ink-soft on sheet',  fg: t['sheet-ink-soft'], bg: t.sheet, need: 3.0, level: 'large' },
+    { name: 'ember on bg (links)',      fg: t.ember,          bg: t.bg,        need: 4.5, level: 'body' },
+    { name: 'on-accent on accent',       fg: t['on-accent'],   bg: t.accent,    need: 4.5, level: 'body' },
+    { name: 'line vs bg (non-text)',     fg: t.line,           bg: t.bg,        need: 3.0, level: 'large' }
   ];
 }
 

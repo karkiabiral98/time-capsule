@@ -99,6 +99,8 @@ if (typeof document !== 'undefined') {
       var current = document.documentElement.getAttribute('data-theme');
       // aria-pressed true means the light theme is ON.
       btn.setAttribute('aria-pressed', current === 'light' ? 'true' : 'false');
+      // Label names the theme the click switches TO.
+      btn.setAttribute('aria-label', current === 'light' ? 'Switch to Night theme' : 'Switch to Day theme');
     }
 
     syncAria();

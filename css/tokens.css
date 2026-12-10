@@ -1,68 +1,65 @@
 /* ============================================================
-   TIME CAPSULE — Design tokens (dusk lo-fi, dual theme)
+   TIME CAPSULE — Design tokens (Darkroom night / Daylight day)
    Single source of truth. Every other stylesheet reads these.
-   Dark is the default (:root); [data-theme="light"] overrides.
+   Night is the default (:root); [data-theme="light"] overrides.
    The letter sheet stays cream in both themes.
+   Palette is warm throughout — no blue/teal/violet, no pure
+   white, no pure black.
    ============================================================ */
 :root {
-  /* Surfaces — dusk page (default: dark) */
-  --bg:        #14121F;
-  --surface:   #1E1A2E;
-  --surface-2: #2A2440;
+  /* Surfaces — Darkroom (night, default) */
+  --bg:        #15110D;
+  --surface:   #1D1813;
+  --surface-2: #261F18;
 
   /* Text — page */
-  --text:      #EDE7F6;
-  --text-soft: #A9A0C4;
+  --text:      #EFE4CC;
+  --text-soft: #B3A58A;
 
-  /* Hairline */
-  --line: #3A3358;
+  /* Hairline — 3:1 non-text against --bg (see tools/contrast-check.js) */
+  --line: #7A6E5C;
 
-  /* The letter sheet — always cream, never a pure white */
-  --sheet:          #F3E9DC;
-  --sheet-ink:      #2B2540;
-  --sheet-ink-soft: #6B6485;
-  --sheet-rule:     #D8CCB8;
+  /* The letter sheet — cream stock, never a pure white */
+  --sheet:          #F2E8D2;
+  --sheet-ink:      #1C1712;
+  --sheet-ink-soft: #5A5045;
+  --sheet-rule:     #E0D2B4;
 
-  /* Accents — soft lo-fi palette (used as fills + tags) */
-  --lavender: #B8A4FF;
-  --peach:    #FFB4A2;
-  --butter:   #FFE29A;
-  --mint:     #9FE3C8;
-  --accent:       var(--lavender);
-  --accent-deep:  #6D55C8;
-  /* Text colour used on accent-filled buttons/tags */
-  --on-accent:    var(--sheet-ink);
+  /* Accents — Darkroom palette */
+  --brass:   #C9A25A;   /* tiny details only */
+  --ember:   #E0552B;   /* primary fills, links, focus ring */
+  --sepia:   #8C6B43;
+  --accent:       var(--ember);  /* primary fills, focus rings */
+  --accent-deep:  #B43D1C;       /* darker ember for hover/active */
+  --on-accent:    var(--bg);        /* page color on the ember fill (AA 4.5:1) */
 
-  /* Wax — rosy peach family, replaces the old burgundy */
-  --wax:       #FF9E8C;
-  --wax-light: #FFC4B8;
-  --wax-deep:  #E8755B;
+  /* "Ready" badge — warm, replaces the old teal */
+  --verdigris:    var(--brass);
 
-  /* Soft glow shadows — the only layered shadow, tokenised */
-  --shadow-paper:        0 2px 6px rgba(8, 6, 20, 0.30),
-                         0 12px 34px rgba(8, 6, 20, 0.40);
-  --shadow-paper-strong: 0 2px 8px rgba(8, 6, 20, 0.38);
-  --shadow-paper-inner:  inset 0 2px 3px rgba(255, 255, 255, 0.10),
-                         inset 0 -6px 14px rgba(8, 6, 20, 0.22);
-  --shadow-overlay:       0 2px 8px rgba(8, 6, 20, 0.30),
-                          0 18px 44px rgba(8, 6, 20, 0.42);
-  --shadow-overlay-strong: 0 2px 8px rgba(8, 6, 20, 0.34),
-                          0 12px 26px rgba(8, 6, 20, 0.40),
-                          0 30px 64px rgba(8, 6, 20, 0.46);
-  --shadow-overlay-inset:  inset 0 3px 8px rgba(255, 255, 255, 0.08),
-                          inset 0 -6px 14px rgba(8, 6, 20, 0.30);
-  --shadow-capsule:       0 4px 14px rgba(8, 6, 20, 0.42),
-                          inset 0 -4px 10px rgba(8, 6, 20, 0.30),
-                          inset 0 3px 6px rgba(184, 164, 255, 0.10);
-  --shadow-overlay-bg: rgba(10, 8, 24, 0.66);
+  /* Wax — ember family */
+  --wax:       var(--ember);
+  --wax-light: #EF7A4C;
+  --wax-deep:  #9E3618;
 
-  /* Accent glow used on hover/lift */
-  --glow-accent: 0 10px 30px rgba(184, 164, 255, 0.30);
+  /* Shadows — warm, no glow, no neon, no blue */
+  --shadow-paper:         6px 6px 0 #0D0A07;
+  --shadow-paper-strong:  0 1px 0 #0D0A07;
+  --shadow-paper-inner:   inset 0 2px 0 rgba(255, 250, 235, 0.06),
+                          inset 0 -8px 18px rgba(20, 14, 8, 0.10);
+  --shadow-overlay:       0 2px 0 #0D0A07,
+                          0 18px 44px rgba(13, 10, 7, 0.42);
+  --shadow-overlay-strong: 0 2px 0 #0D0A07,
+                           0 12px 26px rgba(13, 10, 7, 0.40),
+                           0 30px 64px rgba(13, 10, 7, 0.46);
+  --shadow-overlay-inset:  inset 0 3px 8px rgba(255, 250, 235, 0.05),
+                           inset 0 -6px 14px rgba(13, 10, 7, 0.30);
+  --shadow-capsule:       4px 4px 0 #0D0A07;
+  --shadow-overlay-bg:    rgba(13, 10, 7, 0.72);
 
-  /* Shape */
-  --radius:      18px;
-  --radius-sm:   12px;
-  --radius-pill: 999px;
+  /* Shape — small radii only (2–4px) */
+  --radius:      4px;
+  --radius-sm:   2px;
+  --radius-pill: 999px; /* kept for nav-link underline animation; not used for buttons */
 
   /* 4px spacing scale */
   --s-1:  4px;
@@ -79,8 +76,8 @@
   /* Type scale */
   --type-display: clamp(2.75rem, 4.25vw, 4.5rem);            /* 44–72px */
   --type-section: clamp(1.75rem, 1.4rem + 0.8vw, 2.25rem);   /* 28–36px */
-  --type-body:    clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);  /* 17–18px */
-  --type-label:   clamp(0.6875rem, 0.66rem + 0.08vw, 0.75rem); /* 11–12px */
+  --type-body:    1.1875rem;                                 /* 19px sheet/body */
+  --type-label:   0.75rem;                                     /* 12px small labels */
   --label-track:  0.14em;
   --measure:      62ch;
   --section-gap:  clamp(96px, 4vw + 72px, 140px);
@@ -100,52 +97,48 @@
   --gutter:    clamp(20px, 4vw, 48px);
 }
 
-/* ---------- Light (dawn) theme — surfaces lift, accents deepen ---------- */
+/* ---------- Daylight theme — surfaces lift, accents deepen ---------- */
 [data-theme="light"] {
-  --bg:        #EFE9F6;
-  --surface:   #F7F2FB;
-  --surface-2: #E6DEF1;
+  --bg:        #DCCFB4;
+  --surface:   #E8DDC4;
+  --surface-2: #D3C5A6;
 
-  --text:      #2B2540;
-  --text-soft: #6B6485;
+  --text:      #1C1712;
+  --text-soft: #4A4034;
 
-  --line: #D5CBE6;
+  --line: #786850;
 
-  --sheet:          #FBF6EE;
-  --sheet-ink:      #2B2540;
-  --sheet-ink-soft: #6B6485;
-  --sheet-rule:     #E0D6C4;
+  --sheet:          #FAF4E4;
+  --sheet-ink:      #1C1712;
+  --sheet-ink-soft: #4A4034;
+  --sheet-rule:     #E4D8C0;
 
   /* Deeper accent variants so fills keep enough contrast on a light page */
-  --lavender: #8E74E0;
-  --peach:    #F58B72;
-  --butter:   #E3B23E;
-  --mint:     #46B98E;
-  /* Fill is dark enough for on-accent (#FBF6EE) to clear 4.5:1 */
-  --accent:       #6D55C8;
-  --accent-deep:  #55449E;
-  --on-accent:    var(--sheet);
+  --brass:   #7A5A20;
+  --ember:   #9A3812;       /* ~4.6:1 on the day bg — links pass AA body */
+  --sepia:   #6B4E2E;
+  --accent:       var(--ember);   /* primary fills */
+  --accent-deep:  #7A2C10;        /* darker ember for hover/active */
+  --on-accent:    var(--sheet);   /* cream on the ember fill (AA 4.5:1) */
 
-  --wax:       #F58B72;
-  --wax-light: #FFB4A2;
-  --wax-deep:  #D96A4F;
+  --verdigris:    var(--brass);   /* warm "ready" badge */
 
-  --shadow-paper:        0 2px 6px rgba(43, 37, 64, 0.10),
-                         0 12px 34px rgba(43, 37, 64, 0.14);
-  --shadow-paper-strong: 0 2px 8px rgba(43, 37, 64, 0.14);
-  --shadow-paper-inner:  inset 0 2px 3px rgba(255, 255, 255, 0.55),
-                         inset 0 -6px 14px rgba(43, 37, 64, 0.14);
-  --shadow-overlay:       0 2px 8px rgba(43, 37, 64, 0.12),
-                          0 18px 44px rgba(43, 37, 64, 0.18);
-  --shadow-overlay-strong: 0 2px 8px rgba(43, 37, 64, 0.14),
-                          0 12px 26px rgba(43, 37, 64, 0.16),
-                          0 30px 64px rgba(43, 37, 64, 0.20);
-  --shadow-overlay-inset:  inset 0 3px 8px rgba(255, 255, 255, 0.40),
-                          inset 0 -6px 14px rgba(43, 37, 64, 0.16);
-  --shadow-capsule:       0 4px 14px rgba(43, 37, 64, 0.16),
-                          inset 0 -4px 10px rgba(43, 37, 64, 0.12),
-                          inset 0 3px 6px rgba(255, 255, 255, 0.60);
-  --shadow-overlay-bg: rgba(43, 37, 64, 0.42);
+  --wax:       var(--ember);
+  --wax-light: #B4552B;
+  --wax-deep:  #7A2C10;
 
-  --glow-accent: 0 10px 30px rgba(142, 116, 224, 0.30);
+  /* Hard offset shadows — the sheet is set off from the page */
+  --shadow-paper:         5px 5px 0 var(--line);
+  --shadow-paper-strong:  1px 1px 0 var(--line);
+  --shadow-paper-inner:   inset 0 2px 0 rgba(255, 252, 240, 0.55),
+                          inset 0 -8px 18px rgba(74, 60, 40, 0.10);
+  --shadow-overlay:       2px 2px 0 var(--line),
+                          0 18px 44px rgba(74, 60, 40, 0.24);
+  --shadow-overlay-strong: 2px 2px 0 var(--line),
+                           0 12px 26px rgba(74, 60, 40, 0.22),
+                           0 30px 64px rgba(74, 60, 40, 0.28);
+  --shadow-overlay-inset:  inset 0 3px 8px rgba(255, 252, 240, 0.50),
+                           inset 0 -6px 14px rgba(74, 60, 40, 0.16);
+  --shadow-capsule:       4px 4px 0 var(--line);
+  --shadow-overlay-bg:    rgba(74, 60, 40, 0.42);
 }

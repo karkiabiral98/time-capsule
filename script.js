@@ -58,6 +58,8 @@
     el.writeAnotherBtn= document.getElementById('writeAnotherBtn');
     el.copyStatus     = document.getElementById('copyStatus');
     el.vaultList      = document.getElementById('vaultList');
+    el.vaultTimeline  = document.querySelector('.vault__timeline');
+    el.paperSerial    = document.getElementById('paperSerial');
     el.vaultExportBtn   = document.getElementById('vaultExportBtn');
     el.vaultImportBtn   = document.getElementById('vaultImportBtn');
     el.vaultImportInput = document.getElementById('vaultImportInput');
@@ -71,6 +73,7 @@
     el.openedRecipient= document.getElementById('openedRecipient');
     el.openedDate     = document.getElementById('openedDate');
     el.openedMessage  = document.getElementById('openedMessage');
+    el.deliveredDays  = document.getElementById('deliveredDays');
     el.openedPhoto    = document.getElementById('openedPhoto');
     el.backToVaultBtn = document.getElementById('backToVaultBtn');
     el.toast          = document.getElementById('toast');
@@ -183,11 +186,11 @@
 
   function stateMeta(s) {
     switch (s) {
-      case 'waiting': return { label: 'Sealed', cls: 'waiting' };
-      case 'ready':   return { label: 'Ready',  cls: 'ready'   };
-      case 'opened':  return { label: 'Opened', cls: 'opened'  };
-      case 'draft':   return { label: 'Draft',  cls: 'draft'   };
-      case 'sent':    return { label: 'Sent',   cls: 'sent'    };
+      case 'waiting': return { label: 'IN TRANSIT', cls: 'waiting' };
+      case 'ready':   return { label: 'DELIVERED', cls: 'ready'   };
+      case 'opened':  return { label: 'ARCHIVED',  cls: 'opened'  };
+      case 'draft':   return { label: 'DRAFT',    cls: 'draft'   };
+      case 'sent':    return { label: 'IN TRANSIT', cls: 'sent'    };
       default:        return { label: '—',      cls: ''        };
     }
   }
@@ -293,6 +296,14 @@
 
   function updatePaperDate() {
     el.paperDate.textContent = formatLongDate(new Date());
+    updatePaperSerial();
+  }
+
+  // Serial "Nº 0001" — the next letter number, padded to 4 digits.
+  function updatePaperSerial() {
+    if (!el.paperSerial) return;
+    const n = loadCapsules().length + 1;
+    el.paperSerial.textContent = 'Nº ' + String(n).padStart(4, '0');
   }
 
   function updatePostmarkDate() {
@@ -791,6 +802,7 @@
     );
 
     el.vaultList.innerHTML = '';
+    renderTimeline(capsules);
 
     if (capsules.length === 0) {
       el.vaultList.innerHTML = `
@@ -803,6 +815,18 @@
     }
 
     capsules.forEach(c => el.vaultList.appendChild(buildCapsuleCard(c)));
+  }
+
+  // TIMELINE rail: one node per openDate, spread down the brass
+  // hairline. The helper is loaded in index.html; without it the
+  // rail simply stays hidden (its CSS default).
+  function renderTimeline(capsules) {
+    const rail = el.vaultTimeline;
+    if (!rail || !window.TimeCapsuleTimelineNode) return;
+    const nodes = window.TimeCapsuleTimelineNode.buildNodes(capsules, new Date());
+    const els = window.TimeCapsuleTimelineNode.renderNodes(nodes);
+    rail.replaceChildren(...els);
+    rail.classList.toggle('is-live', nodes.length > 0);
   }
 
   function buildCapsuleCard(capsule) {
@@ -921,10 +945,12 @@
       const d = Math.floor(diff / (1000 * 60 * 60 * 24));
       const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
       const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      node.textContent = `Opens in ${d} day${d === 1 ? '' : 's'}, ${h}h ${m}m`;
+      const s = Math.floor((diff % (1000 * 60)) / 1000);
+      const pad = (n) => String(n).padStart(2, '0');
+      node.textContent = `Opens in ${d} d ${pad(h)}:${pad(m)}:${pad(s)}`;
     };
     tick();
-    const t = setInterval(tick, 60000); // every minute
+    const t = setInterval(tick, 1000); // every second, chronometer style
     state.countdownTimers.set(capsule.id, t);
   }
 
@@ -1061,6 +1087,14 @@
     el.openIntroDate.textContent = formatLongDate(capsule.openDate);
     el.openedRecipient.textContent = capsule.recipient;
     el.openedDate.textContent = formatLongDate(capsule.sealedAt || capsule.createdAt);
+    // "Delivered after N days": from seal to the day it was broken.
+    if (el.deliveredDays) {
+      const sealed = new Date(capsule.sealedAt || capsule.createdAt).getTime();
+      const delivered = new Date(capsule.openedAt || new Date()).getTime();
+      const n = Math.max(0, Math.round((delivered - sealed) / (1000 * 60 * 60 * 24)));
+      el.deliveredDays.textContent = `Delivered after ${n} day${n === 1 ? '' : 's'}`;
+      el.deliveredDays.hidden = false;
+    }
     el.openedMessage.textContent = capsule.message;
 
     if (capsule.image) {

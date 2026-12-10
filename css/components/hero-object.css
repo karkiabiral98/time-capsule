@@ -1,19 +1,29 @@
 /* ============================================================
-   TIME CAPSULE — Hero Object (envelope + postmark)
-   Pure CSS + inline SVG, no images, dusk-lo-fi tokenised.
+   TIME CAPSULE — Astronomical Clock Dial (Home Hero)
+   Inline SVG dial + envelope emerging from behind center.
+   Outer ring rotates slowly (120s linear infinite); static under
+   prefers-reduced-motion.
+
+   Darkroom pass (rule 6): dial enlarged and clearly readable —
+   ring/ticks at 1.5px and 60% opacity in --brass/--sepia, all
+   twelve Roman numerals at 18px sitting ON the ring and clear of
+   the envelope. The envelope is centred over the hub; the wax
+   seal anchors on the flap tip and never overlaps the address
+   block (address sits in the upper band, seal at the flap point).
+   All speculars are warm (no navy/blue).
    ============================================================ */
 
 .hero-object {
-  /* Container for layered envelope and postmark */
   position: relative;
-  width: clamp(260px, 22vw, 320px);
-  height: clamp(340px, 28vh, 380px);
+  width: clamp(340px, 42vw, 470px);
+  height: clamp(340px, 42vw, 470px);
+  margin-left: auto;
+  align-self: end;
+  background: transparent;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-paper);
   transform: translateY(30px) rotate(-3deg);
   animation: heroSettle 600ms var(--ease) forwards;
-  /* One soft glow shadow, tokenised — no hard borders */
-  box-shadow: var(--shadow-paper);
-  background: var(--surface-2); /* dusk base plate */
-  border-radius: var(--radius);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -29,132 +39,469 @@
   }
 }
 
-/* Envelope shell — cream sheet on top of the dusk plate */
-.hero-object::before {
-  content: '';
+/* The dial is the visual center; envelope stacks above it */
+.hero-object__dial {
   position: absolute;
   inset: 0;
-  background: var(--sheet);
-  transform: rotate(-3deg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-paper-inner);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   pointer-events: none;
 }
 
-/* Layers container for letter sheet and wax seal */
-.hero-object .hero-object__layers {
+/* Outer ring with Roman numerals and minute ticks.
+   1.5px stroke, 60% opacity, warm brass — clearly readable. */
+.dial__outer-ring {
   position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-/* Ruled letter sheet peeking from the bottom. Cream sheet with
-   hairline rules, faded at the top with a soft mask. */
-.hero-object .letter-sheet {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 55%;
-  background-color: var(--sheet);
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent,
-    transparent 8px,
-    var(--sheet-rule) 8px,
-    var(--sheet-rule) 10px
-  );
-  -webkit-mask-image: linear-gradient(to bottom, transparent, black 62%);
-  mask-image: linear-gradient(to bottom, transparent, black 62%);
-  transform: rotate(-3deg);
-}
-
-/* Wax seal — rosy disc with a soft glow */
-.hero-object .wax-seal {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 44px;
-  height: 44px;
-  background: radial-gradient(circle at 40% 40%, var(--wax-light) 0%, var(--wax) 55%, var(--wax-deep) 100%);
+  inset: 30px;
+  border: 1.5px solid var(--brass);
   border-radius: 50%;
-  box-shadow: var(--shadow-paper-strong);
-  transform: rotate(-3deg);
+  opacity: 0.6;
+  animation: dialSpin 120s linear infinite;
+  transform-origin: center;
 }
 
-/* Postmark SVG — circular with city, date, wavy cancel lines */
-.hero-object .postmark {
+@media (prefers-reduced-motion: reduce) {
+  .dial__outer-ring {
+    animation: none;
+  }
+}
+
+@keyframes dialSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Roman numerals I–XII — 18px, weight 500, 85% opacity.
+   Container is inset to the ring so the numerals sit ON it. */
+.dial__numerals {
   position: absolute;
-  bottom: -16px;
-  right: -16px;
-  width: 72px;
-  height: 72px;
+  inset: 30px;
+  font-family: var(--f-display);
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--brass);
+  opacity: 0.85;
+}
+
+.dial__numeral {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+}
+
+.dial__numeral::before {
+  content: attr(data-roman);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.dial__numeral:nth-child(1)  { transform: rotate(30deg)  translate(0, -100%) rotate(-30deg); }  /* I */
+.dial__numeral:nth-child(2)  { transform: rotate(60deg)  translate(0, -100%) rotate(-60deg); }  /* II */
+.dial__numeral:nth-child(3)  { transform: rotate(90deg)  translate(0, -100%) rotate(-90deg); }  /* III */
+.dial__numeral:nth-child(4)  { transform: rotate(120deg) translate(0, -100%) rotate(-120deg); } /* IV */
+.dial__numeral:nth-child(5)  { transform: rotate(150deg) translate(0, -100%) rotate(-150deg); } /* V */
+.dial__numeral:nth-child(6)  { transform: rotate(180deg) translate(0, -100%) rotate(-180deg); } /* VI */
+.dial__numeral:nth-child(7)  { transform: rotate(210deg) translate(0, -100%) rotate(-210deg); } /* VII */
+.dial__numeral:nth-child(8)  { transform: rotate(240deg) translate(0, -100%) rotate(-240deg); } /* VIII */
+.dial__numeral:nth-child(9)  { transform: rotate(270deg) translate(0, -100%) rotate(-270deg); } /* IX */
+.dial__numeral:nth-child(10) { transform: rotate(300deg) translate(0, -100%) rotate(-300deg); } /* X */
+.dial__numeral:nth-child(11) { transform: rotate(330deg) translate(0, -100%) rotate(-330deg); } /* XI */
+.dial__numeral:nth-child(12) { transform: rotate(360deg) translate(0, -100%) rotate(-360deg); } /* XII */
+
+/* Minute tick marks (60 ticks generated by script; every 5th longer).
+   1.5px, 60% opacity, sepia — clear but quiet. */
+.dial__ticks {
+  position: absolute;
+  inset: 0;
+}
+
+.dial__tick {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.5px;
+  height: 8px;
+  background: var(--sepia);
+  opacity: 0.6;
+  transform-origin: bottom center;
+}
+
+.dial__tick:nth-child(5n) {
+  height: 15px;
+  opacity: 0.75;
+}
+
+/* Inner ring: current year -> year + 5 */
+.dial__inner-ring {
+  position: absolute;
+  inset: 70px;
+  border: 1.5px solid var(--brass);
+  border-radius: 50%;
+  opacity: 0.5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--f-label);
+  font-size: clamp(11px, 1.6vw, 13px);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--text-soft);
+  text-transform: uppercase;
+}
+
+.dial__year-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.dial__year-label::before {
+  content: var(--year-current);
+}
+
+.dial__year-label::after {
+  content: ' \2192 ' var(--year-target);
+  margin-left: 0.5em;
+}
+
+/* Concentric hairline circles */
+.dial__concentric {
+  position: absolute;
+  inset: 48px;
+  border: 1px solid var(--brass);
+  border-radius: 50%;
+  opacity: 0.3;
+}
+
+.dial__concentric:nth-child(2) { inset: 78px; }
+.dial__concentric:nth-child(3) { inset: 108px; }
+
+/* Scattered star dots */
+.dial__stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.dial__star {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: var(--brass);
+  border-radius: 50%;
+  opacity: 0.5;
+}
+
+/* Hour and minute hands */
+.dial__hands {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.dial__hand {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  transform-origin: bottom center;
+  background: var(--brass);
+  border-radius: 2px;
+}
+
+.dial__hand--hour {
+  width: 3px;
+  height: 30%;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.dial__hand--minute {
+  width: 2px;
+  height: 42%;
+  transform: translateX(-50%) rotate(120deg);
+}
+
+/* ---------- Envelope, centred over the dial hub ----------
+   Sits over the hub so all twelve numerals stay clear around the
+   ring. The address lives in the UPPER band (top 14%); the wax
+   seal anchors at the FLAP TIP (top 52%, 36px on desktop). At
+   320 / 677 / 1280px the seal's top edge stays below the
+   address block's bottom edge (gaps: ~3px / ~4px / ~12px). */
+.hero-object__envelope {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 64%;
+  aspect-ratio: 4 / 3;
+  max-width: 300px;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.hero-object__envelope:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+}
+
+/* Envelope inner (reuses envelope.css .env structure) */
+.hero-object__envelope .env {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius);
+  background: var(--sheet);
+  border: 1px solid var(--sheet-rule);
+  box-shadow: var(--shadow-capsule);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-object__envelope .env__liner {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 12%;
+  height: 55%;
+  background: var(--sheet-ink);
+  opacity: 0.08;
+  clip-path: polygon(0 100%, 50% 18%, 100% 100%);
+  pointer-events: none;
+}
+
+.hero-object__envelope .env__flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 52%;
+  background: var(--sheet);
+  border-bottom: 1px solid var(--sheet-rule);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.hero-object__envelope .env__face {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Address block — upper band, centred, well clear of the seal.
+   Worst-case bottom edge stays above the seal's top edge at
+   320 / 677 / 1280px (see Darkroom numbers in PROGRESS.md). */
+.hero-object__envelope .env__address {
+  position: absolute;
+  left: 50%;
+  top: 14%;
+  transform: translateX(-50%);
+  z-index: 4;
+  font-family: var(--f-body);
+  font-style: italic;
+  font-size: clamp(0.85rem, 1.4vw, 1rem);
+  line-height: 1.25;
+  color: var(--sheet-ink);
+  max-width: 70%;
+  text-align: center;
+  pointer-events: none;
+}
+
+.hero-object__envelope .env__address-label {
+  display: block;
+  font-family: var(--f-label);
+  font-size: clamp(0.55rem, 1vw, 0.6rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sheet-ink-soft);
+  margin-bottom: 3px;
+}
+
+/* TC stamp — upper right corner */
+.hero-object__envelope .env__stamp {
+  position: absolute;
+  top: 8%;
+  right: 6%;
+  width: 46px;
+  height: 58px;
+  border: 1px solid var(--sheet-rule);
+  background: var(--sheet);
+  border-radius: var(--radius-sm);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-family: var(--f-label);
-  color: var(--text);
-  transform: rotate(-3deg);
-  /* decorative, hidden from accessibility */
-  aria-hidden: true;
+  gap: 4px;
+  padding: 5px;
+  z-index: 4;
+  pointer-events: none;
+  filter: url(#ink-rough);
 }
 
-.hero-object .postmark svg {
+.hero-object__envelope .env__stamp-mark {
+  font-family: var(--f-display);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--sheet-ink);
+}
+
+.hero-object__envelope .env__stamp-sub {
+  font-family: var(--f-label);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sheet-ink-soft);
+}
+
+/* Kathmandu postmark — lower right */
+.hero-object__envelope .env__postmark {
+  position: absolute;
+  bottom: 10%;
+  right: 5%;
+  width: 66px;
+  height: 66px;
+  border: 1px solid var(--sheet-ink-soft);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  text-align: center;
+  opacity: 0.7;
+  transform: rotate(-12deg);
+  z-index: 4;
+  pointer-events: none;
+  filter: url(#ink-rough);
+}
+
+.hero-object__envelope .env__postmark svg {
   width: 100%;
   height: 100%;
-  overflow: visible;
 }
 
-.hero-object .postmark .city {
-  font-size: 10px;
+.hero-object__envelope .env__postmark .postmark__city {
+  font-family: var(--f-label);
+  font-size: 9px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  fill: var(--text);
+  letter-spacing: 0.1em;
+  fill: var(--sheet-ink);
 }
 
-.hero-object .postmark .date {
-  font-size: 8px;
-  fill: var(--text-soft);
-  margin-top: 2px;
+.hero-object__envelope .env__postmark .postmark__date {
+  font-family: var(--f-label);
+  font-size: 7px;
+  fill: var(--sheet-ink-soft);
 }
 
-.hero-object .postmark .cancel-line {
-  stroke: var(--text-soft);
-  stroke-width: 0.5px;
-  stroke-linecap: round;
+.hero-object__envelope .env__postmark .postmark__waves {
+  stroke: var(--sheet-ink-soft);
+  stroke-width: 0.5;
   fill: none;
+  stroke-linecap: round;
 }
 
-/* Hide postmark on reduced motion to avoid animation */
-@media (prefers-reduced-motion: reduce) {
-  .hero-object .postmark {
-    display: none;
-  }
+/* ---------- Wax seal — anchored on the FLAP TIP (top 52%) ----------
+   Sits in the middle band, clear of the address (top band) above
+   and the postmark below. Speculars are warm browns + cream,
+   never navy. */
+.hero-object__envelope .env__seal {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 36px;
+  height: 36px;
+  margin-left: -18px;
+  margin-top: -18px;
+  border-radius: 50%;
+  background: var(--wax);
+  /* Warm specular only (inset highlight + soft warm drop) */
+  box-shadow:
+    inset 0 -3px 5px rgba(58, 28, 12, 0.55),
+    inset 0 2px 3px rgba(255, 240, 220, 0.35),
+    0 3px 8px rgba(28, 14, 6, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  pointer-events: none;
 }
 
-/* Mobile adjustments */
+.hero-object__envelope .env__seal::before {
+  content: 'TC';
+  font-family: var(--f-display);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--sheet);
+}
+
+/* ---------- Responsive ---------- */
 @media (max-width: 900px) {
   .hero-object {
-    width: clamp(220px, 18vw, 260px);
-    height: clamp(280px, 22vh, 320px);
-    margin: 0 auto 32px;
-    transform: translateY(0) rotate(0);
+    transform: none;
   }
-  .hero-object::before,
-  .hero-object .letter-sheet,
-  .hero-object .wax-seal {
-    transform: rotate(0);
+
+  .hero-object__envelope {
+    transform: translate(-50%, -50%);
+    width: 70%;
   }
-  .hero-object .postmark {
-    transform: rotate(0);
+
+  .dial__numerals { font-size: 16px; }
+  .dial__inner-ring { inset: 60px; }
+  .dial__concentric { inset: 44px; }
+  .dial__concentric:nth-child(2) { inset: 70px; }
+  .dial__concentric:nth-child(3) { inset: 96px; }
+
+  /* Smaller seal keeps its centre on the flap tip and stays
+     clear of the address band (worst case at ~521px: 6px) */
+  .hero-object__envelope .env__seal {
+    width: 32px;
+    height: 32px;
+    margin-left: -16px;
+    margin-top: -16px;
   }
 }
 
-/* Ensure no horizontal scroll at 320px */
-@media (max-width: 320px) {
+@media (max-width: 520px) {
   .hero-object {
-    width: 220px;
+    width: clamp(220px, 70vw, 280px);
+    height: clamp(240px, 70vw, 280px);
+    transform: none;
+  }
+
+  .dial__numerals { font-size: 16px; }
+  .dial__inner-ring { inset: 52px; font-size: 10px; }
+  .dial__hand--hour { height: 28%; }
+  .dial__hand--minute { height: 38%; }
+
+  /* Shrink the corner marks; drop the label and use fixed px so
+     the address bottom (~44px, two 12px lines) and the seal's
+     top edge (~47px, 62px - 15px margin) never touch across
+     the 320–520px range */
+  .hero-object__envelope .env__stamp { width: 40px; height: 50px; }
+  .hero-object__envelope .env__postmark { width: 56px; height: 56px; }
+  .hero-object__envelope .env__address { top: 14px; font-size: 0.75rem; }
+  .hero-object__envelope .env__address-label { display: none; }
+  .hero-object__envelope .env__seal {
+    top: 62px;
+    width: 30px;
+    height: 30px;
+    margin-left: -15px;
+    margin-top: -15px;
   }
 }

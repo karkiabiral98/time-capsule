@@ -13,7 +13,7 @@
   font-size: 15px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius);
   cursor: pointer;
   text-decoration: none;
   border: 1px solid transparent;
@@ -24,10 +24,10 @@
 .btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius);
 }
 
-/* Primary — lavender fill, sheet-ink text */
+/* Primary — brass fill, night bg / day sheet text */
 .btn--wax {
   background: var(--accent);
   color: var(--on-accent);
@@ -36,7 +36,7 @@
 
 .btn--wax:hover {
   transform: translateY(-1px);
-  box-shadow: var(--glow-accent);
+  box-shadow: var(--shadow-paper-strong);
 }
 
 /* Secondary — outline in --line */

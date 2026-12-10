@@ -2,8 +2,9 @@
    TIME CAPSULE — Compose (Write) view
    Job: the letter sheet on the quiet print-studio desk.
    Centred cream sheet, printed mono micro labels, hairline
-   underlines that darken to ink on focus, pill date presets,
-   the postage mark, and the wax seal-press.
+   underlines that darken to ink on focus, rectangular date presets,
+   the postage mark (perforated edge via hairline dashes), and the
+   flat ember wax seal-press.
    ============================================================ */
 
 .compose {
@@ -17,8 +18,33 @@
   background: var(--sheet);
   color: var(--sheet-ink);
   padding: 56px 64px;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-paper);
+  border: 1px solid var(--line);
+  /* Deckled bottom edge: the clip-path silhouettes the torn edge;
+     the hard offset shadow is a drop-shadow filter, so it follows
+     the clipped shape (a box-shadow would be cut away by the clip). */
+  clip-path: polygon(
+    0 0, 100% 0, 100% 98.6%,
+    96% 99.4%, 91% 98.7%, 85% 99.6%, 78% 98.9%,
+    71% 99.7%, 64% 99%, 56% 99.6%, 48% 98.8%,
+    41% 99.7%, 33% 99%, 26% 99.6%, 19% 98.9%,
+    12% 99.7%, 6% 99%, 0 99.4%
+  );
+  filter: drop-shadow(var(--shadow-paper));
+}
+
+/* Translucent tape on top-left corner of sheet */
+.paper::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 90px;
+  height: 26px;
+  background: rgba(242, 232, 210, 0.5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  transform: rotate(3deg);
+  z-index: 1;
 }
 
 /* Desktop-only gentle tilt (brief point 4) */
@@ -30,6 +56,18 @@
   margin-bottom: 36px;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--sheet-rule);
+  font-family: var(--f-label);
+  font-size: var(--type-label);
+  letter-spacing: var(--label-track);
+  text-transform: uppercase;
+  color: var(--sheet-ink-soft);
+}
+
+/* Serial number: Nº 0001 (from loadCapsules().length + 1, padded to 4 digits) */
+.paper__serial {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-family: var(--f-label);
   font-size: var(--type-label);
   letter-spacing: var(--label-track);
@@ -121,7 +159,7 @@
   gap: 8px;
 }
 
-/* Pill chips — sticker-like date presets */
+/* Rectangular preset tabs — NOT pills */
 .preset {
   font-family: var(--f-label);
   font-size: var(--type-label);
@@ -130,7 +168,7 @@
   color: var(--sheet-ink);
   background: transparent;
   border: 1px solid var(--sheet-rule);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   padding: 8px 14px;
   cursor: pointer;
 }
@@ -182,7 +220,8 @@
   width: 100%;
   min-height: 280px;
   font-family: var(--f-body);
-  font-size: 1.125rem;
+  font-size: var(--type-body);
+  font-weight: 500;
   line-height: 1.7;
   color: var(--sheet-ink);
   background: transparent;
@@ -274,7 +313,8 @@
 
 .paper__hand--sign { min-width: 120px; }
 
-/* ---------- Postage mark (decorative, ink on cream) ---------- */
+/* ---------- Postage mark (decorative, ink on cream) ----------
+   Perforated edge via dashed hairline border (no radial mask). */
 .postage {
   position: absolute;
   top: 28px;
@@ -291,22 +331,11 @@
   height: 98px;
   padding: 4px;
   background: var(--sheet);
-  -webkit-mask:
-    radial-gradient(circle at 0 0, transparent 4px, black 4.5px) top left,
-    radial-gradient(circle at 100% 0, transparent 4px, black 4.5px) top right,
-    radial-gradient(circle at 0 100%, transparent 4px, black 4.5px) bottom left,
-    radial-gradient(circle at 100% 100%, transparent 4px, black 4.5px) bottom right;
-  -webkit-mask-size: 51% 51%;
-  -webkit-mask-repeat: no-repeat;
-  mask:
-    radial-gradient(circle at 0 0, transparent 4px, black 4.5px) top left,
-    radial-gradient(circle at 100% 0, transparent 4px, black 4.5px) top right,
-    radial-gradient(circle at 0 100%, transparent 4px, black 4.5px) bottom left,
-    radial-gradient(circle at 100% 100%, transparent 4px, black 4.5px) bottom right;
-  mask-size: 51% 51%;
-  mask-repeat: no-repeat;
+  border: 1px dashed var(--sheet-ink-soft);
+  border-radius: var(--radius-sm);
   transform: rotate(2deg);
   box-shadow: var(--shadow-paper-strong);
+  filter: url(#ink-rough);
 }
 
 .postage__stamp-inner {
@@ -364,11 +393,13 @@
   color: var(--sheet-ink-soft);
   line-height: 1.6;
   text-align: center;
+  filter: url(#ink-rough);
 }
 
 .postage__postmark-line { display: block; }
 
-/* ---------- The seal-press ---------- */
+/* ---------- The seal-press ----------
+   Flat ember disc with inset box-shadow specular highlight. */
 .seal-area {
   display: flex;
   flex-direction: column;
@@ -387,9 +418,12 @@
   padding: 0;
   cursor: pointer;
   border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%, var(--wax-light) 0%, var(--wax) 45%, var(--wax-deep) 100%);
+  background: var(--wax);
+  /* Specular highlight as inset box-shadow (inset specular only) — warm */
   box-shadow:
-    var(--shadow-paper-inner);
+    inset 0 -3px 5px rgba(58, 28, 12, 0.55),
+    inset 0 2px 3px rgba(255, 240, 220, 0.35),
+    0 3px 8px rgba(28, 14, 6, 0.4);
   transition: transform var(--dur) var(--ease);
 }
 
@@ -398,7 +432,7 @@
   content: '';
   position: absolute;
   inset: 6px;
-  border: 1px solid rgba(251, 246, 238, 0.35);
+  border: 1px solid rgba(241, 232, 212, 0.35);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -416,7 +450,7 @@
   font-weight: 300;
   font-size: 22px;
   letter-spacing: 0.14em;
-  color: rgba(251, 246, 238, 0.85);
+  color: var(--sheet);
 }
 
 .seal-button:hover:not(:disabled) { transform: scale(1.04); }
@@ -487,7 +521,7 @@
   font-size: 12px;
   line-height: 1.5;
   color: var(--accent-deep);
-  background: rgba(43, 37, 64, 0.05);
+  background: rgba(140, 107, 67, 0.10);
   border: 1px solid var(--sheet-rule);
   padding: 10px 12px;
   word-break: break-all;
@@ -515,7 +549,7 @@
 }
 
 /* ---------- Keyboard focus in the Write view ----------
-   2px lavender ring, 2px offset — never a glow. */
+   2px brass ring, 2px offset — never a glow. */
 #view-compose input:focus-visible,
 #view-compose textarea:focus-visible {
   outline: 2px solid var(--accent);

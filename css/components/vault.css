@@ -1,7 +1,8 @@
 ﻿/* ============================================================
    TIME CAPSULE — Vault view
-   Job: archive of capsule cards (dusk stock), sticker badges,
-   countdown, dates, action pills, and its 700px layout rules.
+   Job: archive of capsule cards (night surface), sticker badges,
+   chronometer countdown, dates, rectangular action buttons,
+   ticket-stub perforated edge, and TIMELINE rail.
    ============================================================ */
 
 .vault-list {
@@ -33,7 +34,7 @@
   color: var(--text-soft);
 }
 
-/* A dusk card, not cream stock */
+/* A night-surface card — ticket stub perforated edge via dashed hairline */
 .capsule {
   position: relative;
   background: var(--surface);
@@ -45,6 +46,17 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+/* Perforated top edge (ticket stub) — dashed hairline above the card */
+.capsule::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 12px;
+  right: 12px;
+  border-top: 1px dashed var(--line);
+  opacity: 0.5;
 }
 
 .capsule__head {
@@ -74,14 +86,17 @@
   text-transform: none;
 }
 
+/* Flat ember wax seal — flat disc, inset specular */
 .capsule__wax {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, var(--wax-light) 0%, var(--wax) 45%, var(--wax-deep) 100%);
+  background: var(--wax);
+  /* Specular highlight as inset box-shadow (inset specular only) — warm */
   box-shadow:
-    var(--glow-accent),
-    inset 0 2px 3px rgba(251, 246, 238, 0.4);
+    inset 0 -3px 5px rgba(58, 28, 12, 0.55),
+    inset 0 2px 3px rgba(255, 240, 220, 0.35),
+    0 3px 8px rgba(28, 14, 6, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -90,7 +105,7 @@
   flex-shrink: 0;
 }
 
-/* Sticker-like badges — small pills, slight rotation */
+/* Sticker-like badges — rectangular, slight rotation */
 .capsule__badge {
   display: inline-block;
   padding: 4px 10px;
@@ -99,19 +114,38 @@
   letter-spacing: var(--label-track);
   text-transform: uppercase;
   border: 1px solid;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   white-space: nowrap;
   margin-top: 8px;
   transform: rotate(-2deg);
 }
 
-.capsule__badge--waiting { color: var(--accent); border-color: var(--accent-deep); background: rgba(142, 116, 224, 0.10); }
-.capsule__badge--ready   { color: var(--text);   border-color: var(--line);    background: transparent; }
-.capsule__badge--opened  { color: var(--text-soft); border-color: var(--line); background: transparent; }
-.capsule__badge--draft   { color: var(--text-soft); border-color: var(--line); background: transparent; }
-/* The "Sent" badge */
-.capsule__badge--sent    { color: var(--on-accent); border-color: var(--accent-deep); background: var(--accent); }
+/* Badge states:
+   - waiting / sent → IN TRANSIT (amber/brass)
+   - ready → DELIVERED (verdigris)
+   - opened → ARCHIVED (muted)
+   - draft → DRAFT (muted) */
+.capsule__badge--waiting,
+.capsule__badge--sent {
+  color: var(--accent-deep);
+  border-color: var(--accent);
+  background: rgba(201, 162, 90, 0.10);
+}
 
+.capsule__badge--ready {
+  color: var(--verdigris);
+  border-color: var(--verdigris);
+  background: rgba(140, 107, 67, 0.14);
+}
+
+.capsule__badge--opened,
+.capsule__badge--draft {
+  color: var(--text-soft);
+  border-color: var(--line);
+  background: transparent;
+}
+
+/* Chronometer countdown — mono, centered between dashed hairlines */
 .capsule__countdown {
   font-family: var(--f-label);
   font-size: var(--type-label);
@@ -161,7 +195,7 @@
   background: transparent;
   color: var(--text);
   border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius);
   cursor: pointer;
   transition: transform var(--dur) var(--ease),
               color var(--dur) var(--ease),
@@ -180,7 +214,7 @@
 }
 
 .capsule__btn--primary:hover {
-  box-shadow: var(--glow-accent);
+  box-shadow: var(--shadow-paper-strong);
 }
 
 .capsule__btn--danger:hover {
@@ -191,6 +225,70 @@
 
 .capsule__btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .capsule__btn:disabled:hover { background: transparent; color: var(--text); border-color: var(--line); }
+
+/* ============================================================
+   TIMELINE rail (right side of vault on desktop)
+   A vertical brass hairline with node dots positioned by
+   the timeline-node helper (maps letters' openDates + today).
+   ============================================================ */
+.vault__timeline {
+  display: none; /* rail is hidden until the timeline-node helper ships;
+                    enable with .vault__timeline.is-live { display: block; } */
+  position: fixed;
+  right: 40px;
+  top: 120px;
+  bottom: 80px;
+  width: 2px;
+  background: var(--brass);
+  opacity: 0.18;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.vault__timeline-node {
+  position: absolute;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--brass);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+
+.vault__timeline-node.is-visible { opacity: 1; }
+.vault__timeline-node.is-today { background: var(--ember); box-shadow: 0 0 0 3px rgba(224, 85, 43, 0.25); }
+.vault__timeline-node.is-future { opacity: 0.4; }
+.vault__timeline-node.is-past { opacity: 0.7; }
+
+/* Tooltip on hover */
+.vault__timeline-node::before {
+  content: attr(data-date);
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-family: var(--f-label);
+  font-size: 11px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease);
+  z-index: 10;
+}
+
+.vault__timeline-node:hover::before { opacity: 1; }
+
+@media (max-width: 1100px) {
+  .vault__timeline,
+  .vault__timeline.is-live { display: none; }
+}
 
 @media (max-width: 700px) {
   .vault-list { grid-template-columns: 1fr; }
@@ -227,7 +325,7 @@
   background: transparent;
   color: var(--text);
   border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius);
   cursor: pointer;
   transition: transform var(--dur) var(--ease),
               border-color var(--dur) var(--ease);

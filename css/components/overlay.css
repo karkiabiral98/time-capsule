@@ -1,8 +1,8 @@
 ﻿/* ============================================================
    TIME CAPSULE — Seal overlay + toast + colophon prose
    Job: Site-wide: seal-overlay animation, toast, and
-   About/Colophon prose text. Dusk-lo-fi: dusk scrim, cream
-   stock envelope, rosy-peach wax, tokenised glow shadows.
+   About/Colophon prose text. Chronograph Night: dusk scrim, cream
+   stock envelope, flat ember wax, tokenised shadows (no glow).
    ============================================================ */
 
 .prose {
@@ -96,6 +96,7 @@
   to   { transform: rotateX(0deg); }
 }
 
+/* Flat ember wax disc with inset box-shadow specular (inset specular only) */
 .seal-envelope__wax {
   position: absolute;
   top: 50%;
@@ -104,10 +105,12 @@
   height: 62px;
   margin: -31px 0 0 -31px;
   border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%, var(--wax-light) 0%, var(--wax) 45%, var(--wax-deep) 100%);
+  background: var(--wax);
+  /* Specular highlight as inset box-shadow (inset specular only) — warm */
   box-shadow:
-    inset 0 2px 4px rgba(251, 246, 238, 0.25),
-    var(--glow-accent);
+    inset 0 -3px 5px rgba(58, 28, 12, 0.55),
+    inset 0 2px 3px rgba(255, 240, 220, 0.35),
+    0 3px 8px rgba(28, 14, 6, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -126,7 +129,7 @@
 
 .seal-overlay__msg {
   font-family: var(--f-display);
-  font-weight: 300;
+  font-weight: 500;
   font-size: 1.9rem;
   color: var(--text);
   margin-bottom: 12px;

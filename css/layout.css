@@ -63,7 +63,7 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius);
   background: transparent;
   border: 1px solid var(--line);
   color: var(--text);
@@ -118,7 +118,8 @@ html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
   cursor: pointer;
   font-family: var(--f-display);
   font-size: 15px;
-  color: var(--text-soft);
+  font-weight: 600;
+  color: var(--text);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   transition: color var(--dur) var(--ease);
@@ -204,38 +205,71 @@ html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
   margin: 0 auto;
 }
 
-/* ---------- Shared section head (moved from legacy-compose.css) ---------- */
+/* ---------- Shared section head — asymmetric, no centered ornament ----------
+   Big left-aligned title; a small meta slot (stamp / serial) on the right.
+   Top gap is small so the sheet sits close under the header. */
 .section-head {
-  text-align: center;
-  margin-bottom: var(--section-gap);
-  padding-top: var(--section-gap);
-  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'kicker  spacer'
+    'title   meta';
+  column-gap: 24px;
+  align-items: end;
+  text-align: left;
+  padding-top: clamp(28px, 4vw, 44px);
+  margin-bottom: clamp(28px, 4vw, 48px);
 }
 
 .section-head__kicker {
+  grid-area: kicker;
   font-family: var(--f-label);
   font-size: var(--type-label);
+  font-weight: 600;
   letter-spacing: var(--label-track);
   color: var(--text-soft);
   text-transform: uppercase;
-  margin-bottom: 16px;
+  margin-bottom: 8px;
 }
 
 .section-head__title {
+  grid-area: title;
   font-family: var(--f-display);
-  font-weight: 300;
-  font-size: clamp(2rem, 4vw, 2.9rem);
+  font-weight: 500;
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
   color: var(--text);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
 }
 
-.section-head__rule {
-  font-family: var(--f-body);
+/* Right meta slot — stamp + optional serial, aligned to the title baseline */
+.section-head__meta {
+  grid-area: meta;
+  justify-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+/* A ragged FILED stamp: warm ember, rotated, no gradient */
+.section-head__stamp {
+  font-family: var(--f-label);
+  font-size: var(--type-label);
+  font-weight: 600;
+  letter-spacing: var(--label-track);
+  text-transform: uppercase;
+  color: var(--ember);
+  border: 1.5px solid var(--ember);
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+  transform: rotate(-2.5deg);
+  opacity: 0.92;
+}
+
+.section-head__meta .section-head__stamp--serial {
   color: var(--text-soft);
-  font-size: 15px;
-  letter-spacing: 0.4em;
-  margin-top: 14px;
-  opacity: 0.7;
+  border-color: var(--line);
+  transform: rotate(1.5deg);
 }
 
 @media (max-width: 700px) {

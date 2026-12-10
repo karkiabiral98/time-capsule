@@ -5,15 +5,9 @@
    page, tokenised glow shadows, mono micro-labels.
    ============================================================ */
 
-.hero__divider {
-  margin: 12px 0 20px;
-  font-size: 18px;
-  color: var(--text-soft);
-}
-
 .open-intro {
-  text-align: center;
-  padding: 90px 20px 60px;
+  text-align: left;
+  padding: clamp(28px, 4vw, 44px) 20px 40px;
   animation: letterIntro 0.7s var(--ease) both;
 }
 
@@ -22,25 +16,38 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
+/* The asymmetric header lives in .open-intro; keep it left */
+.open-intro .section-head {
+  text-align: left;
+}
+
 .open-intro__sub {
-  margin: 24px auto 40px;
+  margin: 18px 0 32px;
   font-family: var(--f-body);
   font-style: italic;
-  font-size: 17px;
+  font-size: 19px;
   color: var(--text-soft);
-  max-width: 440px;
+  max-width: 520px;
 }
 
 .letter-reveal {
   position: relative;
   background: var(--sheet);
-  border: 1px solid var(--sheet-rule);
-  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  /* Deckled bottom edge, same approach as .paper — the hard offset
+     shadow becomes a drop-shadow filter so it follows the clip. */
+  clip-path: polygon(
+    0 0, 100% 0, 100% 98.6%,
+    96% 99.4%, 91% 98.7%, 85% 99.6%, 78% 98.9%,
+    71% 99.7%, 64% 99%, 56% 99.6%, 48% 98.8%,
+    41% 99.7%, 33% 99%, 26% 99.6%, 19% 98.9%,
+    12% 99.7%, 6% 99%, 0 99.4%
+  );
   padding: 60px 70px;
   color: var(--sheet-ink);
   max-width: 760px;
   margin: 40px auto 0;
-  box-shadow: var(--shadow-paper);
+  filter: drop-shadow(var(--shadow-paper));
   animation: revealLetter 1.2s var(--ease) both;
 }
 
@@ -73,10 +80,20 @@
   font-weight: 600;
 }
 
+.letter-reveal__delivered {
+  margin: -14px 0 30px;
+  font-family: var(--f-label);
+  font-size: var(--type-label);
+  letter-spacing: var(--label-track);
+  color: var(--sheet-ink-soft);
+  text-transform: uppercase;
+}
+
 .letter-reveal__body {
   font-family: var(--f-body);
-  font-size: 1.3rem;
-  line-height: 1.85;
+  font-size: var(--type-body);
+  font-weight: 500;
+  line-height: 1.7;
   color: var(--sheet-ink);
   white-space: pre-wrap;
   margin-bottom: 30px;

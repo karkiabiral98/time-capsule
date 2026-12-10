@@ -49,6 +49,7 @@ body {
   font-family: var(--f-body);
   font-size: var(--type-body);
   line-height: 1.6;
+  font-weight: 500;
   color: var(--text);
   background-color: var(--bg);
   min-height: 100vh;
@@ -68,9 +69,17 @@ body {
   background-attachment: fixed;
 }
 
+/* Zero-size shared SVG defs (filter bank for ragged ink edges) */
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
 h1, h2, h3, h4 {
   font-family: var(--f-display);
-  font-weight: 300;
+  font-weight: 500;
   color: var(--text);
   line-height: 1.1;
   font-optical-sizing: auto;
@@ -80,23 +89,25 @@ p {
   color: var(--text);
 }
 
-a {
-  color: var(--text);
-}
-
 /* Uppercase letterspaced micro labels */
 .mono-label,
 label.mono-label,
 p.mono-label {
   font-family: var(--f-label);
   font-size: var(--type-label);
+  font-weight: 600;
   letter-spacing: var(--label-track);
   text-transform: uppercase;
   color: var(--text-soft);
 }
 
+/* Links read as ember in both themes */
+a {
+  color: var(--ember);
+}
+
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ember);
   outline-offset: 3px;
   border-radius: var(--radius-sm);
 }
