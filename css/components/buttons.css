@@ -13,31 +13,37 @@
   font-size: 15px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   cursor: pointer;
   text-decoration: none;
   border: 1px solid transparent;
+  transition: transform var(--dur) var(--ease),
+              box-shadow var(--dur) var(--ease);
 }
 
 .btn:focus-visible {
-  outline: 2px solid var(--burgundy);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
+  border-radius: var(--radius-pill);
 }
 
+/* Primary — lavender fill, sheet-ink text */
 .btn--wax {
-  background: var(--burgundy);
-  color: var(--paper);
-  border-color: var(--burgundy-deep);
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent-deep);
 }
 
 .btn--wax:hover {
-  background: var(--burgundy-deep);
+  transform: translateY(-1px);
+  box-shadow: var(--glow-accent);
 }
 
+/* Secondary — outline in --line */
 .btn--tag {
-  background: var(--paper);
-  color: var(--ink);
-  border-color: var(--rule);
+  background: transparent;
+  color: var(--text);
+  border-color: var(--line);
   font-family: var(--f-label);
   font-size: 14px;
   letter-spacing: 0.06em;
@@ -45,7 +51,8 @@
 }
 
 .btn--tag:hover {
-  border-color: var(--ink-soft);
+  border-color: var(--accent);
+  transform: translateY(-1px);
 }
 
 .text-link {
@@ -55,20 +62,22 @@
   padding: 8px 4px;
   font-family: var(--f-body);
   font-size: 18px;
-  color: var(--ink);
+  color: var(--text);
   background: none;
   border: none;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
   cursor: pointer;
   text-decoration: none;
+  transition: color var(--dur) var(--ease),
+              border-color var(--dur) var(--ease);
 }
 
 .text-link:hover {
-  color: var(--burgundy);
-  border-bottom-color: var(--burgundy);
+  color: var(--accent-deep);
+  border-bottom-color: var(--accent-deep);
 }
 
 .text-link:focus-visible {
-  outline: 2px solid var(--burgundy);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }

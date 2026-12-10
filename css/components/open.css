@@ -1,17 +1,14 @@
 ﻿/* ============================================================
    TIME CAPSULE — Open / reveal view
    Job: Arrived letter view: intro, hero divider, letter-reveal
-   and its keyframes. Migrated to the print-studio system
-   (step 4): cream stock card, layered ink shadows, mono
-   micro-labels. The dead `lampOn` reference (its keyframes
-   lived only in the unused root style.css) is replaced by a
-   local `letterIntro` fade/rise.
+   and its keyframes. Dusk-lo-fi: cream sheet card on the dusk
+   page, tokenised glow shadows, mono micro-labels.
    ============================================================ */
 
 .hero__divider {
   margin: 12px 0 20px;
   font-size: 18px;
-  color: var(--ink-soft);
+  color: var(--text-soft);
 }
 
 .open-intro {
@@ -30,16 +27,17 @@
   font-family: var(--f-body);
   font-style: italic;
   font-size: 17px;
-  color: var(--ink-soft);
+  color: var(--text-soft);
   max-width: 440px;
 }
 
 .letter-reveal {
   position: relative;
-  background: var(--paper);
-  border: 1px solid var(--rule);
+  background: var(--sheet);
+  border: 1px solid var(--sheet-rule);
+  border-radius: var(--radius);
   padding: 60px 70px;
-  color: var(--ink);
+  color: var(--sheet-ink);
   max-width: 760px;
   margin: 40px auto 0;
   box-shadow: var(--shadow-paper);
@@ -57,19 +55,19 @@
   flex-wrap: wrap;
   gap: 12px;
   padding-bottom: 20px;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--sheet-rule);
   margin-bottom: 30px;
   font-family: var(--f-label);
   font-size: var(--type-label);
   letter-spacing: var(--label-track);
-  color: var(--ink-soft);
+  color: var(--sheet-ink-soft);
   text-transform: uppercase;
 }
 
 .letter-reveal__head strong {
   font-family: var(--f-body);
   font-size: 1rem;
-  color: var(--ink);
+  color: var(--sheet-ink);
   text-transform: none;
   letter-spacing: 0;
   font-weight: 600;
@@ -79,7 +77,7 @@
   font-family: var(--f-body);
   font-size: 1.3rem;
   line-height: 1.85;
-  color: var(--ink);
+  color: var(--sheet-ink);
   white-space: pre-wrap;
   margin-bottom: 30px;
 }
@@ -89,10 +87,9 @@
   max-width: 100%;
   max-height: 400px;
   margin: 0 0 30px;
-  border: 8px solid var(--paper-2);
-  box-shadow:
-    0 1px 2px rgba(34, 52, 74, 0.06),
-    0 8px 18px rgba(34, 52, 74, 0.10);
+  border: 8px solid var(--sheet);
+  outline: 1px solid var(--sheet-rule);
+  box-shadow: var(--shadow-paper-strong);
   object-fit: cover;
 }
 
@@ -119,16 +116,16 @@
 
   body {
     display: block;
-    background: #fff;
+    background: var(--sheet);
   }
 
   .letter-reveal {
     margin: 0;
     padding: 40px 48px;
     box-shadow: none;
-    border: 1px solid var(--rule);
+    border: 1px solid var(--sheet-rule);
     animation: none;
-    background: var(--paper);
+    background: var(--sheet);
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }

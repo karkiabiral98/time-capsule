@@ -1,9 +1,8 @@
 ﻿/* ============================================================
    TIME CAPSULE — Seal overlay + toast + colophon prose
    Job: Site-wide: seal-overlay animation, toast, and
-   About/Colophon prose text. Migrated to the print-studio
-   system (step 4): ink-wash scrim, cream stock envelope,
-   burgundy wax, ink-based shadows.
+   About/Colophon prose text. Dusk-lo-fi: dusk scrim, cream
+   stock envelope, rosy-peach wax, tokenised glow shadows.
    ============================================================ */
 
 .prose {
@@ -12,7 +11,7 @@
   font-family: var(--f-body);
   font-size: 1.2rem;
   line-height: 1.9;
-  color: var(--ink);
+  color: var(--text);
 }
 
 .prose p { margin-bottom: 26px; }
@@ -21,7 +20,7 @@
   font-family: var(--f-body);
   font-style: italic;
   font-size: 1.15rem;
-  color: var(--ink-soft);
+  color: var(--text-soft);
   text-align: right;
   margin-top: 40px;
   display: block;
@@ -34,7 +33,7 @@
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(34, 52, 74, 0.55);
+  background: var(--shadow-overlay-bg);
   backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
@@ -48,7 +47,7 @@
 
 .seal-overlay__stage {
   text-align: center;
-  color: var(--ink);
+  color: var(--text);
   padding: 20px;
 }
 
@@ -57,12 +56,10 @@
   width: 220px;
   height: 145px;
   margin: 0 auto 50px;
-  background: var(--paper-2);
-  border: 1px solid var(--rule);
-  box-shadow:
-    0 1px 2px rgba(34, 52, 74, 0.08),
-    0 4px 10px rgba(34, 52, 74, 0.10),
-    0 18px 40px rgba(34, 52, 74, 0.12);
+  background: var(--sheet);
+  border: 1px solid var(--sheet-rule);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-overlay);
   transform: scale(0.6);
   opacity: 0;
   animation: envelopeIn 1s var(--ease) 0.2s forwards;
@@ -71,15 +68,17 @@
 .seal-envelope__body {
   position: absolute;
   inset: 0;
-  background: var(--paper);
+  background: var(--sheet);
+  border-radius: var(--radius);
 }
 
 .seal-envelope__flap {
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 85px;
-  background: var(--paper-2);
-  border-bottom: 1px solid var(--rule);
+  background: var(--sheet-ink);
+  opacity: 0.06;
+  border-bottom: 1px solid var(--sheet-rule);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   transform-origin: top;
   transform: rotateX(-180deg);
@@ -105,15 +104,14 @@
   height: 62px;
   margin: -31px 0 0 -31px;
   border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%, #B0403F 0%, var(--burgundy) 40%, var(--burgundy-deep) 100%);
+  background: radial-gradient(circle at 34% 30%, var(--wax-light) 0%, var(--wax) 45%, var(--wax-deep) 100%);
   box-shadow:
-    0 3px 8px rgba(34, 52, 74, 0.25),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.35),
-    inset 0 3px 5px rgba(246, 240, 228, 0.15);
+    inset 0 2px 4px rgba(251, 246, 238, 0.25),
+    var(--glow-accent);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--paper);
+  color: var(--sheet);
   font-family: var(--f-display);
   font-size: 1.4rem;
   transform: scale(0);
@@ -130,7 +128,7 @@
   font-family: var(--f-display);
   font-weight: 300;
   font-size: 1.9rem;
-  color: var(--ink);
+  color: var(--text);
   margin-bottom: 12px;
   opacity: 0;
   animation: fadeUp 0.8s var(--ease) 3s forwards;
@@ -140,7 +138,7 @@
   font-family: var(--f-body);
   font-style: italic;
   font-size: 1.1rem;
-  color: var(--ink-soft);
+  color: var(--text-soft);
   opacity: 0;
   animation: fadeUp 0.8s var(--ease) 3.3s forwards;
 }
@@ -148,7 +146,7 @@
 .seal-overlay__id {
   font-family: var(--f-label);
   font-size: var(--type-label);
-  color: var(--ink-soft);
+  color: var(--text-soft);
   letter-spacing: var(--label-track);
   text-transform: uppercase;
   margin-top: 30px;
@@ -169,14 +167,12 @@
   left: 50%;
   bottom: 40px;
   transform: translateX(-50%) translateY(20px);
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--surface);
+  color: var(--text);
   padding: 16px 28px;
-  border: 1px solid var(--rule);
-  box-shadow:
-    0 1px 2px rgba(34, 52, 74, 0.06),
-    0 8px 18px rgba(34, 52, 74, 0.10),
-    0 18px 40px rgba(34, 52, 74, 0.10);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-overlay);
   font-family: var(--f-body);
   font-style: italic;
   font-size: 1.05rem;

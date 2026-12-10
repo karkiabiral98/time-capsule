@@ -1,51 +1,68 @@
 /* ============================================================
-   TIME CAPSULE — Design tokens (quiet print-studio desk)
+   TIME CAPSULE — Design tokens (dusk lo-fi, dual theme)
    Single source of truth. Every other stylesheet reads these.
+   Dark is the default (:root); [data-theme="light"] overrides.
+   The letter sheet stays cream in both themes.
    ============================================================ */
 :root {
-  /* Stock & surfaces — cream, no dark mode */
-  --paper:   #F6F0E4;   /* lightest stock: cards, letter sheets   */
-  --paper-2: #EFE6D6;   /* darker stock: page background, trays  */
-  --page:    var(--paper-2);
+  /* Surfaces — dusk page (default: dark) */
+  --bg:        #14121F;
+  --surface:   #1E1A2E;
+  --surface-2: #2A2440;
 
-  /* Ink — navy */
-  --ink:      #22344A;
-  --ink-soft: #55606E;
+  /* Text — page */
+  --text:      #EDE7F6;
+  --text-soft: #A9A0C4;
 
-  /* Accent — burgundy wax */
-  --burgundy:      #8B2E33;
-  --burgundy-deep: #5E1F24;
+  /* Hairline */
+  --line: #3A3358;
 
-  /* Hairlines */
-  --rule: #D9CFBB;
+  /* The letter sheet — always cream, never a pure white */
+  --sheet:          #F3E9DC;
+  --sheet-ink:      #2B2540;
+  --sheet-ink-soft: #6B6485;
+  --sheet-rule:     #D8CCB8;
+
+  /* Accents — soft lo-fi palette (used as fills + tags) */
+  --lavender: #B8A4FF;
+  --peach:    #FFB4A2;
+  --butter:   #FFE29A;
+  --mint:     #9FE3C8;
+  --accent:       var(--lavender);
+  --accent-deep:  #6D55C8;
+  /* Text colour used on accent-filled buttons/tags */
+  --on-accent:    var(--sheet-ink);
+
+  /* Wax — rosy peach family, replaces the old burgundy */
+  --wax:       #FF9E8C;
+  --wax-light: #FFC4B8;
+  --wax-deep:  #E8755B;
+
+  /* Soft glow shadows — the only layered shadow, tokenised */
+  --shadow-paper:        0 2px 6px rgba(8, 6, 20, 0.30),
+                         0 12px 34px rgba(8, 6, 20, 0.40);
+  --shadow-paper-strong: 0 2px 8px rgba(8, 6, 20, 0.38);
+  --shadow-paper-inner:  inset 0 2px 3px rgba(255, 255, 255, 0.10),
+                         inset 0 -6px 14px rgba(8, 6, 20, 0.22);
+  --shadow-overlay:       0 2px 8px rgba(8, 6, 20, 0.30),
+                          0 18px 44px rgba(8, 6, 20, 0.42);
+  --shadow-overlay-strong: 0 2px 8px rgba(8, 6, 20, 0.34),
+                          0 12px 26px rgba(8, 6, 20, 0.40),
+                          0 30px 64px rgba(8, 6, 20, 0.46);
+  --shadow-overlay-inset:  inset 0 3px 8px rgba(255, 255, 255, 0.08),
+                          inset 0 -6px 14px rgba(8, 6, 20, 0.30);
+  --shadow-capsule:       0 4px 14px rgba(8, 6, 20, 0.42),
+                          inset 0 -4px 10px rgba(8, 6, 20, 0.30),
+                          inset 0 3px 6px rgba(184, 164, 255, 0.10);
+  --shadow-overlay-bg: rgba(10, 8, 24, 0.66);
+
+  /* Accent glow used on hover/lift */
+  --glow-accent: 0 10px 30px rgba(184, 164, 255, 0.30);
 
   /* Shape */
-  --radius: 0;
-
-  /* Ink shadows — the only layered paper shadow, tokenised */
-  --shadow-paper: 0 1px 2px rgba(34, 52, 74, 0.05),
-                  0 4px 10px rgba(34, 52, 74, 0.06),
-                  0 18px 40px rgba(34, 52, 74, 0.07);
-  --shadow-paper-strong: 0 1px 2px rgba(34, 52, 74, 0.10);
-  --shadow-paper-inner: inset 0 2px 3px rgba(246, 240, 228, 0.25),
-                        inset 0 -3px 6px rgba(34, 52, 74, 0.35);
-  --shadow-overlay: 0 1px 2px rgba(34, 52, 74, 0.06),
-                    0 8px 18px rgba(34, 52, 74, 0.10);
-  --shadow-overlay-strong: 0 1px 2px rgba(34, 52, 74, 0.08),
-                           0 4px 10px rgba(34, 52, 74, 0.10),
-                           0 18px 40px rgba(34, 52, 74, 0.12);
-  --shadow-overlay-inset: inset 0 3px 8px rgba(34, 52, 74, 0.25),
-                          inset 0 -3px 6px rgba(0, 0, 0, 0.35),
-                          inset 0 3px 5px rgba(246, 240, 228, 0.15);
-  --shadow-capsule: 0 3px 8px rgba(34, 52, 74, 0.25),
-                    inset 0 -2px 4px rgba(0, 0, 0, 0.35),
-                    inset 0 2px 3px rgba(246, 240, 228, 0.15);
-  --shadow-overlay-bg: rgba(34, 52, 74, 0.55);
-
-  /* Wax seal — the two permitted gradient stops (shading, not decoration) */
-  --wax-light: #a0353a;
-  --wax-mid:   #b03a40;
-  --wax:       var(--wax-mid);  /* default wax for first-letter, etc. */
+  --radius:      18px;
+  --radius-sm:   12px;
+  --radius-pill: 999px;
 
   /* 4px spacing scale */
   --s-1:  4px;
@@ -81,4 +98,54 @@
   /* Layout */
   --stage-max: 1100px;
   --gutter:    clamp(20px, 4vw, 48px);
+}
+
+/* ---------- Light (dawn) theme — surfaces lift, accents deepen ---------- */
+[data-theme="light"] {
+  --bg:        #EFE9F6;
+  --surface:   #F7F2FB;
+  --surface-2: #E6DEF1;
+
+  --text:      #2B2540;
+  --text-soft: #6B6485;
+
+  --line: #D5CBE6;
+
+  --sheet:          #FBF6EE;
+  --sheet-ink:      #2B2540;
+  --sheet-ink-soft: #6B6485;
+  --sheet-rule:     #E0D6C4;
+
+  /* Deeper accent variants so fills keep enough contrast on a light page */
+  --lavender: #8E74E0;
+  --peach:    #F58B72;
+  --butter:   #E3B23E;
+  --mint:     #46B98E;
+  /* Fill is dark enough for on-accent (#FBF6EE) to clear 4.5:1 */
+  --accent:       #6D55C8;
+  --accent-deep:  #55449E;
+  --on-accent:    var(--sheet);
+
+  --wax:       #F58B72;
+  --wax-light: #FFB4A2;
+  --wax-deep:  #D96A4F;
+
+  --shadow-paper:        0 2px 6px rgba(43, 37, 64, 0.10),
+                         0 12px 34px rgba(43, 37, 64, 0.14);
+  --shadow-paper-strong: 0 2px 8px rgba(43, 37, 64, 0.14);
+  --shadow-paper-inner:  inset 0 2px 3px rgba(255, 255, 255, 0.55),
+                         inset 0 -6px 14px rgba(43, 37, 64, 0.14);
+  --shadow-overlay:       0 2px 8px rgba(43, 37, 64, 0.12),
+                          0 18px 44px rgba(43, 37, 64, 0.18);
+  --shadow-overlay-strong: 0 2px 8px rgba(43, 37, 64, 0.14),
+                          0 12px 26px rgba(43, 37, 64, 0.16),
+                          0 30px 64px rgba(43, 37, 64, 0.20);
+  --shadow-overlay-inset:  inset 0 3px 8px rgba(255, 255, 255, 0.40),
+                          inset 0 -6px 14px rgba(43, 37, 64, 0.16);
+  --shadow-capsule:       0 4px 14px rgba(43, 37, 64, 0.16),
+                          inset 0 -4px 10px rgba(43, 37, 64, 0.12),
+                          inset 0 3px 6px rgba(255, 255, 255, 0.60);
+  --shadow-overlay-bg: rgba(43, 37, 64, 0.42);
+
+  --glow-accent: 0 10px 30px rgba(142, 116, 224, 0.30);
 }

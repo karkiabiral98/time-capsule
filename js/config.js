@@ -2,7 +2,7 @@
 // Time Capsule configuration — only the publishable key belongs here.
 // Never put a service_role key in this file.
 window.TC_CONFIG = {
-  SUPABASE_URL: "SUPABASE_URL: "https://nguyghmkggvgkzuudyxm.supabase.co",",
+  SUPABASE_URL: "https://nguyghmkggvgkzuudyxm.supabase.co",
   SUPABASE_PUBLISHABLE_KEY: "sb_publishable_LeGrvsekyEIuj2AARNL5bg_f9gw7yJ_"
 };
 

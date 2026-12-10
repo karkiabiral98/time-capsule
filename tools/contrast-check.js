@@ -1,0 +1,105 @@
+/* ============================================================
+   TIME CAPSULE — WCAG contrast check (no packages)
+     node tools/contrast-check.js
+   Reads the resolved token pairs for both themes and prints a
+   WCAG table with the contrast ratio and a PASS/FAIL mark.
+   Body text needs 4.5:1; large/UI text needs 3.0:1.
+
+   The values below mirror css/tokens.css. If you change a
+   token, update it here and re-run so the table stays honest.
+   ============================================================ */
+'use strict';
+
+// Resolved token values per theme (accents resolved from
+// --accent = --lavender, and --on-accent from its target).
+var themes = {
+  dark: {
+    bg: '#14121F',
+    text: '#EDE7F6',
+    'text-soft': '#A9A0C4',
+    sheet: '#F3E9DC',
+    'sheet-ink': '#2B2540',
+    'sheet-ink-soft': '#6B6485',
+    accent: '#B8A4FF',
+    'on-accent': '#2B2540' // dark --on-accent = --sheet-ink
+  },
+  light: {
+    bg: '#EFE9F6',
+    text: '#2B2540',
+    'text-soft': '#6B6485',
+    sheet: '#FBF6EE',
+    'sheet-ink': '#2B2540',
+    'sheet-ink-soft': '#6B6485',
+    accent: '#6D55C8',
+    'on-accent': '#FBF6EE' // light --on-accent = --sheet
+  }
+};
+
+// Each pair the brief asks us to check, with the level it must
+// meet. "large" = headings/large text (3.0:1); "body" = running
+// text (4.5:1).
+function pairs(t) {
+  return [
+    { name: 'text on bg',            fg: t.text,          bg: t.bg,     need: 4.5, level: 'body' },
+    { name: 'text-soft on bg',       fg: t['text-soft'],  bg: t.bg,     need: 4.5, level: 'body' },
+    { name: 'sheet-ink on sheet',    fg: t['sheet-ink'],  bg: t.sheet,  need: 4.5, level: 'body' },
+    { name: 'sheet-ink-soft on sheet', fg: t['sheet-ink-soft'], bg: t.sheet, need: 3.0, level: 'large' },
+    { name: 'on-accent on accent',   fg: t['on-accent'],  bg: t.accent, need: 4.5, level: 'body' }
+  ];
+}
+
+function hexToRgb(hex) {
+  var h = hex.replace('#', '');
+  return [
+    parseInt(h.substring(0, 2), 16),
+    parseInt(h.substring(2, 4), 16),
+    parseInt(h.substring(4, 6), 16)
+  ];
+}
+
+// WCAG relative luminance.
+function luminance(hex) {
+  var rgb = hexToRgb(hex).map(function (v) {
+    var c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+}
+
+function contrastRatio(hex1, hex2) {
+  var l1 = luminance(hex1);
+  var l2 = luminance(hex2);
+  var lighter = Math.max(l1, l2);
+  var darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+// ---- Print the raw table ----
+var allPass = true;
+
+for (var name in themes) {
+  var t = themes[name];
+  console.log('');
+  console.log('=== theme: ' + name + ' ===');
+  console.log(
+    'pair'.padEnd(24) +
+    'fg'.padEnd(9) + 'bg'.padEnd(9) +
+    'ratio'.padEnd(8) +
+    'need'.padEnd(6) + 'level'.padEnd(7) + 'result'
+  );
+  pairs(t).forEach(function (p) {
+    var ratio = contrastRatio(p.fg, p.bg);
+    var pass = ratio >= p.need;
+    if (!pass) allPass = false;
+    console.log(
+      p.name.padEnd(24) +
+      p.fg.padEnd(9) + p.bg.padEnd(9) +
+      ratio.toFixed(2).padEnd(8) +
+      p.need.toFixed(1).padEnd(6) + p.level.padEnd(7) +
+      (pass ? 'PASS' : 'FAIL')
+    );
+  });
+}
+
+console.log('');
+console.log(allPass ? 'ALL PAIRS PASS' : 'SOME PAIRS FAILED — adjust tokens and re-run');

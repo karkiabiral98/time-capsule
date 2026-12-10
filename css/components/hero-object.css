@@ -1,6 +1,6 @@
 /* ============================================================
    TIME CAPSULE — Hero Object (envelope + postmark)
-   Pure CSS + inline SVG, no images, respecting token limits
+   Pure CSS + inline SVG, no images, dusk-lo-fi tokenised.
    ============================================================ */
 
 .hero-object {
@@ -10,12 +10,10 @@
   height: clamp(340px, 28vh, 380px);
   transform: translateY(30px) rotate(-3deg);
   animation: heroSettle 600ms var(--ease) forwards;
-  /* Soft layered shadows using ink at low opacity, no blur > 24px */
-  box-shadow:
-    1px 2px 4px rgba(34, 52, 74, 0.05),
-    2px 4px 8px rgba(34, 52, 74, 0.06),
-    4px 8px 16px rgba(34, 52, 74, 0.07);
-  background: var(--paper-2); /* base sheet */
+  /* One soft glow shadow, tokenised — no hard borders */
+  box-shadow: var(--shadow-paper);
+  background: var(--surface-2); /* dusk base plate */
+  border-radius: var(--radius);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -31,15 +29,15 @@
   }
 }
 
-/* Envelope shell - cream top layer */
+/* Envelope shell — cream sheet on top of the dusk plate */
 .hero-object::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--paper);
+  background: var(--sheet);
   transform: rotate(-3deg);
-  /* subtle inner depth */
-  box-shadow: inset 2px 2px 4px rgba(34, 52, 74, 0.08);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-paper-inner);
   pointer-events: none;
 }
 
@@ -50,39 +48,41 @@
   pointer-events: none;
 }
 
-/* Ruled letter sheet peeking from bottom */
+/* Ruled letter sheet peeking from the bottom. Cream sheet with
+   hairline rules, faded at the top with a soft mask. */
 .hero-object .letter-sheet {
   position: absolute;
   bottom: 0;
   left: 0;
   width: 100%;
   height: 55%;
-  background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.7));
+  background-color: var(--sheet);
   background-image: repeating-linear-gradient(
     to bottom,
     transparent,
     transparent 8px,
-    rgba(34, 52, 74, 0.15) 8px,
-    rgba(34, 52, 74, 0.15) 10px
+    var(--sheet-rule) 8px,
+    var(--sheet-rule) 10px
   );
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 62%);
+  mask-image: linear-gradient(to bottom, transparent, black 62%);
   transform: rotate(-3deg);
 }
 
-/* Wax seal with allowed gradient shading */
+/* Wax seal — rosy disc with a soft glow */
 .hero-object .wax-seal {
   position: absolute;
   top: 12px;
   right: 12px;
   width: 44px;
   height: 44px;
-  background: linear-gradient(135deg, var(--wax-light), var(--wax-mid));
-  /* specular highlight using radial gradient (allowed as shading) */
-  background-image: radial-gradient(circle at 40% 40%, rgba(255, 255, 255, 0.5), transparent 60%);
+  background: radial-gradient(circle at 40% 40%, var(--wax-light) 0%, var(--wax) 55%, var(--wax-deep) 100%);
+  border-radius: 50%;
+  box-shadow: var(--shadow-paper-strong);
   transform: rotate(-3deg);
-  border-radius: 0; /* no radius per rules */
 }
 
-/* Postmark SVG - circular with city, date, wavy cancel lines */
+/* Postmark SVG — circular with city, date, wavy cancel lines */
 .hero-object .postmark {
   position: absolute;
   bottom: -16px;
@@ -94,7 +94,7 @@
   align-items: center;
   justify-content: center;
   font-family: var(--f-label);
-  color: var(--ink);
+  color: var(--text);
   transform: rotate(-3deg);
   /* decorative, hidden from accessibility */
   aria-hidden: true;
@@ -111,17 +111,17 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  fill: var(--ink);
+  fill: var(--text);
 }
 
 .hero-object .postmark .date {
   font-size: 8px;
-  fill: var(--ink-soft);
+  fill: var(--text-soft);
   margin-top: 2px;
 }
 
 .hero-object .postmark .cancel-line {
-  stroke: var(--ink-soft);
+  stroke: var(--text-soft);
   stroke-width: 0.5px;
   stroke-linecap: round;
   fill: none;

@@ -17,6 +17,7 @@
   const state = {
     currentPhotoDataUrl: null,
     countdownTimers: new Map(),
+    lastSealed: null, // the most recently sent capsule (drives the Sealed screen)
   };
 
   /* ----------------------------------------------------------
@@ -49,6 +50,13 @@
     el.photoText      = document.getElementById('photoText');
     el.sealBtn        = document.getElementById('sealBtn');
     el.sealHint       = document.getElementById('sealHint');
+    el.sealStatus     = document.getElementById('sealStatus');
+    el.sealResult     = document.getElementById('sealResult');
+    el.sealResultDate = document.getElementById('sealResultDate');
+    el.sealResultLink = document.getElementById('sealResultLink');
+    el.copyLinkBtn    = document.getElementById('copyLinkBtn');
+    el.writeAnotherBtn= document.getElementById('writeAnotherBtn');
+    el.copyStatus     = document.getElementById('copyStatus');
     el.vaultList      = document.getElementById('vaultList');
     el.vaultExportBtn   = document.getElementById('vaultExportBtn');
     el.vaultImportBtn   = document.getElementById('vaultImportBtn');
@@ -105,18 +113,19 @@
     return `${y}-${m}-${day}`;
   }
 
+  // Tomorrow's calendar date in Asia/Kathmandu (UTC+05:45, no DST),
+  // as "YYYY-MM-DD". For visitors outside Nepal this can differ from
+  // the browser's local "tomorrow".
+  function ktmTomorrowISO() {
+    const KTM_OFFSET_MS = 5 * 60 * 60 * 1000 + 45 * 60 * 1000;
+    const ktmNow = new Date(Date.now() + KTM_OFFSET_MS); // UTC fields = KTM clock
+    const t = new Date(Date.UTC(ktmNow.getUTCFullYear(), ktmNow.getUTCMonth(), ktmNow.getUTCDate() + 1));
+    return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}-${String(t.getUTCDate()).padStart(2, '0')}`;
+  }
+
   function countWords(text) {
     const m = String(text).trim().split(/\s+/);
     return m.length && m[0] !== '' ? m.length : 0;
-  }
-
-  function uid() {
-    const d = new Date();
-    const stamp = d.getFullYear().toString().slice(2)
-      + String(d.getMonth() + 1).padStart(2, '0')
-      + String(d.getDate()).padStart(2, '0');
-    const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
-    return `TC-${stamp}-${rand}`;
   }
 
   /* ----------------------------------------------------------
@@ -178,6 +187,7 @@
       case 'ready':   return { label: 'Ready',  cls: 'ready'   };
       case 'opened':  return { label: 'Opened', cls: 'opened'  };
       case 'draft':   return { label: 'Draft',  cls: 'draft'   };
+      case 'sent':    return { label: 'Sent',   cls: 'sent'    };
       default:        return { label: '—',      cls: ''        };
     }
   }
@@ -211,6 +221,9 @@
   }
 
   function startNewLetter() {
+    // Only reset the form when a Sealed screen is showing from a
+    // finished send — never wipe a saved draft when arriving mid-letter.
+    if (!el.sealResult.hidden || state.lastSealed) writeAnotherLetter();
     showView('compose');
   }
 
@@ -218,7 +231,10 @@
      COMPOSE INITIALISATION
   ---------------------------------------------------------- */
   function initCompose() {
-    el.letterDate.min = localDateISO(1); // deliver-on: earliest tomorrow
+    // Delivery date: tomorrow in Asia/Kathmandu (UTC+05:45). For
+    // visitors outside Nepal this differs from the browser's local
+    // "tomorrow" — the input min reflects KTM, not local time.
+    el.letterDate.min = ktmTomorrowISO();
     updatePaperDate();
     updatePostmarkDate();
 
@@ -260,6 +276,8 @@
 
     // Seal
     el.sealBtn.addEventListener('click', handleSeal);
+    el.copyLinkBtn.addEventListener('click', copySealedLink);
+    el.writeAnotherBtn.addEventListener('click', writeAnotherLetter);
 
     // Draft warning on unload
     window.addEventListener('beforeunload', (e) => {
@@ -536,6 +554,40 @@
   /* ----------------------------------------------------------
      SEAL
   ---------------------------------------------------------- */
+  /* ----------------------------------------------------------
+     SEAL — sender-side delivery.
+     The letter is encrypted in THIS browser. The server store
+     only ever receives { id, unlockAt, iv, ct } (scrambled,
+     keyless). The key and the link live in your browser and in
+     the link you copy — nowhere else.
+  ---------------------------------------------------------- */
+
+  // Is the server reachable for this build? js/config.js carries the
+  // publishable key; the URL must be a plain https address (anything
+  // else — a PASTE_ placeholder, empty, or malformed — means sealing
+  // is not set up and NOTHING is changed locally).
+  function sendingConfigured() {
+    const cfg = window.TC_CONFIG || {};
+    if (!cfg.SUPABASE_URL || String(cfg.SUPABASE_URL).indexOf('PASTE_') === 0) return false;
+    if (!cfg.SUPABASE_PUBLISHABLE_KEY || String(cfg.SUPABASE_PUBLISHABLE_KEY).indexOf('PASTE_') === 0) return false;
+    try {
+      new URL(cfg.SUPABASE_URL);
+    } catch (e) {
+      return false; // malformed URL — treat as not set up
+    }
+    return true;
+  }
+
+  // Link base that survives GitHub Pages sub-paths:
+  // location.origin + location.pathname, minus a trailing "/"
+  // and minus a literal "index.html".
+  function linkBase() {
+    let p = (window.location.origin || '') + window.location.pathname;
+    p = p.replace(/\/index\.html$/i, '');
+    p = p.replace(/\/+$/, '');
+    return p;
+  }
+
   async function handleSeal() {
     const recipient = el.recipient.value.trim();
     const sender    = el.sender.value.trim();
@@ -552,61 +604,160 @@
       return;
     }
 
-    el.sealBtn.disabled = true;
+    if (!sendingConfigured()) {
+      setSealStatus('Sending is not set up yet.', true);
+      return; // draft untouched
+    }
 
+    el.sealBtn.disabled = true;
+    setSealStatus('Sealing...', false);
+
+    // The letter object that gets encrypted: names, body, optional
+    // photo and the written-at stamp. (The subject is kept in your
+    // local copy below; it is not part of the encrypted letter.)
+    const nowIso = new Date().toISOString();
+    const letter = {
+      to: recipient,
+      from: sender || 'A stranger, once',
+      body: message,
+      photo: state.currentPhotoDataUrl || null,
+      writtenAt: nowIso,
+    };
+
+    const r = await window.TCSend.prepareSend({
+      letter,
+      dateStr: openDate,
+      deps: {
+        store: window.TCStore.ServerStore(window.TC_CONFIG),
+        crypto: window.TCCrypto,
+        link: window.TCLink,
+        unlock: window.TCUnlock,
+        randomBytes: window.TCCrypto.randomBytes.bind(window.TCCrypto),
+        b64url: window.TCCrypto.toBase64Url.bind(window.TCCrypto),
+      },
+    });
+
+    if (!r.ok) {
+      el.sealBtn.disabled = false;
+      setSealStatus(r.error || 'Something went wrong sealing this letter.', true);
+      return; // failure: keep the draft, change nothing
+    }
+
+    // Success: keep the sender's copy in the EXISTING local format,
+    // plus the delivery fields. Old letters without these fields
+    // still load unchanged.
     const capsule = {
-      id: uid(),
+      id: r.id,
       recipient,
-      sender,
+      sender: sender || null,
       subject: subject || null,
       message,
       openDate,
-      image:   state.currentPhotoDataUrl || null,
-      createdAt: new Date().toISOString(),
-      sealedAt:  new Date().toISOString(),
-      openedAt:  null,
+      image: state.currentPhotoDataUrl || null,
+      createdAt: nowIso,
+      sealedAt: nowIso,
+      openedAt: null,
       status: 'sealed',
+      // Delivery fields (only for sent letters):
+      keyB64: r.keyB64,
+      unlockAt: r.unlockAt,
+      sent: true,
     };
 
     const list = loadCapsules();
     list.push(capsule);
     if (!saveCapsules(list)) {
       el.sealBtn.disabled = false;
+      setSealStatus('Your letter was sent, but your local copy could not be saved. The drawer may be full.', true);
       return;
     }
 
-    // Show the sealing overlay animation
-    await playSealAnimation(capsule.id);
-
-    // Clean up
     clearDraft();
     resetComposeForm();
-    showView('vault');
-    showToast('Your letter has been sealed.');
+
+    const shareLink = window.TCLink.buildLink(linkBase(), r.id, r.keyB64);
+    showSealedScreen(capsule, shareLink);
   }
 
-  function playSealAnimation(capsuleId) {
-    return new Promise(resolve => {
-      el.sealOverlay.hidden = false;
-      void el.sealOverlay.offsetWidth;
-      el.sealOverlay.classList.add('is-visible');
+  function setSealStatus(msg, isError) {
+    if (!el.sealStatus) return;
+    el.sealStatus.textContent = msg;
+    el.sealStatus.classList.toggle('is-error', !!isError);
+  }
 
-      el.sealReceipt.textContent = `№ ${capsuleId}`;
+  function clearSealStatus() {
+    if (!el.sealStatus) return;
+    el.sealStatus.textContent = '';
+    el.sealStatus.classList.remove('is-error');
+  }
 
-      // Reset animation by cloning the stage
-      const stage = el.sealOverlay.querySelector('.seal-overlay__stage');
-      const fresh = stage.cloneNode(true);
-      stage.parentNode.replaceChild(fresh, stage);
+  function showSealedScreen(capsule, shareLink) {
+    state.lastSealed = capsule;
+    el.sealResultDate.textContent = formatLongDate(capsule.openDate);
+    el.sealResultLink.textContent = shareLink;
+    el.copyStatus.textContent = '';
+    el.sealResult.hidden = false;
+    el.sealBtn.disabled = true;
+    clearSealStatus();
+    // Bring the sealed screen into view on small layouts.
+    if (el.sealResult.scrollIntoView) {
+      el.sealResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
 
-      // After ~3.7s, close
-      setTimeout(() => {
-        el.sealOverlay.classList.remove('is-visible');
-        setTimeout(() => {
-          el.sealOverlay.hidden = true;
-          resolve();
-        }, 400);
-      }, 3700);
-    });
+  async function copySealedLink() {
+    if (!state.lastSealed) return;
+    const link = window.TCLink.buildLink(linkBase(), state.lastSealed.id, state.lastSealed.keyB64);
+    let done = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(link);
+        done = true;
+      }
+    } catch (e) { done = false; }
+    if (done) {
+      el.copyStatus.textContent = 'Link copied.';
+    } else {
+      // Fallback: make the link text selectable so it can be copied by hand.
+      try {
+        const node = el.sealResultLink;
+        node.contentEditable = 'true';
+        node.focus();
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      } catch (e) {}
+      el.copyStatus.textContent = 'Copy the link from the box above.';
+    }
+  }
+
+  function writeAnotherLetter() {
+    state.lastSealed = null;
+    el.sealResult.hidden = true;
+    el.sealResultLink.contentEditable = 'false';
+    el.copyStatus.textContent = '';
+    resetComposeForm(); // re-enables the seal button from the current form state
+    showView('compose');
+  }
+
+  // Rebuild the private link for a sent letter from its saved id + key
+  // and put it on the clipboard.
+  async function copyCapsuleLink(capsule, btn) {
+    const link = window.TCLink.buildLink(linkBase(), capsule.id, capsule.keyB64);
+    let done = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(link);
+        done = true;
+      }
+    } catch (e) { done = false; }
+    if (done) {
+      showToast('Link copied.');
+    } else {
+      showToast('Copy the letter link from the Sealed screen, or share the link text from your notes.');
+    }
   }
 
   function resetComposeForm() {
@@ -657,30 +808,46 @@
   function buildCapsuleCard(capsule) {
     const s = getCapsuleState(capsule);
     const meta = stateMeta(s);
+    // Sent letters carry the "Sent" badge and a live delivery date;
+    // local-only old letters keep their Sealed/Ready/Opened labels.
+    const badge = capsule.sent ? stateMeta('sent') : meta;
+    const canCopy = !!(capsule.sent && capsule.keyB64);
 
     const card = document.createElement('article');
     card.className = 'capsule';
     if (s === 'waiting') card.classList.add('is-locked');
 
-    // Countdown block
-    const countdownHtml = (s === 'waiting')
-      ? `<div class="capsule__countdown" data-countdown="${capsule.id}">Opens in — </div>`
-      : (s === 'ready'
-        ? `<div class="capsule__countdown">The day has arrived.</div>`
-        : `<div class="capsule__countdown">Kept safely.</div>`);
+    // Countdown / status block
+    let statusHtml;
+    if (capsule.sent) {
+      statusHtml = `<div class="capsule__countdown">Sent · arrives ${formatLongDate(capsule.openDate)}</div>`;
+    } else {
+      statusHtml = (s === 'waiting')
+        ? `<div class="capsule__countdown" data-countdown="${capsule.id}">Opens in — </div>`
+        : (s === 'ready'
+          ? `<div class="capsule__countdown">The day has arrived.</div>`
+          : `<div class="capsule__countdown">Kept safely.</div>`);
+    }
+
+    const copyLinkBtn = canCopy
+      ? `<button class="capsule__btn" data-act="copylink">Copy link</button>`
+      : '';
 
     let actionsHtml = '';
     if (s === 'ready') {
       actionsHtml = `
         <button class="capsule__btn capsule__btn--primary" data-act="open">Break the seal</button>
+        ${copyLinkBtn}
         <button class="capsule__btn capsule__btn--danger" data-act="delete">Discard</button>`;
     } else if (s === 'opened') {
       actionsHtml = `
         <button class="capsule__btn" data-act="read">Read again</button>
+        ${copyLinkBtn}
         <button class="capsule__btn capsule__btn--danger" data-act="delete">Discard</button>`;
     } else {
       actionsHtml = `
         <button class="capsule__btn" disabled>Sealed — cannot be edited</button>
+        ${copyLinkBtn}
         <button class="capsule__btn capsule__btn--danger" data-act="delete">Discard</button>`;
     }
 
@@ -689,8 +856,8 @@
         <div class="capsule__to"><span>To:</span>${escapeHtml(capsule.recipient)}</div>
         <div class="capsule__wax" aria-hidden="true">TC</div>
       </div>
-      <span class="capsule__badge capsule__badge--${meta.cls}">${meta.label}</span>
-      ${countdownHtml}
+      <span class="capsule__badge capsule__badge--${badge.cls}">${badge.label}</span>
+      ${statusHtml}
       <div class="capsule__dates">
         <div>
           <span class="capsule__date-label">Written</span>
@@ -722,6 +889,8 @@
             renderVault();
             showToast('Capsule discarded.');
           }
+        } else if (act === 'copylink') {
+          copyCapsuleLink(capsule, btn);
         } else if (act === 'open' || act === 'read') {
           openCapsuleExperience(capsule.id);
         }

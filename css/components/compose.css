@@ -1,12 +1,9 @@
 ﻿/* ============================================================
    TIME CAPSULE — Compose (Write) view
    Job: the letter sheet on the quiet print-studio desk.
-   Centred cream stock, printed mono micro labels, hairline
-   underlines that darken to ink on focus, the Deliver-on
-   field group, the postage mark, and the wax seal-press.
-   Migrated to the print-studio system in step 5; the
-   legacy dark-page overrides (legacy-compose.css) were
-   deleted with this rewrite.
+   Centred cream sheet, printed mono micro labels, hairline
+   underlines that darken to ink on focus, pill date presets,
+   the postage mark, and the wax seal-press.
    ============================================================ */
 
 .compose {
@@ -17,21 +14,27 @@
 /* ---------- The sheet ---------- */
 .paper {
   position: relative;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--sheet);
+  color: var(--sheet-ink);
   padding: 56px 64px;
+  border-radius: var(--radius);
   box-shadow: var(--shadow-paper);
+}
+
+/* Desktop-only gentle tilt (brief point 4) */
+@media (min-width: 901px) {
+  .paper { transform: rotate(0.6deg); }
 }
 
 .paper__head {
   margin-bottom: 36px;
   padding-bottom: 14px;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--sheet-rule);
   font-family: var(--f-label);
   font-size: var(--type-label);
   letter-spacing: var(--label-track);
   text-transform: uppercase;
-  color: var(--ink-soft);
+  color: var(--sheet-ink-soft);
 }
 
 /* ---------- Printed fields ----------
@@ -45,7 +48,7 @@
   gap: 6px 10px;
   font-family: var(--f-body);
   font-size: 1.15rem;
-  color: var(--ink);
+  color: var(--sheet-ink);
   margin-bottom: 20px;
 }
 
@@ -54,10 +57,10 @@
   min-width: 140px;
   font-family: var(--f-body);
   font-size: 1.15rem;
-  color: var(--ink);
+  color: var(--sheet-ink);
   background: transparent;
   border: none;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--sheet-rule);
   padding: 2px 4px;
   outline: none;
 }
@@ -67,11 +70,11 @@
   font-size: var(--type-label);
   letter-spacing: var(--label-track);
   text-transform: uppercase;
-  color: var(--ink-soft);
+  color: var(--sheet-ink-soft);
   opacity: 0.6;
 }
 
-.paper__hand:focus { border-bottom-color: var(--ink); }
+.paper__hand:focus { border-bottom-color: var(--sheet-ink); }
 
 .paper__subject { margin-bottom: 24px; }
 
@@ -81,7 +84,7 @@
   font-size: var(--type-label);
   letter-spacing: var(--label-track);
   text-transform: uppercase;
-  color: var(--ink-soft);
+  color: var(--sheet-ink-soft);
   margin-bottom: 4px;
 }
 
@@ -109,7 +112,7 @@
   font-size: var(--type-label);
   letter-spacing: var(--label-track);
   text-transform: uppercase;
-  color: var(--ink-soft);
+  color: var(--sheet-ink-soft);
 }
 
 .presets {
@@ -118,24 +121,29 @@
   gap: 8px;
 }
 
+/* Pill chips — sticker-like date presets */
 .preset {
   font-family: var(--f-label);
   font-size: var(--type-label);
   letter-spacing: var(--label-track);
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--sheet-ink);
   background: transparent;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--sheet-rule);
+  border-radius: var(--radius-pill);
   padding: 8px 14px;
   cursor: pointer;
 }
 
-.preset:hover { border-color: var(--ink); }
+.preset:hover {
+  border-color: var(--sheet-ink);
+  transform: translateY(-1px);
+}
 
 .preset.is-active {
-  background: var(--burgundy);
-  border-color: var(--burgundy-deep);
-  color: var(--paper);
+  background: var(--accent);
+  border-color: var(--accent-deep);
+  color: var(--on-accent);
 }
 
 /* Native date input — the mobile picker is kept; only the
@@ -145,26 +153,26 @@
   font-family: var(--f-label);
   font-size: 14px;
   letter-spacing: 0.04em;
-  color: var(--ink);
+  color: var(--sheet-ink);
   background: transparent;
   border: none;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--sheet-rule);
   padding: 6px 2px;
   outline: none;
 }
 
-.date-input:focus { border-bottom-color: var(--ink); }
+.date-input:focus { border-bottom-color: var(--sheet-ink); }
 
 .arrival {
   font-family: var(--f-body);
   font-size: 15px;
-  color: var(--ink-soft);
+  color: var(--sheet-ink-soft);
 }
 
-.arrival strong { color: var(--ink); font-weight: 600; }
+.arrival strong { color: var(--sheet-ink); font-weight: 600; }
 
-.arrival.is-error { color: var(--burgundy); }
-.arrival.is-error strong { color: var(--burgundy); }
+.arrival.is-error { color: var(--accent-deep); }
+.arrival.is-error strong { color: var(--accent-deep); }
 
 /* ---------- The letter body ---------- */
 .paper__writing { margin: 0 0 8px; }
@@ -175,8 +183,8 @@
   min-height: 280px;
   font-family: var(--f-body);
   font-size: 1.125rem;
-  line-height: 1.65;
-  color: var(--ink);
+  line-height: 1.7;
+  color: var(--sheet-ink);
   background: transparent;
   border: none;
   outline: none;
@@ -188,7 +196,7 @@
   font-size: var(--type-label);
   letter-spacing: var(--label-track);
   text-transform: uppercase;
-  color: var(--ink-soft);
+  color: var(--sheet-ink-soft);
   opacity: 0.6;
 }
 
@@ -205,22 +213,22 @@
   font-size: var(--type-label);
   letter-spacing: var(--label-track);
   text-transform: uppercase;
-  color: var(--ink-soft);
+  color: var(--sheet-ink-soft);
   padding-bottom: 6px;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--sheet-rule);
   cursor: pointer;
 }
 
-.memory:hover { color: var(--ink); }
-.memory:hover { border-bottom-color: var(--ink); }
+.memory:hover { color: var(--sheet-ink); }
+.memory:hover { border-bottom-color: var(--sheet-ink); }
 
 .memory__opt {
   text-transform: lowercase;
   opacity: 0.6;
 }
 
-.memory__cue { color: var(--ink-soft); }
-.memory:has(input:checked) .memory__cue { color: var(--ink); }
+.memory__cue { color: var(--sheet-ink-soft); }
+.memory:has(input:checked) .memory__cue { color: var(--sheet-ink); }
 
 .memory__preview {
   display: block;
@@ -228,12 +236,12 @@
   max-height: 128px;
   object-fit: cover;
   margin: 14px 0 0;
-  border: 4px solid var(--paper);
-  outline: 1px solid var(--rule);
+  border: 4px solid var(--sheet);
+  outline: 1px solid var(--sheet-rule);
   box-shadow: var(--shadow-paper-strong);
 }
 
-.memory:focus-within .memory__label { color: var(--ink); }
+.memory:focus-within .memory__label { color: var(--sheet-ink); }
 
 /* ---------- Footer: word count (bottom-left) + signature ---------- */
 .paper__footer {
@@ -244,7 +252,7 @@
   gap: 16px;
   margin-top: 28px;
   padding-top: 18px;
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--sheet-rule);
 }
 
 .paper__counter {
@@ -252,7 +260,7 @@
   font-size: var(--type-label);
   letter-spacing: var(--label-track);
   text-transform: uppercase;
-  color: var(--ink-soft);
+  color: var(--sheet-ink-soft);
 }
 
 .paper__signature {
@@ -261,7 +269,7 @@
   gap: 8px;
   font-family: var(--f-body);
   font-size: 1.1rem;
-  color: var(--ink);
+  color: var(--sheet-ink);
 }
 
 .paper__hand--sign { min-width: 120px; }
@@ -282,19 +290,19 @@
   width: 84px;
   height: 98px;
   padding: 4px;
-  background: var(--paper);
+  background: var(--sheet);
   -webkit-mask:
-    radial-gradient(circle at 0 0, transparent 4px, #000 4.5px) top left,
-    radial-gradient(circle at 100% 0, transparent 4px, #000 4.5px) top right,
-    radial-gradient(circle at 0 100%, transparent 4px, #000 4.5px) bottom left,
-    radial-gradient(circle at 100% 100%, transparent 4px, #000 4.5px) bottom right;
+    radial-gradient(circle at 0 0, transparent 4px, black 4.5px) top left,
+    radial-gradient(circle at 100% 0, transparent 4px, black 4.5px) top right,
+    radial-gradient(circle at 0 100%, transparent 4px, black 4.5px) bottom left,
+    radial-gradient(circle at 100% 100%, transparent 4px, black 4.5px) bottom right;
   -webkit-mask-size: 51% 51%;
   -webkit-mask-repeat: no-repeat;
   mask:
-    radial-gradient(circle at 0 0, transparent 4px, #000 4.5px) top left,
-    radial-gradient(circle at 100% 0, transparent 4px, #000 4.5px) top right,
-    radial-gradient(circle at 0 100%, transparent 4px, #000 4.5px) bottom left,
-    radial-gradient(circle at 100% 100%, transparent 4px, #000 4.5px) bottom right;
+    radial-gradient(circle at 0 0, transparent 4px, black 4.5px) top left,
+    radial-gradient(circle at 100% 0, transparent 4px, black 4.5px) top right,
+    radial-gradient(circle at 0 100%, transparent 4px, black 4.5px) bottom left,
+    radial-gradient(circle at 100% 100%, transparent 4px, black 4.5px) bottom right;
   mask-size: 51% 51%;
   mask-repeat: no-repeat;
   transform: rotate(2deg);
@@ -304,7 +312,7 @@
 .postage__stamp-inner {
   width: 100%;
   height: 100%;
-  border: 1px solid var(--ink-soft);
+  border: 1px solid var(--sheet-ink-soft);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -316,7 +324,7 @@
   font-family: var(--f-label);
   font-size: 9px;
   letter-spacing: 0.12em;
-  color: var(--ink-soft);
+  color: var(--sheet-ink-soft);
   text-align: center;
   line-height: 1.3;
 }
@@ -326,18 +334,18 @@
   font-weight: 300;
   font-size: 16px;
   letter-spacing: 0.1em;
-  color: var(--burgundy);
+  color: var(--wax);
 }
 
 .postage__stamp-bottom {
   font-family: var(--f-label);
   font-size: 9px;
   letter-spacing: 0.2em;
-  color: var(--ink-soft);
+  color: var(--sheet-ink-soft);
 }
 
 .postage__postmark {
-  border: 1px solid var(--ink-soft);
+  border: 1px solid var(--sheet-ink-soft);
   border-radius: 50%;
   width: 92px;
   height: 92px;
@@ -353,7 +361,7 @@
   font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-soft);
+  color: var(--sheet-ink-soft);
   line-height: 1.6;
   text-align: center;
 }
@@ -379,7 +387,7 @@
   padding: 0;
   cursor: pointer;
   border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%, var(--wax-light) 0%, var(--burgundy) 45%, var(--burgundy-deep) 100%);
+  background: radial-gradient(circle at 34% 30%, var(--wax-light) 0%, var(--wax) 45%, var(--wax-deep) 100%);
   box-shadow:
     var(--shadow-paper-inner);
   transition: transform var(--dur) var(--ease);
@@ -390,7 +398,7 @@
   content: '';
   position: absolute;
   inset: 6px;
-  border: 1px solid rgba(246, 240, 228, 0.35);
+  border: 1px solid rgba(251, 246, 238, 0.35);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -408,7 +416,7 @@
   font-weight: 300;
   font-size: 22px;
   letter-spacing: 0.14em;
-  color: rgba(246, 240, 228, 0.85);
+  color: rgba(251, 246, 238, 0.85);
 }
 
 .seal-button:hover:not(:disabled) { transform: scale(1.04); }
@@ -420,7 +428,7 @@
 }
 
 .seal-button:focus-visible {
-  outline: 2px solid var(--burgundy);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -429,21 +437,88 @@
   font-size: var(--type-label);
   letter-spacing: var(--label-track);
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--sheet-ink);
 }
 
 .hint {
   font-family: var(--f-body);
   font-size: 14px;
   line-height: 1.5;
-  color: var(--ink-soft);
+  color: var(--sheet-ink-soft);
+}
+
+.seal-status {
+  min-height: 1.4em;
+}
+
+.seal-status.is-error {
+  color: var(--accent-deep);
+}
+
+/* ---------- Sealed screen (replaces the seal press on success) ---------- */
+.seal-result {
+  margin: 40px auto 0;
+  max-width: 420px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.seal-result__eyebrow {
+  font-family: var(--f-label);
+  font-size: var(--type-label);
+  letter-spacing: var(--label-track);
+  text-transform: uppercase;
+  color: var(--sheet-ink);
+}
+
+.seal-result__lead {
+  font-family: var(--f-body);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--sheet-ink);
+}
+
+.seal-result__link {
+  width: 100%;
+  font-family: var(--f-label);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--accent-deep);
+  background: rgba(43, 37, 64, 0.05);
+  border: 1px solid var(--sheet-rule);
+  padding: 10px 12px;
+  word-break: break-all;
+}
+
+.seal-result__actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.seal-result__copy {
+  font-family: var(--f-body);
+  font-size: 13px;
+  color: var(--sheet-ink-soft);
+  min-height: 1.4em;
+}
+
+.seal-result__warn {
+  font-family: var(--f-body);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--sheet-ink-soft);
 }
 
 /* ---------- Keyboard focus in the Write view ----------
-   2px burgundy ring, 2px offset — never a glow. */
+   2px lavender ring, 2px offset — never a glow. */
 #view-compose input:focus-visible,
 #view-compose textarea:focus-visible {
-  outline: 2px solid var(--burgundy);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 

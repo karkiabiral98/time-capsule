@@ -1,5 +1,7 @@
 SUPERSEDED by CLAUDE.md. Do not follow the old P1-P3 list.
 
+DESIGN SUPERSEDED (this run): P4/P5 "Vintage" look (cream/navy/burgundy, radius 0, layered ink shadow) is now replaced by the dusk lo-fi re-skin in css/ + js/theme.js. P6 "Polish" stays the next open task.
+
 # Time Capsule — Phases
 
 ## DECISIONS CUT — read before proposing features

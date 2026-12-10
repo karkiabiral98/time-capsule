@@ -1,9 +1,7 @@
 ﻿/* ============================================================
    TIME CAPSULE — Vault view
-   Job: Archive view: capsule list, badges, countdown, dates,
-   action buttons, lock shake, and its 700px layout rules.
-   Migrated to the print-studio system (step 4): cream stock,
-   hairline rules, layered ink shadows, mono micro-labels.
+   Job: archive of capsule cards (dusk stock), sticker badges,
+   countdown, dates, action pills, and its 700px layout rules.
    ============================================================ */
 
 .vault-list {
@@ -16,12 +14,12 @@
   grid-column: 1 / -1;
   text-align: center;
   padding: 100px 20px;
-  color: var(--ink-soft);
+  color: var(--text-soft);
 }
 
 .vault-empty__icon {
   font-size: 3rem;
-  color: var(--ink-soft);
+  color: var(--text-soft);
   margin-bottom: 24px;
   opacity: 0.35;
   font-family: var(--f-body);
@@ -32,15 +30,17 @@
   font-style: italic;
   font-size: 1.2rem;
   margin-bottom: 28px;
-  color: var(--ink-soft);
+  color: var(--text-soft);
 }
 
+/* A dusk card, not cream stock */
 .capsule {
   position: relative;
-  background: var(--paper);
-  border: 1px solid var(--rule);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   padding: 28px 26px 24px;
-  color: var(--ink);
+  color: var(--text);
   box-shadow: var(--shadow-paper);
   display: flex;
   flex-direction: column;
@@ -58,7 +58,7 @@
 .capsule__to {
   font-family: var(--f-display);
   font-size: 1.15rem;
-  color: var(--ink);
+  color: var(--text);
   letter-spacing: 0.02em;
   line-height: 1.25;
   flex: 1;
@@ -67,7 +67,7 @@
 .capsule__to span {
   font-family: var(--f-body);
   font-style: italic;
-  color: var(--ink-soft);
+  color: var(--text-soft);
   font-size: 1.05rem;
   margin-right: 8px;
   letter-spacing: 0;
@@ -78,19 +78,19 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #A0353A 0%, var(--burgundy) 45%, var(--burgundy-deep) 100%);
+  background: radial-gradient(circle at 32% 28%, var(--wax-light) 0%, var(--wax) 45%, var(--wax-deep) 100%);
   box-shadow:
-    0 3px 8px rgba(34, 52, 74, 0.25),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.35),
-    inset 0 2px 3px rgba(246, 240, 228, 0.15);
+    var(--glow-accent),
+    inset 0 2px 3px rgba(251, 246, 238, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--paper);
+  color: var(--sheet);
   font-size: 0.8rem;
   flex-shrink: 0;
 }
 
+/* Sticker-like badges — small pills, slight rotation */
 .capsule__badge {
   display: inline-block;
   padding: 4px 10px;
@@ -99,22 +99,26 @@
   letter-spacing: var(--label-track);
   text-transform: uppercase;
   border: 1px solid;
+  border-radius: var(--radius-pill);
   white-space: nowrap;
   margin-top: 8px;
+  transform: rotate(-2deg);
 }
 
-.capsule__badge--waiting { color: var(--burgundy); border-color: rgba(139, 46, 51, 0.45); background: rgba(139, 46, 51, 0.05); }
-.capsule__badge--ready   { color: var(--ink);      border-color: var(--rule);  background: rgba(34, 52, 74, 0.05); }
-.capsule__badge--opened  { color: var(--ink-soft);  border-color: var(--rule);            background: transparent; }
-.capsule__badge--draft   { color: var(--ink-soft);  border-color: var(--rule);            background: transparent; }
+.capsule__badge--waiting { color: var(--accent); border-color: var(--accent-deep); background: rgba(142, 116, 224, 0.10); }
+.capsule__badge--ready   { color: var(--text);   border-color: var(--line);    background: transparent; }
+.capsule__badge--opened  { color: var(--text-soft); border-color: var(--line); background: transparent; }
+.capsule__badge--draft   { color: var(--text-soft); border-color: var(--line); background: transparent; }
+/* The "Sent" badge */
+.capsule__badge--sent    { color: var(--on-accent); border-color: var(--accent-deep); background: var(--accent); }
 
 .capsule__countdown {
   font-family: var(--f-label);
   font-size: var(--type-label);
-  color: var(--ink-soft);
+  color: var(--text-soft);
   padding: 10px 0;
-  border-top: 1px dashed var(--rule);
-  border-bottom: 1px dashed var(--rule);
+  border-top: 1px dashed var(--line);
+  border-bottom: 1px dashed var(--line);
   text-align: center;
   letter-spacing: 0.05em;
 }
@@ -131,14 +135,14 @@
   font-size: var(--type-label);
   letter-spacing: var(--label-track);
   text-transform: uppercase;
-  color: var(--ink-soft);
+  color: var(--text-soft);
   margin-bottom: 4px;
 }
 
 .capsule__date-value {
   font-family: var(--f-body);
   font-size: 1rem;
-  color: var(--ink);
+  color: var(--text);
 }
 
 .capsule__actions {
@@ -155,37 +159,38 @@
   letter-spacing: 0.06em;
   text-transform: lowercase;
   background: transparent;
-  color: var(--ink);
-  border: 1px solid var(--rule);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
   cursor: pointer;
+  transition: transform var(--dur) var(--ease),
+              color var(--dur) var(--ease),
+              border-color var(--dur) var(--ease);
 }
 
 .capsule__btn:hover {
-  background: var(--ink);
-  color: var(--paper);
-  border-color: var(--ink);
+  border-color: var(--accent);
+  transform: translateY(-1px);
 }
 
 .capsule__btn--primary {
-  background: var(--burgundy);
-  color: var(--paper);
-  border-color: var(--burgundy-deep);
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent-deep);
 }
 
 .capsule__btn--primary:hover {
-  background: var(--burgundy-deep);
-  color: var(--paper);
-  border-color: var(--burgundy-deep);
+  box-shadow: var(--glow-accent);
 }
 
 .capsule__btn--danger:hover {
   background: transparent;
-  color: var(--burgundy);
-  border-color: var(--burgundy);
+  color: var(--wax-deep);
+  border-color: var(--wax-deep);
 }
 
 .capsule__btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.capsule__btn:disabled:hover { background: transparent; color: var(--ink); border-color: var(--rule); }
+.capsule__btn:disabled:hover { background: transparent; color: var(--text); border-color: var(--line); }
 
 @media (max-width: 700px) {
   .vault-list { grid-template-columns: 1fr; }
@@ -196,9 +201,7 @@
 /* ============================================================
    VAULT BACKUP — quiet mono actions + the site's serious line
    Job (P3): two hairline mono actions, Export / Import, sitting
-   above the archive, with the warning directly beside them. The
-   warning is the most serious sentence on the site: one hairline
-   rule, ink, no colour shout, no burying.
+   above the archive, with the warning directly beside them.
    ============================================================ */
 .vault-backup {
   display: flex;
@@ -206,7 +209,7 @@
   align-items: baseline;
   gap: 8px 24px;
   padding: 4px 2px 26px;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--line);
   margin-bottom: 34px;
 }
 
@@ -222,33 +225,35 @@
   letter-spacing: var(--label-track);
   text-transform: lowercase;
   background: transparent;
-  color: var(--ink);
-  border: 1px solid var(--rule);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
   cursor: pointer;
+  transition: transform var(--dur) var(--ease),
+              border-color var(--dur) var(--ease);
 }
 
 .vault-backup__btn:hover {
-  background: var(--ink);
-  color: var(--paper);
-  border-color: var(--ink);
+  border-color: var(--accent);
+  transform: translateY(-1px);
 }
 
 .vault-backup__warning {
   font-family: var(--f-body);
   font-style: italic;
   font-size: 0.95rem;
-  color: var(--burgundy-deep);
+  color: var(--accent-deep);
 }
 
 /* Import / refusal report — plain sentences, mono labels */
 .vault-report {
   flex-basis: 100%;
   padding-top: 14px;
-  border-top: 1px dashed var(--rule);
+  border-top: 1px dashed var(--line);
   margin-top: 4px;
   font-family: var(--f-body);
   font-size: 0.98rem;
-  color: var(--ink);
+  color: var(--text);
 }
 
 .vault-report p + p { margin-top: 8px; }
@@ -258,11 +263,11 @@
   font-size: var(--type-label);
   letter-spacing: var(--label-track);
   text-transform: uppercase;
-  color: var(--ink-soft);
+  color: var(--text-soft);
   margin-bottom: 6px;
 }
 
-.vault-report__title--bad { color: var(--burgundy-deep); }
+.vault-report__title--bad { color: var(--accent-deep); }
 
 @media (max-width: 700px) {
   .vault-backup { flex-direction: column; align-items: flex-start; }

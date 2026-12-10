@@ -49,8 +49,8 @@ body {
   font-family: var(--f-body);
   font-size: var(--type-body);
   line-height: 1.6;
-  color: var(--ink);
-  background-color: var(--paper-2);
+  color: var(--text);
+  background-color: var(--bg);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -60,8 +60,10 @@ body {
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   font-optical-sizing: auto;
+  transition: background-color var(--dur) var(--ease),
+              color var(--dur) var(--ease);
 
-  /* Paper grain — 4% via inline SVG turbulence */
+  /* Subtle grain — 4% via inline SVG turbulence */
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
   background-attachment: fixed;
 }
@@ -69,17 +71,17 @@ body {
 h1, h2, h3, h4 {
   font-family: var(--f-display);
   font-weight: 300;
-  color: var(--ink);
+  color: var(--text);
   line-height: 1.1;
   font-optical-sizing: auto;
 }
 
 p {
-  color: var(--ink);
+  color: var(--text);
 }
 
 a {
-  color: var(--ink);
+  color: var(--text);
 }
 
 /* Uppercase letterspaced micro labels */
@@ -90,12 +92,13 @@ p.mono-label {
   font-size: var(--type-label);
   letter-spacing: var(--label-track);
   text-transform: uppercase;
-  color: var(--ink-soft);
+  color: var(--text-soft);
 }
 
 :focus-visible {
-  outline: 2px solid var(--burgundy);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
+  border-radius: var(--radius-sm);
 }
 
 @media (prefers-reduced-motion: reduce) {
