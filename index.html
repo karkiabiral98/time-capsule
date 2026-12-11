@@ -383,7 +383,10 @@
 
 <script src="lib/image.js"></script>
 <script src="lib/backup.js"></script>
-<script src="lib/crypto.js"></script>
+<script src="lib/crypto.js"></script>node --test tests/*.test.js 2>&1 | Select-Object -Last 14
+node tools/contrast-check.js
+git --no-pager status --short
+Select-String -Path css\*.css,css\components\*.css,index.html -Pattern "gradient|#fff|#ffffff|#000|style=|!important" | Select-Object -First 20
 <script src="lib/link.js"></script>
 <script src="lib/unlock.js"></script>
 <script src="lib/store.js"></script>
