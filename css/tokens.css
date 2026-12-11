@@ -9,21 +9,21 @@
 :root {
   /* Surfaces — Darkroom (night, default) */
   --bg:        #15110D;
-  --surface:   #1D1813;
-  --surface-2: #261F18;
+  --surface:   #181310;
+  --surface-2: #201B15;
 
   /* Text — page */
   --text:      #EFE4CC;
-  --text-soft: #B3A58A;
+  --text-soft: #8C7B65;
 
-  /* Hairline — 3:1 non-text against --bg (see tools/contrast-check.js) */
-  --line: #7A6E5C;
+  /* Hairline — 4.5:1 non-text against --bg (see tools/contrast-check.js) */
+  --line: #8C7B65;
 
   /* The letter sheet — cream stock, never a pure white */
   --sheet:          #F2E8D2;
   --sheet-ink:      #1C1712;
-  --sheet-ink-soft: #5A5045;
-  --sheet-rule:     #E0D2B4;
+  --sheet-ink-soft: #4A4034;
+  --sheet-rule:     #D4C4A8;
 
   /* Accents — Darkroom palette */
   --brass:   #C9A25A;   /* tiny details only */
@@ -104,14 +104,14 @@
   --surface-2: #D3C5A6;
 
   --text:      #1C1712;
-  --text-soft: #4A4034;
+  --text-soft: #3D342A;
 
-  --line: #786850;
+  --line: #6B5A45;
 
   --sheet:          #FAF4E4;
   --sheet-ink:      #1C1712;
-  --sheet-ink-soft: #4A4034;
-  --sheet-rule:     #E4D8C0;
+  --sheet-ink-soft: #3D342A;
+  --sheet-rule:     #D4C4A8;
 
   /* Deeper accent variants so fills keep enough contrast on a light page */
   --brass:   #7A5A20;

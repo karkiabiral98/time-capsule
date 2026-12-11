@@ -3,7 +3,8 @@
      node tools/contrast-check.js
    Reads the resolved token pairs for both themes and prints a
    WCAG table with the contrast ratio and a PASS/FAIL mark.
-   Body text needs 4.5:1; large/UI text needs 3.0:1.
+   Body text needs 4.5:1 (7:1 for day theme body per brief);
+   large/UI text needs 3.0:1.
 
    The values below mirror css/tokens.css. If you change a
    token, update it here and re-run so the table stays honest.
@@ -17,13 +18,13 @@
 var themes = {
   night: {
     bg:        '#15110D',
-    surface:   '#1D1813',
+    surface:   '#181310',
     text:      '#EFE4CC',
-    'text-soft': '#B3A58A',
-    line:      '#7A6E5C',
+    'text-soft': '#8C7B65',
+    line:      '#8C7B65',
     sheet:     '#F2E8D2',
     'sheet-ink':    '#1C1712',
-    'sheet-ink-soft': '#5A5045',
+    'sheet-ink-soft': '#4A4034',
     brass:     '#C9A25A',
     ember:     '#E0552B',
     accent:    '#E0552B',   // = --ember
@@ -33,11 +34,11 @@ var themes = {
     bg:        '#DCCFB4',
     surface:   '#E8DDC4',
     text:      '#1C1712',
-    'text-soft': '#4A4034',
-    line:      '#786850',
+    'text-soft': '#3D342A',
+    line:      '#6B5A45',
     sheet:     '#FAF4E4',
     'sheet-ink':    '#1C1712',
-    'sheet-ink-soft': '#4A4034',
+    'sheet-ink-soft': '#3D342A',
     brass:     '#7A5A20',
     ember:     '#9A3812',
     accent:    '#9A3812',   // = --ember
@@ -47,12 +48,14 @@ var themes = {
 
 // Each pair the brief asks us to check, with the level it must meet.
 // "large" = headings/large text / non-text (3.0:1); "body" = running
-// text (4.5:1).
-function pairs(t) {
+// text (4.5:1, 7:1 for day theme body per brief).
+function pairs(t, themeName) {
+  // Day theme body text target is AAA 7:1
+  var bodyNeed = (themeName === 'day') ? 7.0 : 4.5;
   return [
-    { name: 'text on bg',              fg: t.text,           bg: t.bg,        need: 4.5, level: 'body' },
-    { name: 'text-soft on bg',          fg: t['text-soft'],   bg: t.bg,        need: 4.5, level: 'body' },
-    { name: 'text-soft on surface',     fg: t['text-soft'],   bg: t.surface,   need: 4.5, level: 'body' },
+    { name: 'text on bg',              fg: t.text,           bg: t.bg,        need: bodyNeed, level: 'body' },
+    { name: 'text-soft on bg',          fg: t['text-soft'],   bg: t.bg,        need: bodyNeed, level: 'body' },
+    { name: 'text-soft on surface',     fg: t['text-soft'],   bg: t.surface,   need: bodyNeed, level: 'body' },
     { name: 'sheet-ink-soft on sheet',  fg: t['sheet-ink-soft'], bg: t.sheet, need: 3.0, level: 'large' },
     { name: 'ember on bg (links)',      fg: t.ember,          bg: t.bg,        need: 4.5, level: 'body' },
     { name: 'on-accent on accent',       fg: t['on-accent'],   bg: t.accent,    need: 4.5, level: 'body' },
