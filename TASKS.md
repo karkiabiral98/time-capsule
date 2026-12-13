@@ -16,4 +16,4 @@ DESIGN SUPERSEDED (this run): P4/P5 "Vintage" look (cream/navy/burgundy, radius 
 - [x] **P4** — Vintage redesign: Write page
 - [x] **P5** — Vintage redesign: Vault / Home / About / Open
 - [x] **Core libs** — crypto.js (AES-GCM), link.js (share links), store.js (localStorage/ServerStore) + tests (34/34 pass)
-- [ ] **P6** — Polish
+- [x] **P6** — Polish

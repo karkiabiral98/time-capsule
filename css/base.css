@@ -61,6 +61,9 @@ body {
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   font-optical-sizing: auto;
+  /* No faux-bold / faux-italic: the self-hosted variable fonts ship real
+     weight ranges (see the @font-face blocks above), so never synthesise. */
+  font-synthesis: none;
   transition: background-color var(--dur) var(--ease),
               color var(--dur) var(--ease);
 

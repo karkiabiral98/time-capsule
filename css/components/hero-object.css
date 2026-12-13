@@ -1,36 +1,35 @@
 /* ============================================================
    TIME CAPSULE — Astronomical Clock Dial (Home Hero)
    Inline SVG dial + envelope emerging from behind center.
-   Outer ring rotates slowly (120s linear infinite); static under
+   Outer ring + ticks rotate slowly (120s linear infinite); static under
    prefers-reduced-motion.
+   Numerals and inner ring stay still.
 
-   Darkroom pass (rule 6): dial enlarged and clearly readable —
+   Darkroom pass: dial enlarged and clearly readable —
    ring/ticks at 1.5px and 60% opacity in --brass/--sepia, all
-   twelve Roman numerals at 18px sitting ON the ring and clear of
-   the envelope. The envelope is centred over the hub; the wax
+   twelve Roman numerals at 17px sitting at r=150 between rings.
+   The envelope is centred over the hub; the wax
    seal anchors on the flap tip and never overlaps the address
    block (address sits in the upper band, seal at the flap point).
    All speculars are warm (no navy/blue).
 
    Layout:
-   - Numerals sit on outer ring (inset 30px)
-   - Outer ring at numeral radius + 22px (inset 52px = 30+22)
-   - Inner ring at numeral radius - 22px (inset 52px from edge = numeral radius - 22)
-   - "2026 → 2031" text along arc inside dial using SVG textPath in --brass, letter-spaced
-   - No hands (removed: dial__hands, dial__hand--hour, dial__hand--minute)
-   - Envelope scaled from ONE size variable (em/container-relative)
-   - Address top-left with right padding
-   - TC stamp top-right
-   - Postmark overlaps bottom-left of stamp only
-   - Wax seal on flap point bottom-center
+   - viewBox 0 0 400 400, center 200,200
+   - outer ring r=178 stroke 1.5
+   - minute ticks from r=178 to r=171 every 6° (every 30° from 178 to 166)
+   - numerals at r=150, font-size 17, text-anchor middle
+   - inner ring r=124 stroke 1.2
+   - numerals sit in clean band between r=124 and r=171
+   - year caption "2026 -> 2031" centered under dial in mono brass letter-spaced
+   - envelope fits inside r=112 (46% of dial width max)
    ============================================================ */
 
 .hero-object {
   position: relative;
   width: clamp(340px, 42vw, 470px);
-  height: clamp(340px, 42vw, 470px);
+  height: clamp(380px, 48vw, 520px);
   margin-left: auto;
-  align-self: end;
+  align-self: end; /* pin hero bottom to the copy column's bottom so no dead zone under the buttons */
   background: transparent;
   border-radius: var(--radius);
   transform: translateY(30px) rotate(-3deg);
@@ -50,31 +49,34 @@
   }
 }
 
-/* The dial is the visual center; envelope stacks above it */
 .hero-object__dial {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   pointer-events: none;
+  padding-top: 24px;
 }
 
-/* Outer ring with Roman numerals and minute ticks.
-   1.5px stroke, 60% opacity, warm brass — clearly readable.
-   Inset 52px = numeral radius (30) + 22, so ring sits at numeral radius + 22px. */
-.dial__outer-ring {
-  position: absolute;
-  inset: 52px;
-  border: 1.5px solid var(--brass);
-  border-radius: 50%;
-  opacity: 0.6;
+.dial-svg {
+  width: 100%;
+  height: auto;
+  max-width: 400px;
+  display: block;
+}
+
+.dial-rotating-group {
   animation: dialSpin 120s linear infinite;
+  transform-box: fill-box;
   transform-origin: center;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dial__outer-ring {
+  .dial-rotating-group {
     animation: none;
   }
 }
@@ -84,132 +86,21 @@
   to   { transform: rotate(360deg); }
 }
 
-/* Roman numerals I–XII — 18px, weight 500, 85% opacity.
-   Container is inset to the ring so the numerals sit ON it.
-   Numerals at inset 30px, ring at inset 52px. Numerals sit ON the ring lines. */
-.dial__numerals {
-  position: absolute;
-  inset: 30px;
-  font-family: var(--f-display);
-  font-size: 18px;
-  font-weight: 500;
+.dial-numerals {
+  pointer-events: none;
+}
+
+.dial__year-caption {
+  margin-top: 16px;
+  font-family: var(--f-label);
+  font-size: clamp(11px, 1.4vw, 13px);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--brass);
   opacity: 0.85;
-}
-
-/* Each numeral is a zero-box marker centred on a point of the dial
-   circle (r = 46% of the numeral layer, cx = cy = 50%), so all twelve
-   sit ON the ring and stay upright. The layer is inset:30px so its
-   edge is the outer ring; 46% places the glyphs just inside it.
-   Positions mirror the tested dialNumeralPositions(cx,cy,r):
-   x = 50 + 46*sin(theta), y = 50 - 46*cos(theta), theta = hour*30deg. */
-.dial__numeral {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  line-height: 1;
-}
-
-.dial__numeral::before {
-  content: attr(data-roman);
-}
-
-.dial__numeral:nth-child(1)  { left: 73%;   top: 10.2%; } /* I   */
-.dial__numeral:nth-child(2)  { left: 89.8%; top: 27%;    } /* II  */
-.dial__numeral:nth-child(3)  { left: 96%;   top: 50%;    } /* III */
-.dial__numeral:nth-child(4)  { left: 89.8%; top: 73%;    } /* IV  */
-.dial__numeral:nth-child(5)  { left: 73%;   top: 89.8%;  } /* V   */
-.dial__numeral:nth-child(6)  { left: 50%;   top: 96%;    } /* VI  */
-.dial__numeral:nth-child(7)  { left: 27%;   top: 89.8%;  } /* VII */
-.dial__numeral:nth-child(8)  { left: 10.2%; top: 73%;    } /* VIII*/
-.dial__numeral:nth-child(9)  { left: 4%;    top: 50%;    } /* IX  */
-.dial__numeral:nth-child(10) { left: 10.2%; top: 27%;    } /* X   */
-.dial__numeral:nth-child(11) { left: 27%;   top: 10.2%;  } /* XI  */
-.dial__numeral:nth-child(12) { left: 50%;   top: 4%;     } /* XII */
-
-/* Minute tick marks (60 ticks generated by script; every 5th longer).
-   1.5px, 60% opacity, sepia — clear but quiet.
-   Ticks anchored at outer ring radius (inset 52px). */
-.dial__ticks {
-  position: absolute;
-  inset: 52px;
-}
-
-.dial__tick {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 1.5px;
-  height: 8px;
-  background: var(--sepia);
-  opacity: 0.6;
-  transform-origin: bottom center;
-}
-
-.dial__tick:nth-child(5n) {
-  height: 15px;
-  opacity: 0.75;
-}
-
-/* Year arc — "2026 → 2031" text along arc inside dial using SVG textPath in --brass, letter-spaced */
-.dial__year-arc {
-  position: absolute;
-  inset: 74px; /* 52 + 22 = 74px from edge (inner radius - 22) */
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  text-align: center;
   pointer-events: none;
-}
-
-.dial__year-arc svg {
-  width: 100%;
-  height: 100%;
-}
-
-/* Inner ring: current year -> year + 5
-   Positioned at numeral radius - 22px (inset 52px from edge = 30+22 = numeral radius - 22) */
-.dial__inner-ring {
-  position: absolute;
-  inset: 52px;
-  border: 1.5px solid var(--brass);
-  border-radius: 50%;
-  opacity: 0.5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--f-label);
-  font-size: clamp(11px, 1.6vw, 13px);
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: var(--text-soft);
-  text-transform: uppercase;
-}
-
-/* Concentric hairline circles */
-.dial__concentric {
-  position: absolute;
-  inset: 48px;
-  border: 1px solid var(--brass);
-  border-radius: 50%;
-  opacity: 0.3;
-}
-
-.dial__concentric:nth-child(2) { inset: 78px; }
-.dial__concentric:nth-child(3) { inset: 108px; }
-
-/* Scattered star dots */
-.dial__stars {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.dial__star {
-  position: absolute;
-  width: 3px;
-  height: 3px;
-  background: var(--brass);
-  border-radius: 50%;
-  opacity: 0.5;
 }
 
 /* ---------- Envelope, centred over the dial hub ----------
@@ -217,7 +108,9 @@
    ring. The address lives in the UPPER band (top-left with right padding);
    the wax seal anchors at the FLAP TIP (bottom-center).
    TC stamp top-right. Postmark overlaps bottom-left of stamp only.
-   Envelope constrained to fit inside numeral ring radius - 24px. */
+   Envelope constrained to fit inside r=112 of the 400 viewBox (28% of 400 = 112)
+   => envelope width = 46% of dial width max.
+   ============================================================ */
 .hero-object__envelope {
   position: absolute;
   top: 50%;
@@ -237,7 +130,6 @@
   border-radius: var(--radius-sm);
 }
 
-/* Envelope inner (reuses envelope.css .env structure) */
 .hero-object__envelope .env {
   width: 100%;
   height: 100%;
@@ -283,37 +175,44 @@
 /* Address block — upper-left, right padding, centred horizontally in upper band */
 .hero-object__envelope .env__address {
   position: absolute;
-  left: 12%;
-  right: 40%;
-  top: 12%;
+  left: 8%;
+  right: 34%;
+  top: 8%;
+  height: 40%;
   z-index: 4;
   font-family: var(--f-body);
   font-style: italic;
-  font-size: clamp(0.85rem, 1.4vw, 1rem);
-  line-height: 1.25;
+  font-size: calc(var(--env) * 0.075);
+  line-height: 1.35;
   color: var(--sheet-ink);
   text-align: left;
   pointer-events: none;
+  overflow: hidden;
 }
 
 .hero-object__envelope .env__address-label {
   display: block;
   font-family: var(--f-label);
-  font-size: clamp(0.55rem, 1vw, 0.6rem);
+  font-size: calc(var(--env) * 0.045);
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--sheet-ink-soft);
-  margin-bottom: 3px;
+  margin-bottom: calc(var(--env) * 0.015);
+}
+
+.hero-object__envelope .env__address::after {
+  content: "Myself, a year\A from now";
+  white-space: pre;
 }
 
 /* TC stamp — upper right corner */
 .hero-object__envelope .env__stamp {
   position: absolute;
   top: 8%;
-  right: 6%;
-  width: 46px;
-  height: 58px;
+  right: 8%;
+  width: calc(var(--env) * 0.19);
+  height: calc(var(--env) * 0.24);
   border: 1px solid var(--sheet-rule);
   background: var(--sheet);
   border-radius: var(--radius-sm);
@@ -321,8 +220,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 5px;
+  gap: calc(var(--env) * 0.015);
+  padding: calc(var(--env) * 0.02);
   z-index: 4;
   pointer-events: none;
   filter: url(#ink-rough);
@@ -330,7 +229,7 @@
 
 .hero-object__envelope .env__stamp-mark {
   font-family: var(--f-display);
-  font-size: 11px;
+  font-size: calc(var(--env) * 0.055);
   font-weight: 500;
   letter-spacing: 0.1em;
   color: var(--sheet-ink);
@@ -338,33 +237,35 @@
 
 .hero-object__envelope .env__stamp-sub {
   font-family: var(--f-label);
-  font-size: 8px;
+  font-size: calc(var(--env) * 0.035);
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--sheet-ink-soft);
 }
 
-/* Kathmandu postmark — overlaps bottom-left of stamp only */
+/* Kathmandu postmark — overlaps bottom-left of stamp only, postmark LEFT of stamp */
 .hero-object__envelope .env__postmark {
   position: absolute;
   bottom: 8%;
-  right: 2%;
-  width: 66px;
-  height: 66px;
+  right: calc(var(--env) * 0.19 + var(--env) * 0.02);
+  width: calc(var(--env) * 0.22);
+  height: calc(var(--env) * 0.22);
   border: 1px solid var(--sheet-ink-soft);
   border-radius: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 8px;
+  padding: calc(var(--env) * 0.02);
   text-align: center;
   opacity: 0.7;
   transform: rotate(-12deg);
   z-index: 4;
   pointer-events: none;
   filter: url(#ink-rough);
+  /* Overlap stamp left edge by at most 10px */
+  margin-right: -calc(min(10px, var(--env) * 0.04));
 }
 
 .hero-object__envelope .env__postmark svg {
@@ -374,7 +275,7 @@
 
 .hero-object__envelope .env__postmark .postmark__city {
   font-family: var(--f-label);
-  font-size: 9px;
+  font-size: calc(var(--env) * 0.035);
   font-weight: 600;
   letter-spacing: 0.1em;
   fill: var(--sheet-ink);
@@ -382,7 +283,7 @@
 
 .hero-object__envelope .env__postmark .postmark__date {
   font-family: var(--f-label);
-  font-size: 7px;
+  font-size: calc(var(--env) * 0.028);
   fill: var(--sheet-ink-soft);
 }
 
@@ -399,9 +300,9 @@
   position: absolute;
   left: 50%;
   bottom: 12%;
-  width: 36px;
-  height: 36px;
-  margin-left: -18px;
+  width: calc(var(--env) * 0.11);
+  height: calc(var(--env) * 0.11);
+  margin-left: calc(var(--env) * -0.055);
   border-radius: 50%;
   background: var(--wax);
   /* Warm specular only (inset highlight + soft warm drop) */
@@ -419,7 +320,7 @@
 .hero-object__envelope .env__seal::before {
   content: 'TC';
   font-family: var(--f-display);
-  font-size: 11px;
+  font-size: calc(var(--env) * 0.05);
   font-weight: 500;
   letter-spacing: 0.14em;
   color: var(--sheet);
@@ -437,54 +338,40 @@
     max-width: 190px;
   }
 
-  .dial__numerals { font-size: 16px; }
-  .dial__outer-ring { inset: 48px; }
-  .dial__ticks { inset: 48px; }
-  .dial__year-arc { inset: 70px; }
-  .dial__inner-ring { inset: 48px; }
-  .dial__concentric { inset: 44px; }
-  .dial__concentric:nth-child(2) { inset: 70px; }
-  .dial__concentric:nth-child(3) { inset: 96px; }
-
-  /* Smaller seal keeps its centre on the flap tip */
-  .hero-object__envelope .env__seal {
-    width: 32px;
-    height: 32px;
-    margin-left: -16px;
-  }
+  .dial-svg { max-width: 380px; }
 }
 
 @media (max-width: 520px) {
   .hero-object {
     width: clamp(220px, 70vw, 280px);
-    height: clamp(240px, 70vw, 280px);
+    height: clamp(280px, 75vw, 340px);
     transform: none;
   }
 
-  .dial__numerals { font-size: 16px; }
-  .dial__outer-ring { inset: 44px; }
-  .dial__ticks { inset: 44px; }
-  .dial__year-arc { inset: 62px; }
-  .dial__inner-ring { inset: 44px; font-size: 10px; }
+  .dial-svg { max-width: 280px; }
 
-  /* Envelope wide enough at ≤520px so seal (bottom) clears
-     address by ≥8px at 320px. Seal positioned by percentage. */
   .hero-object__envelope {
     width: 68%;
     max-width: 190px;
   }
 
-  /* Shrink the corner marks; drop the label and use fixed px so
-     the address bottom and the seal's top edge stay ≥8px apart
-     across the 320–520px range. */
-  .hero-object__envelope .env__stamp { width: 40px; height: 50px; }
-  .hero-object__envelope .env__postmark { width: 56px; height: 56px; }
-  .hero-object__envelope .env__address { top: 10%; font-size: 0.75rem; }
+  .hero-object__envelope .env__stamp {
+    width: calc(var(--env) * 0.17);
+    height: calc(var(--env) * 0.22);
+  }
+  .hero-object__envelope .env__postmark {
+    width: calc(var(--env) * 0.2);
+    height: calc(var(--env) * 0.2);
+  }
+  .hero-object__envelope .env__address {
+    top: 6%;
+    font-size: calc(var(--env) * 0.065);
+  }
   .hero-object__envelope .env__address-label { display: none; }
   .hero-object__envelope .env__seal {
     bottom: 10%;
-    width: 28px;
-    height: 28px;
-    margin-left: -14px;
+    width: calc(var(--env) * 0.1);
+    height: calc(var(--env) * 0.1);
+    margin-left: calc(var(--env) * -0.05);
   }
 }

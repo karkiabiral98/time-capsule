@@ -1,6 +1,6 @@
 /* ============================================================
    TIME CAPSULE — theme helpers (run with Node, no packages)
-     node --test tests/theme.test.js
+     node tests/theme.test.js
    Covers the pure logic in js/theme.js: normalising an
    arbitrary value, resolving a saved choice against the
    system setting, and stepping between the two themes.

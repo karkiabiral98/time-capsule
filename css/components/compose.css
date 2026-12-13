@@ -52,21 +52,48 @@
   border: none;
 }
 
-/* Desktop-only gentle tilt (brief point 4) */
+/* Desktop-only gentle tilt — rotate only the paper background via ::before
+   so the text content stays sharp (brief point 4) */
 @media (min-width: 901px) {
-  .paper { transform: rotate(0.6deg); }
+  .paper {
+    position: relative;
+    transform: none;
+  }
+  .paper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: inherit;
+    border: inherit;
+    clip-path: inherit;
+    filter: inherit;
+    z-index: -1;
+    transform: rotate(0.6deg);
+  }
 }
 
 .paper__head {
+  position: relative;
   margin-bottom: 36px;
   padding-bottom: 14px;
-  border-bottom: 1px solid var(--sheet-rule);
   font-family: var(--f-label);
-  font-size: 14px;      /* 14px labels, weight 600 via --sheet-ink-soft */
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: var(--label-track);
   text-transform: uppercase;
   color: var(--sheet-ink-soft);
+}
+
+/* Header rule: a hairline that ends before the postage block, so it
+   never runs under the postmark or the stamp. */
+.paper__head::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 165px;
+  bottom: 0;
+  height: 1px;
+  background: var(--sheet-rule);
 }
 
 /* Serial number: Nº 0001 (from loadCapsules().length + 1, padded to 4 digits).
@@ -118,7 +145,7 @@
   text-transform: uppercase;
   color: var(--sheet-ink-soft);
   font-weight: 500;
-  opacity: 0.6;
+  opacity: 0.8;
 }
 
 .paper__hand:focus { border-bottom-color: var(--sheet-ink); }
@@ -138,7 +165,7 @@
 
 .paper__subject-opt {
   text-transform: lowercase;
-  opacity: 0.6;
+  opacity: 0.8;
 }
 
 .paper__hand--subject {
@@ -248,7 +275,7 @@
   text-transform: uppercase;
   color: var(--sheet-ink-soft);
   font-weight: 500;
-  opacity: 0.6;
+  opacity: 0.8;
 }
 
 /* ---------- Enclosed photograph (printed field, optional) ----------
@@ -276,7 +303,7 @@
 
 .memory__opt {
   text-transform: lowercase;
-  opacity: 0.6;
+  opacity: 0.8;
 }
 
 .memory__cue { color: var(--sheet-ink-soft); }
@@ -328,14 +355,19 @@
 .paper__hand--sign { min-width: 120px; }
 
 /* ---------- Postage mark (decorative, ink on cream) ----------
-   Perforated edge via dashed hairline border (no radial mask). */
+   Perforated edge via dashed hairline border (no radial mask).
+   TC stamp at sheet top-right with 16px padding.
+   Postmark sits to the LEFT of the stamp with a 10px gap,
+   so stamp text ("TC", "NEPAL") is never covered.
+   The header rule ends before this block (see .paper__head). */
 .postage {
   position: absolute;
-  top: 28px;
-  right: 28px;
+  top: 16px;
+  right: 16px;
   display: flex;
+  flex-direction: row-reverse; /* postmark first (left), then stamp (right) */
   align-items: flex-start;
-  gap: 6px;
+  gap: 10px;
   pointer-events: none;
 }
 
@@ -350,6 +382,7 @@
   transform: rotate(2deg);
   box-shadow: var(--shadow-paper-strong);
   filter: url(#ink-rough);
+  z-index: 2;
 }
 
 .postage__stamp-inner {
@@ -398,10 +431,6 @@
   justify-content: center;
   opacity: 0.55;
   transform: rotate(-8deg);
-  /* Overlap bottom-left of stamp only: <12px horizontal overlap,
-     positioned left of TC stamp. */
-  margin-top: 8px;
-  margin-left: -40px;
   font-family: var(--f-label);
   font-size: 10px;
   letter-spacing: 0.08em;
@@ -410,6 +439,7 @@
   line-height: 1.6;
   text-align: center;
   filter: url(#ink-rough);
+  z-index: 1;
 }
 
 .postage__postmark-line { display: block; }

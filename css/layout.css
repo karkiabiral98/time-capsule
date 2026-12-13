@@ -97,6 +97,10 @@ html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
   content: '';
   display: block;
   height: 3px;
+  /* Constrain the rule to the stage column so its right edge aligns with all
+     other section rules (home-below border, footer rule). */
+  width: min(100%, var(--stage-max));
+  margin: 0 auto;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   background: none;
@@ -188,11 +192,12 @@ html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
 .site-footer {
   position: relative;
   z-index: 5;
+  max-width: var(--stage-max);
   width: 100%;
+  margin: 0 auto;
   border-top: 1px solid var(--line);
   text-align: center;
   padding: 28px var(--gutter);
-  margin-top: auto;
   transition: border-color var(--dur) var(--ease);
 }
 
