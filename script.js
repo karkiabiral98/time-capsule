@@ -42,6 +42,7 @@
     el.message        = document.getElementById('letterMessage');
     el.wordCount      = document.getElementById('wordCount');
     el.letterDate     = document.getElementById('letterDate');
+    el.letterDateLong = document.getElementById('letterDateLong');
     el.arrivalText    = document.getElementById('arrivalText');
     el.arrivalBlock   = document.querySelector('.arrival');
     el.presets        = document.querySelectorAll('.preset');
@@ -198,6 +199,15 @@
   /* ----------------------------------------------------------
      VIEW ROUTER
   ---------------------------------------------------------- */
+  // Per-view titles (unique per page — index.html is the only HTML file).
+  const VIEW_TITLES = {
+    home:    'Time Capsule — Letters for another day',
+    compose: 'Write a letter — Time Capsule',
+    vault:   'The Vault — Time Capsule',
+    about:   'Colophon — Time Capsule',
+    open:    'Open your letter — Time Capsule',
+  };
+
   function showView(name) {
     Object.keys(el.views).forEach(k => {
       if (el.views[k]) el.views[k].hidden = (k !== name);
@@ -220,6 +230,7 @@
       el.openIntro.hidden = false;
       el.letterReveal.hidden = true;
     }
+    document.title = VIEW_TITLES[name] || VIEW_TITLES.home;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -306,21 +317,19 @@
     el.paperSerial.textContent = 'Nº ' + String(n).padStart(4, '0');
   }
 
+  // Postmark date, human case: "13 Dec 2026" (was "13 DEC 2026").
   function updatePostmarkDate() {
     if (!el.postmarkDate) return;
     const d = new Date();
-    const day  = String(d.getDate()).padStart(2, '0');
-    const mon  = d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
-    const yr   = d.getFullYear();
-    el.postmarkDate.textContent = `${day} ${mon} ${yr}`;
+    el.postmarkDate.textContent = d.toLocaleDateString('en-GB',
+      { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
   function updateHomePostmarkDate() {
     if (!el.homePostmarkDate) return;
     const d = new Date();
-    const day = String(d.getDate()).padStart(2, '0');
-    const mon = d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
-    el.homePostmarkDate.textContent = `${day} ${mon} ${d.getFullYear()}`;
+    el.homePostmarkDate.textContent = d.toLocaleDateString('en-GB',
+      { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
   function updateHomeVaultCount() {
@@ -367,7 +376,21 @@
   /* ----------------------------------------------------------
      ARRIVAL COUNTDOWN PREVIEW
   ---------------------------------------------------------- */
+  // Plain-language date next to the picker, e.g. "11 Dec 2031".
+  function updateLongDate() {
+    if (!el.letterDateLong) return;
+    const value = el.letterDate.value;
+    if (!value) {
+      el.letterDateLong.textContent = 'no date chosen';
+      return;
+    }
+    const d = new Date(value + 'T00:00:00');
+    el.letterDateLong.textContent = d.toLocaleDateString('en-GB',
+      { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
   function updateArrivalText() {
+    updateLongDate();
     const value = el.letterDate.value;
     el.arrivalBlock.classList.remove('is-error');
 

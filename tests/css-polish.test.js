@@ -20,6 +20,16 @@ function check(name, fn) {
 
 const cssDir = path.join(__dirname, '..', 'css');
 function read(rel) { return fs.readFileSync(path.join(cssDir, rel), 'utf8'); }
+function readRoot(rel) { return fs.readFileSync(path.join(__dirname, '..', rel), 'utf8'); }
+
+/* Pull out the body of the first `sel { … }` rule that appears in css. */
+function block(css, sel) {
+  const i = css.indexOf(sel + ' {');
+  assert.ok(i !== -1, 'expected a `' + sel + '` rule');
+  const start = i + sel.length + 2;
+  const end = css.indexOf('\n}', start);
+  return css.slice(start, end);
+}
 
 console.log('css polish (Bug #8)');
 
@@ -48,6 +58,100 @@ check('first-line indent mechanism is removed from the hero lede', () => {
     'expected the `.home-intro__lede::first-line` rule to be removed');
   assert.doesNotMatch(home, /text-indent\s*:\s*2\.5em/,
     'expected the `text-indent: 2.5em` first-line mechanism to be removed');
+});
+
+console.log('edge alignment (Fix 1)');
+
+check('header rule is a single 1px line, not a double hairline', () => {
+  const after = block(read('layout.css'), '.site-header::after');
+  assert.doesNotMatch(after, /border-top/,
+    '`.site-header::after` must not draw a top border (that made the double line)');
+  assert.doesNotMatch(after, /height\s*:\s*3px/, 'the 3px band height must be gone');
+  assert.match(after, /border-bottom\s*:\s*1px solid var\(--line\)/);
+  assert.match(after, /calc\(var\(--stage-max\) - 2 \* var\(--gutter\)\)/,
+    'header rule must be inset to the content column');
+});
+
+check('footer rule is inset to the footer gutters', () => {
+  const layout = read('layout.css');
+  const foot = block(layout, '.site-footer');
+  assert.doesNotMatch(foot, /border-top/, '.site-footer must not carry a full-width border-top');
+  const before = block(layout, '.site-footer::before');
+  assert.match(before, /left\s*:\s*var\(--gutter\)/);
+  assert.match(before, /right\s*:\s*var\(--gutter\)/);
+  assert.match(before, /border-top\s*:\s*1px solid var\(--line\)/);
+});
+
+check('specimen card spans the column; only the letter text is capped', () => {
+  const home = read('home.css');
+  assert.doesNotMatch(block(home, '.home-specimen__frame'), /max-width/,
+    '.home-specimen__frame must have no width cap');
+  assert.match(block(home, '.home-specimen__body'), /max-width\s*:\s*var\(--measure\)/);
+});
+
+console.log('background texture (Fix 2)');
+
+check('background texture is isotropic noise, not stretched streaks', () => {
+  const base = read('base.css');
+  assert.doesNotMatch(base, /baseFrequency='0\.01 0\.35'/, 'anisotropic streak frequencies must be gone');
+  assert.match(base, /baseFrequency='0\.9'/, 'expected the fine isotropic noise frequency');
+  assert.match(base, /stitchTiles='stitch'/, 'tile must stay stitchable');
+});
+
+console.log('write page type (Fix 3)');
+
+check('placeholders are body text: 14px, no uppercase, no mono', () => {
+  const compose = read('components/compose.css');
+  for (const sel of ['.paper__hand::placeholder', '.paper__body::placeholder']) {
+    const p = block(compose, sel);
+    assert.match(p, /font-size\s*:\s*14px/, sel + ' must be 14px');
+    assert.doesNotMatch(p, /text-transform/, sel + ' must not be uppercase');
+    assert.doesNotMatch(p, /font-family/, sel + ' must use the inherited body font, not a mono label font');
+  }
+});
+
+check('postmark text is 12px, mixed case, full opacity', () => {
+  const postmark = block(read('components/compose.css'), '.postage__postmark');
+  assert.match(postmark, /font-size\s*:\s*12px/);
+  assert.doesNotMatch(postmark, /text-transform/);
+  assert.doesNotMatch(postmark, /opacity/);
+  assert.doesNotMatch(postmark, /font-family\s*:\s*var\(--f-label\)/,
+    'postmark text must not be the mono label font');
+  const counter = block(read('components/compose.css'), '.paper__counter');
+  assert.doesNotMatch(counter, /text-transform/);
+  const html = readRoot('index.html');
+  assert.match(html, />Kathmandu<\/span>/, 'postmark city source must be mixed case');
+  assert.doesNotMatch(html, />KATHMANDU<\/span>/, 'postmark city must not be all-caps in the markup');
+});
+
+console.log('write page layout (Fix 4)');
+
+check('the paper is left-aligned with the section head, not centered', () => {
+  const compose = block(read('components/compose.css'), '.compose');
+  assert.match(compose, /margin\s*:\s*0\s*;/, '.compose must drop the `0 auto` centering');
+});
+
+console.log('date field (Fix 5)');
+
+check('a readable long date is shown next to the date input', () => {
+  const html = readRoot('index.html');
+  assert.match(html, /id="letterDateLong"/, 'expected the #letterDateLong span in index.html');
+  const script = readRoot('script.js');
+  assert.match(script, /function updateLongDate\(/);
+  assert.match(script, /el\.letterDateLong\.textContent/);
+});
+
+console.log('meta + titles (Fix 6)');
+
+check('every view has a unique document title, and the page has a meta description', () => {
+  const html = readRoot('index.html');
+  assert.match(html, /<meta name="description"/, 'expected a <meta name="description"> in index.html');
+  const script = readRoot('script.js');
+  const m = script.match(/const VIEW_TITLES = \{([\s\S]*?)\n  \};/);
+  assert.ok(m, 'expected a `VIEW_TITLES` map in script.js');
+  const titles = m[1].match(/'[^']+'/g);
+  assert.ok(titles && titles.length >= 5, 'expected one title per view in script.js');
+  assert.strictEqual(new Set(titles).size, titles.length, 'view titles must be unique');
 });
 
 console.log('  css-polish: ' + passed + ' checks passed');

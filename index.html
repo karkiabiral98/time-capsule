@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Time Capsule — Letters for another day</title>
+<meta name="description" content="A quiet space to write letters to your future self. Encrypted locally in your browser and delivered on the day you choose." />
 
 <link rel="stylesheet" href="css/tokens.css" />
 <link rel="stylesheet" href="css/base.css" />
@@ -214,7 +215,10 @@
             <button type="button" class="preset" data-months="12">+1 yr</button>
             <button type="button" class="preset" data-months="60">+5 yr</button>
           </div>
-          <input type="date" id="letterDate" class="date-input" aria-label="Delivery date" />
+          <div class="date-row">
+            <input type="date" id="letterDate" class="date-input" aria-label="Delivery date" />
+            <span class="tag-card__longdate" id="letterDateLong">no date chosen</span>
+          </div>
           <p class="arrival">Your letter arrives in <strong id="arrivalText">—</strong></p>
         </div>
 
@@ -248,7 +252,7 @@
             </div>
           </div>
           <div class="postage__postmark">
-            <span class="postage__postmark-line">KATHMANDU</span>
+            <span class="postage__postmark-line">Kathmandu</span>
             <span class="postage__postmark-line" id="postmarkDate">— · —</span>
             <span class="postage__postmark-line">NPT +5:45</span>
           </div>

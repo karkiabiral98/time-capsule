@@ -57,6 +57,7 @@ function pairs(t, themeName) {
     { name: 'text-soft on bg',          fg: t['text-soft'],   bg: t.bg,        need: bodyNeed, level: 'body' },
     { name: 'text-soft on surface',     fg: t['text-soft'],   bg: t.surface,   need: bodyNeed, level: 'body' },
     { name: 'sheet-ink-soft on sheet',  fg: t['sheet-ink-soft'], bg: t.sheet, need: 3.0, level: 'large' },
+    { name: 'sheet-ink-soft on sheet (body)', fg: t['sheet-ink-soft'], bg: t.sheet, need: 4.5, level: 'body' },
     { name: 'ember on bg (links)',      fg: t.ember,          bg: t.bg,        need: 4.5, level: 'body' },
     { name: 'on-accent on accent',       fg: t['on-accent'],   bg: t.accent,    need: 4.5, level: 'body' },
     { name: 'line vs bg (non-text)',     fg: t.line,           bg: t.bg,        need: 3.0, level: 'large' }

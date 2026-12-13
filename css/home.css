@@ -135,10 +135,12 @@
   border-radius: var(--radius);
   padding: clamp(28px, 4vw, 40px);
   box-shadow: var(--shadow-paper);
-  /* The card is capped so the letter text keeps a comfortable line length
-     (about 45–55 chars at 19px). The caption stays on the far-right grid
-     line because it sits in the grid's second (auto) track. */
-  max-width: 640px;
+  /* At ≤900px the specimen is one column, so the frame runs the full
+     column width and its left/right edges match the section rules. On wider
+     screens it is the first (1fr) track of a two-column grid, so the frame's
+     right edge is set by the caption track (auto, max 200px) plus the 40px
+     gap; its left edge still sits on the section rule. The letter text
+     inside is capped (see __body) for a comfortable line length. */
 }
 
 .home-specimen__meta {
@@ -162,6 +164,8 @@
   font-weight: 500;
   line-height: 1.7;
   color: var(--sheet-ink);
+  /* Line-length cap that the frame's old 640px width used to provide. */
+  max-width: var(--measure);
 }
 
 .home-specimen__body::first-letter {

@@ -67,8 +67,10 @@ body {
   transition: background-color var(--dur) var(--ease),
               color var(--dur) var(--ease);
 
-  /* Wood-grain texture: stretched streaks, warm brown, low opacity */
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.01 0.35' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' fill='%235A4A3A' opacity='0.03'/%3E%3C/svg%3E");
+  /* Paper-grain texture: fine isotropic noise (equal frequency on both axes)
+     so the tile tiles seamlessly with no visible horizontal streaks.
+     The old 0.01/0.35 anisotropic frequencies read as banded streaks. */
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' fill='%235A4A3A' opacity='0.03'/%3E%3C/svg%3E");
   background-attachment: fixed;
 }
 

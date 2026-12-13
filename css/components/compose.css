@@ -9,7 +9,9 @@
 
 .compose {
   max-width: 760px;
-  margin: 0 auto;
+  /* Left edge aligned with the section head above it; the right side of
+     the column stays free, matching the site's asymmetric rules. */
+  margin: 0;
 }
 
 /* ---------- The sheet ---------- */
@@ -138,14 +140,11 @@
   outline: none;
 }
 
+/* Placeholders read as body text, not as a stamped label: 14px, normal
+   case, full-contrast --sheet-ink-soft (see tools/contrast-check.js). */
 .paper__hand::placeholder {
-  font-family: var(--f-label);
-  font-size: var(--type-label);
-  letter-spacing: var(--label-track);
-  text-transform: uppercase;
+  font-size: 14px;
   color: var(--sheet-ink-soft);
-  font-weight: 500;
-  opacity: 0.8;
 }
 
 .paper__hand:focus { border-bottom-color: var(--sheet-ink); }
@@ -239,6 +238,23 @@
 
 .date-input:focus { border-bottom-color: var(--sheet-ink); }
 
+/* The input sits next to a plain-language date ("11 Dec 2031") so the
+   native picker's value is not the only way to read the choice. */
+.date-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.date-row .date-input { width: auto; }
+
+.tag-card__longdate {
+  font-family: var(--f-body);
+  font-size: 14px;
+  color: var(--sheet-ink-soft);
+}
+
 .arrival {
   font-family: var(--f-body);
   font-size: 15px;
@@ -269,13 +285,8 @@
 }
 
 .paper__body::placeholder {
-  font-family: var(--f-label);
-  font-size: var(--type-label);
-  letter-spacing: var(--label-track);
-  text-transform: uppercase;
+  font-size: 14px;
   color: var(--sheet-ink-soft);
-  font-weight: 500;
-  opacity: 0.8;
 }
 
 /* ---------- Enclosed photograph (printed field, optional) ----------
@@ -335,11 +346,9 @@
 }
 
 .paper__counter {
-  font-family: var(--f-label);
-  font-size: 14px;      /* 14px labels, weight 600 via --sheet-ink-soft */
+  font-family: var(--f-body);
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: var(--label-track);
-  text-transform: uppercase;
   color: var(--sheet-ink-soft);
 }
 
@@ -429,12 +438,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  opacity: 0.55;
   transform: rotate(-8deg);
-  font-family: var(--f-label);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--f-body);
+  font-size: 12px;
   color: var(--sheet-ink-soft);
   line-height: 1.6;
   text-align: center;
@@ -544,6 +550,10 @@
   flex-direction: column;
   align-items: center;
   gap: 14px;
+}
+
+.seal-result[hidden] {
+  display: none;
 }
 
 .seal-result__eyebrow {
