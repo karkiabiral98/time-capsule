@@ -66,6 +66,12 @@ body {
   font-synthesis: none;
   transition: background-color var(--dur) var(--ease),
               color var(--dur) var(--ease);
+}
+
+/* Dark mode: lighter body weight so text doesn't look heavier on dark bg */
+html:not([data-theme="light"]) body {
+  font-weight: 400;
+}
 
   /* Paper-grain texture: fine isotropic noise (equal frequency on both axes)
      so the tile tiles seamlessly with no visible horizontal streaks.

@@ -91,3 +91,8 @@
 - Seven-item polish pass done: header/footer rules inset to columns; banding replaced with noise; write page typography de-mono/de-upped and contrast-checked; write page left-aligned; live long date added; a11y/meta pass.
 - Bug fix: .seal-result was visible on fresh page due to CSS display:flex overriding [hidden]; added .seal-result[hidden] { display: none; }.
 - Full suite node --test pass (except pre-existing js/postmark-date.test.js duplicate); contrast-check.js ALL PASS.
+- P6 polish (13 Dec): Bug 1 (photo field) — duplicate label removed, styled file input with filename display.
+- P6 polish (13 Dec): Bug 2 (dark contrast) — night --text-soft raised to #98866E (5.34:1); footer pair added to contrast-check.js.
+- P6 polish (13 Dec): Bug 3 (body weight) — dark-mode font-weight 400 via html:not([data-theme="light"]) body.
+- P6 polish (13 Dec): Bug 4 (focus) — all :focus → :focus-visible in compose.css.
+- P6 polish (13 Dec): Bug 5 (screenshots) — shot-13.js built for 320/1366 both themes, 4 views × top/bottom.

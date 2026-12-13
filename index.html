@@ -227,10 +227,11 @@
         </div>
 
         <div class="paper__memory">
-          <label class="memory" for="photoInput">
-            <span class="memory__label">Enclose a photograph <span class="memory__opt">optional</span></span>
-            <input type="file" id="photoInput" accept="image/*" hidden aria-label="Photograph to enclose" />
-            <span class="memory__cue" id="photoText">Choose a photograph to enclose</span>
+          <label class="memory-field">
+            <span class="memory-field__label">Enclose a photograph <span class="memory-field__opt">optional</span></span>
+            <input type="file" id="photoInput" accept="image/*" class="memory-field__input" aria-label="Photograph to enclose" />
+            <span class="btn btn--tag memory-field__btn" id="photoBtn" type="button">Choose photograph</span>
+            <span class="memory-field__name" id="photoText">No file chosen</span>
           </label>
           <img id="photoPreview" class="memory__preview" alt="" hidden />
         </div>

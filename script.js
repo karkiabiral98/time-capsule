@@ -468,7 +468,8 @@
         state.currentPhotoDataUrl = d.photo;
         el.photoPreview.src = d.photo;
         el.photoPreview.hidden = false;
-        el.photoText.textContent = 'A photograph is enclosed';
+        el.photoText.textContent = d.photoName || 'A photograph is enclosed';
+        el.photoText.dataset.empty = 'false';
       }
       updateArrivalText();
     } catch (_) {}
@@ -525,7 +526,8 @@
         state.currentPhotoDataUrl = encoded.url;
         el.photoPreview.src = encoded.url;
         el.photoPreview.hidden = false;
-        el.photoText.textContent = 'A photograph is enclosed';
+        el.photoText.textContent = file.name;
+        el.photoText.dataset.empty = 'false';
         saveDraft();
       };
       img.onerror = () => showToast('That image could not be read.');

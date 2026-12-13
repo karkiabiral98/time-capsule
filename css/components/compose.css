@@ -147,7 +147,7 @@
   color: var(--sheet-ink-soft);
 }
 
-.paper__hand:focus { border-bottom-color: var(--sheet-ink); }
+.paper__hand:focus-visible { border-bottom-color: var(--sheet-ink); }
 
 .paper__subject { margin-bottom: 24px; }
 
@@ -236,7 +236,7 @@
   outline: none;
 }
 
-.date-input:focus { border-bottom-color: var(--sheet-ink); }
+.date-input:focus-visible { border-bottom-color: var(--sheet-ink); }
 
 /* The input sits next to a plain-language date ("11 Dec 2031") so the
    native picker's value is not the only way to read the choice. */
@@ -295,11 +295,13 @@
    sits above the signature line. */
 .paper__memory { margin: 0 0 8px; }
 
-.memory {
-  display: grid;
-  gap: 4px;
+.memory-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   font-family: var(--f-label);
-  font-size: 14px;      /* 14px labels, weight 600 via --sheet-ink-soft */
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: var(--label-track);
   text-transform: uppercase;
@@ -309,16 +311,37 @@
   cursor: pointer;
 }
 
-.memory:hover { color: var(--sheet-ink); }
-.memory:hover { border-bottom-color: var(--sheet-ink); }
+.memory-field:hover { color: var(--sheet-ink); }
+.memory-field:hover { border-bottom-color: var(--sheet-ink); }
 
-.memory__opt {
+.memory-field__opt {
   text-transform: lowercase;
   opacity: 0.8;
 }
 
-.memory__cue { color: var(--sheet-ink-soft); }
-.memory:has(input:checked) .memory__cue { color: var(--sheet-ink); }
+.memory-field__input { display: none; }
+
+.memory-field__btn {
+  flex-shrink: 0;
+}
+
+.memory-field__name {
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--sheet-ink-soft);
+  flex: 1;
+  min-width: 120px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.memory-field:has(.memory-field__name:not(:empty):not([data-empty])) .memory-field__name {
+  color: var(--sheet-ink);
+}
 
 .memory__preview {
   display: block;
@@ -331,7 +354,7 @@
   box-shadow: var(--shadow-paper-strong);
 }
 
-.memory:focus-within .memory__label { color: var(--sheet-ink); }
+.memory-field:focus-within .memory-field__label { color: var(--sheet-ink); }
 
 /* ---------- Footer: word count (bottom-left) + signature ---------- */
 .paper__footer {

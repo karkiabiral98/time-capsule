@@ -15,7 +15,7 @@
 
   /* Text — page */
   --text:      #EFE4CC;
-  --text-soft: #8C7B65;
+  --text-soft: #98866E;
 
   /* Hairline — 4.5:1 non-text against --bg (see tools/contrast-check.js) */
   --line: #8C7B65;
