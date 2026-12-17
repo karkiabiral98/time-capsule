@@ -34,6 +34,7 @@
       open:    document.getElementById('view-open'),
     };
     el.navLinks       = document.querySelectorAll('.nav-link');
+    el.homeNavLinks   = document.querySelectorAll('.home-nav__link');
     el.postmarkDate   = document.getElementById('postmarkDate');
     el.paperDate      = document.getElementById('paperDate');
     el.recipient      = document.getElementById('recipientName');
@@ -79,6 +80,7 @@
     el.backToVaultBtn = document.getElementById('backToVaultBtn');
     el.toast          = document.getElementById('toast');
     el.homeVaultCount = document.getElementById('homeVaultCount');
+    el.homeVaultLabel = document.getElementById('homeVaultLabel');
     el.homePostmarkDate = document.getElementById('homePostmarkDate');
     el.homeEnvelope   = document.getElementById('homeEnvelope');
     el.navToggle      = document.querySelector('.nav-toggle');
@@ -215,6 +217,9 @@
     el.navLinks.forEach(l => {
       l.classList.toggle('is-active', l.dataset.view === name);
     });
+    el.homeNavLinks.forEach(l => {
+      l.classList.toggle('is-active', l.dataset.view === name);
+    });
     if (name === 'home') {
       updateHomeVaultCount();
       updateHomePostmarkDate();
@@ -338,8 +343,8 @@
       const s = getCapsuleState(c);
       return s === 'waiting' || s === 'ready';
     }).length;
-    const verb = n === 1 ? 'letter is' : 'letters are';
-    el.homeVaultCount.innerHTML = `<strong>${n}</strong> ${verb} waiting in your vault.`;
+    el.homeVaultCount.textContent = String(n);
+    if (el.homeVaultLabel) el.homeVaultLabel.textContent = n === 1 ? 'letter is waiting in your vault' : 'letters are waiting in your vault';
   }
 
   function initHomeEnvelope() {
@@ -1153,6 +1158,9 @@
 
     // Nav
     el.navLinks.forEach(link => {
+      link.addEventListener('click', () => showView(link.dataset.view));
+    });
+    el.homeNavLinks.forEach(link => {
       link.addEventListener('click', () => showView(link.dataset.view));
     });
 

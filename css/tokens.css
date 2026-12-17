@@ -1,5 +1,5 @@
 /* ============================================================
-   TIME CAPSULE — Design tokens (Darkroom night / Daylight day)
+   TIME CAPSULE — Design tokens (Warm dark / Daylight day)
    Single source of truth. Every other stylesheet reads these.
    Night is the default (:root); [data-theme="light"] overrides.
    The letter sheet stays cream in both themes.
@@ -8,38 +8,53 @@
    ============================================================ */
 :root {
   color-scheme: dark;
-  /* Surfaces — Darkroom (night, default) */
-  --bg:        #15110D;
-  --surface:   #181310;
-  --surface-2: #201B15;
+  /* Surfaces — Warm dark (night, default) */
+  --bg-primary:   #150F0C;   /* deepest page background */
+  --bg-secondary: #1C1410;   /* cards, panels, secondary surfaces */
+  --bg:           var(--bg-primary);
+  --surface:      var(--bg-secondary);
+  --surface-2:    #261B14;
 
   /* Text — page */
-  --text:      #EFE4CC;
-  --text-soft: #98866E;
+  --text-primary: #F1E6D0;   /* ivory/cream main text */
+  --text:         var(--text-primary);
+  --text-soft:    #B89B6E;   /* muted gold for subtle text */
+  --text-soft-2:  #8C7352;   /* footer, captions, muted italic lines */
+  --ember-soft:   #F08A5A;   /* hover/secondary ember */
 
-  /* Hairline — 4.5:1 non-text against --bg (see tools/contrast-check.js) */
-  --line: #8C7B65;
+  /* Hero radial glow — subtle warm ember behind the dial, both themes */
+  --hero-glow: radial-gradient(circle at 70% 40%,
+    rgba(228, 81, 43, 0.10) 0%,
+    rgba(228, 81, 43, 0.05) 30%,
+    transparent 60%);
+
+  /* Nav pill fill (active) */
+  --pill-active: #A83214;  /* darker ember for better contrast */
+  --pill-ink:    #FFFDF5;
+
+  /* Hairline — antique gold line against dark bg */
+  --line: #8C7352;
 
   /* The letter sheet — cream stock, never a pure white */
   --sheet:          #F2E8D2;
-  --sheet-ink:      #1C1712;
-  --sheet-ink-soft: #4A4034;
+  --sheet-ink:      #1C1410;
+  --sheet-ink-soft: #6B5A45;
   --sheet-rule:     #D4C4A8;
 
-  /* Accents — Darkroom palette */
-  --brass:   #C9A25A;   /* tiny details only */
-  --ember:   #E0552B;   /* primary fills, links, focus ring */
+  /* Accents — Warm dark palette */
+  --brass:   #C9A25A;   /* tiny details only, muted gold */
+  --ember:   #E4512B;   /* primary fills, links, focus ring — burnt orange */
   --sepia:   #8C6B43;
   --accent:       var(--ember);  /* primary fills, focus rings */
   --accent-deep:  #B43D1C;       /* darker ember for hover/active */
-  --on-accent:    var(--bg);        /* page color on the ember fill (AA 4.5:1) */
+  --on-accent:    var(--bg-primary);  /* page color on the ember fill */
 
   /* "Ready" badge — warm, replaces the old teal */
   --verdigris:    var(--brass);
 
   /* Wax — ember family */
   --wax:       var(--ember);
-  --wax-light: #EF7A4C;
+  --wax-light: #F08A5A;
   --wax-deep:  #9E3618;
 
   /* Shadows — warm, no glow, no neon, no blue */
@@ -57,10 +72,10 @@
   --shadow-capsule:       4px 4px 0 #0D0A07;
   --shadow-overlay-bg:    rgba(13, 10, 7, 0.72);
 
-  /* Shape — small radii only (2–4px) */
+  /* Shape — small radii only (2–4px), pill for nav active state */
   --radius:      4px;
   --radius-sm:   2px;
-  --radius-pill: 999px; /* kept for nav-link underline animation; not used for buttons */
+  --radius-pill: 999px;
 
   /* 4px spacing scale */
   --s-1:  4px;
@@ -75,7 +90,7 @@
   --s-10: 140px;
 
   /* Type scale */
-  --type-display: clamp(2.75rem, 4.25vw, 4.5rem);            /* 44–72px */
+  --type-display: clamp(3rem, 6vw, 5.5rem);                  /* 48–88px */
   --type-section: clamp(1.75rem, 1.4rem + 0.8vw, 2.25rem);   /* 28–36px */
   --type-body:    1.1875rem;                                 /* 19px sheet/body */
   --type-label:   0.75rem;                                     /* 12px small labels */
@@ -83,7 +98,10 @@
   --measure:      62ch;
   --section-gap:  clamp(96px, 4vw + 72px, 140px);
 
-  /* Families — self-hosted variable woff2 (fonts/), latin subset */
+  /* Families — self-hosted variable woff2 (fonts/), latin subset.
+     Fraunces + Newsreader are elegant serifs already in place; Cormorant
+     Garamond / Playfair Display and DM Mono are not self-hosted here, so the
+     existing stacks fall back to Georgia / Courier New gracefully. */
   --f-display:    'Fraunces', Georgia, serif;
   --f-body:       'Newsreader', Georgia, serif;
   --f-label:      'JetBrains Mono', 'Courier New', monospace;
@@ -94,19 +112,32 @@
   --dur:  0.25s;
 
   /* Layout */
-  --stage-max: 1100px;
-  --gutter:    clamp(20px, 4vw, 48px);
+  --stage-max: 1200px;
+  --gutter:    clamp(24px, 4vw, 48px);
 }
 
 /* ---------- Daylight theme — surfaces lift, accents deepen ---------- */
 [data-theme="light"] {
   color-scheme: light;
-  --bg:        #DCCFB4;
-  --surface:   #E8DDC4;
-  --surface-2: #D3C5A6;
+  --bg-primary:   #E8DCC0;
+  --bg-secondary: #F2E8D2;
+  --bg:           var(--bg-primary);
+  --surface:      var(--bg-secondary);
+  --surface-2:    #D9C9A8;
 
-  --text:      #1C1712;
-  --text-soft: #3D342A;
+  --text-primary: #1C1712;
+  --text:         var(--text-primary);
+  --text-soft:    #4A3520;
+  --text-soft-2:  #8C7352;
+  --ember-soft:   #B4552B;
+
+  --hero-glow: radial-gradient(circle at 70% 40%,
+    rgba(154, 56, 18, 0.08) 0%,
+    rgba(154, 56, 18, 0.04) 30%,
+    transparent 60%);
+
+  --pill-active: #A83214;  /* darker ember for better contrast */
+  --pill-ink:    #FFFDF5;
 
   --line: #6B5A45;
 
@@ -117,13 +148,13 @@
 
   /* Deeper accent variants so fills keep enough contrast on a light page */
   --brass:   #7A5A20;
-  --ember:   #9A3812;       /* ~4.6:1 on the day bg — links pass AA body */
+  --ember:   #9A3812;
   --sepia:   #6B4E2E;
-  --accent:       var(--ember);   /* primary fills */
-  --accent-deep:  #7A2C10;        /* darker ember for hover/active */
-  --on-accent:    var(--sheet);   /* cream on the ember fill (AA 4.5:1) */
+  --accent:       var(--ember);
+  --accent-deep:  #7A2C10;
+  --on-accent:    var(--sheet);
 
-  --verdigris:    var(--brass);   /* warm "ready" badge */
+  --verdigris:    var(--brass);
 
   --wax:       var(--ember);
   --wax-light: #B4552B;

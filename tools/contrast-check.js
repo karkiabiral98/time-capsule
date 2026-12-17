@@ -17,24 +17,30 @@
 // --sheet (day), so their resolved hex values are written below.
 var themes = {
   night: {
-    bg:        '#15110D',
-    surface:   '#181310',
-    text:      '#EFE4CC',
-    'text-soft': '#98866E',
-    line:      '#98866E',
+    bg:        '#150F0C',
+    surface:   '#1C1410',
+    'surface-2': '#261B14',
+    text:      '#F1E6D0',
+    'text-soft': '#B89B6E',
+    'text-soft-2': '#8C7352',
+    line:      '#8C7352',
     sheet:     '#F2E8D2',
-    'sheet-ink':    '#1C1712',
-    'sheet-ink-soft': '#4A4034',
+    'sheet-ink':    '#1C1410',
+    'sheet-ink-soft': '#6B5A45',
     brass:     '#C9A25A',
-    ember:     '#E0552B',
-    accent:    '#E0552B',   // = --ember
-    'on-accent': '#15110D'  // = --bg
+    ember:     '#E4512B',
+    accent:    '#E4512B',   // = --ember
+    'on-accent': '#150F0C', // = --bg-primary
+    'pill-active': '#A83214',
+    'pill-ink':    '#FFFDF5'
   },
   day: {
-    bg:        '#DCCFB4',
-    surface:   '#E8DDC4',
+    bg:        '#E8DCC0',
+    surface:   '#F2E8D2',
+    'surface-2': '#D9C9A8',
     text:      '#1C1712',
-    'text-soft': '#3D342A',
+    'text-soft': '#4A3520',
+    'text-soft-2': '#8C7352',
     line:      '#6B5A45',
     sheet:     '#FAF4E4',
     'sheet-ink':    '#1C1712',
@@ -42,7 +48,9 @@ var themes = {
     brass:     '#7A5A20',
     ember:     '#9A3812',
     accent:    '#9A3812',   // = --ember
-    'on-accent': '#FAF4E4'  // = --sheet
+    'on-accent': '#FAF4E4', // = --sheet
+    'pill-active': '#A83214',
+    'pill-ink':    '#FFFDF5'
   }
 };
 
@@ -56,11 +64,14 @@ function pairs(t, themeName) {
     { name: 'text on bg',              fg: t.text,           bg: t.bg,        need: bodyNeed, level: 'body' },
     { name: 'text-soft on bg',          fg: t['text-soft'],   bg: t.bg,        need: bodyNeed, level: 'body' },
     { name: 'text-soft on surface',     fg: t['text-soft'],   bg: t.surface,   need: bodyNeed, level: 'body' },
+    { name: 'text-soft on surface-2 (ticker)', fg: t['text-soft'], bg: t['surface-2'], need: bodyNeed, level: 'body' },
     { name: 'footer text on bg',        fg: t['text-soft'],   bg: t.bg,        need: bodyNeed, level: 'body' },
+    { name: 'pill-ink on pill-active (nav)', fg: t['pill-ink'], bg: t['pill-active'], need: 3.0, level: 'large' },
+    { name: 'ember on bg (links)',      fg: t.ember,          bg: t.bg,        need: 4.5, level: 'body' },
+    { name: 'ember on bg (large/UI)',    fg: t.ember,          bg: t.bg,        need: 3.0, level: 'large' },
+    { name: 'on-accent on accent',       fg: t['on-accent'],   bg: t.accent,    need: 4.5, level: 'body' },
     { name: 'sheet-ink-soft on sheet',  fg: t['sheet-ink-soft'], bg: t.sheet, need: 3.0, level: 'large' },
     { name: 'sheet-ink-soft on sheet (body)', fg: t['sheet-ink-soft'], bg: t.sheet, need: 4.5, level: 'body' },
-    { name: 'ember on bg (links)',      fg: t.ember,          bg: t.bg,        need: 4.5, level: 'body' },
-    { name: 'on-accent on accent',       fg: t['on-accent'],   bg: t.accent,    need: 4.5, level: 'body' },
     { name: 'line vs bg (non-text)',     fg: t.line,           bg: t.bg,        need: 3.0, level: 'large' }
   ];
 }
@@ -104,7 +115,7 @@ for (var name in themes) {
     'ratio'.padEnd(8) +
     'need'.padEnd(6) + 'level'.padEnd(7) + 'result'
   );
-  pairs(t).forEach(function (p) {
+  pairs(t, name).forEach(function (p) {
     var ratio = contrastRatio(p.fg, p.bg);
     var pass = ratio >= p.need;
     if (!pass) allPass = false;

@@ -26,26 +26,26 @@
 
 .hero-object {
   position: relative;
-  width: clamp(340px, 42vw, 470px);
-  height: clamp(380px, 48vw, 520px);
+  width: clamp(400px, 54vw, 640px);
+  height: clamp(440px, 60vw, 720px);
   margin-left: auto;
   align-self: end; /* pin hero bottom to the copy column's bottom so no dead zone under the buttons */
   background: transparent;
   border-radius: var(--radius);
-  transform: translateY(30px) rotate(-3deg);
+  transform: translateY(30px);
   animation: heroSettle 600ms var(--ease) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-object {
     animation: none;
-    transform: translateY(0) rotate(-3deg);
+    transform: translateY(0);
   }
 }
 
 @keyframes heroSettle {
   to {
-    transform: translateY(0) rotate(-3deg);
+    transform: translateY(0);
   }
 }
 
@@ -65,25 +65,13 @@
 .dial-svg {
   width: 100%;
   height: auto;
-  max-width: 400px;
+  max-width: 600px;
   display: block;
 }
 
 .dial-rotating-group {
-  animation: dialSpin 120s linear infinite;
   transform-box: fill-box;
   transform-origin: center;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dial-rotating-group {
-    animation: none;
-  }
-}
-
-@keyframes dialSpin {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
 }
 
 .dial-numerals {
@@ -91,6 +79,7 @@
 }
 
 .dial__year-caption {
+  display: none;
   margin-top: 16px;
   font-family: var(--f-label);
   font-size: clamp(11px, 1.4vw, 13px);
@@ -115,9 +104,9 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 38%;
+  width: 42%;
   aspect-ratio: 4 / 3;
-  max-width: 180px;
+  max-width: 230px;
   transform: translate(-50%, -50%);
   z-index: 10;
   pointer-events: auto;
@@ -295,24 +284,24 @@
   .hero-object__envelope {
     transform: translate(-50%, -50%);
     width: 42%;
-    max-width: 190px;
+    max-width: 240px;
   }
 
-  .dial-svg { max-width: 380px; }
+  .dial-svg { max-width: 460px; }
 }
 
 @media (max-width: 520px) {
   .hero-object {
-    width: clamp(220px, 70vw, 280px);
-    height: clamp(280px, 75vw, 340px);
+    width: clamp(240px, 74vw, 320px);
+    height: clamp(300px, 80vw, 380px);
     transform: none;
   }
 
-  .dial-svg { max-width: 280px; }
+  .dial-svg { max-width: 300px; }
 
   .hero-object__envelope {
     width: 68%;
-    max-width: 190px;
+    max-width: 200px;
   }
 
   .hero-object__envelope .env__postmark {

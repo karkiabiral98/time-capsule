@@ -7,13 +7,14 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 48px;
+  min-height: 51px;
+  width: 262px;
   padding: 0 28px;
   font-family: var(--f-display);
   font-size: 15px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  border-radius: var(--radius);
+  border-radius: var(--radius-pill);
   cursor: pointer;
   text-decoration: none;
   border: 1px solid transparent;
@@ -80,4 +81,49 @@
 .text-link:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+/* Icon inside a filled button — kept subtle so the label stays dominant. */
+.btn__icon {
+  flex: none;
+  opacity: 0.9;
+}
+
+.btn--outline {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--line);
+  font-family: var(--f-label);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: lowercase;
+}
+
+.btn--outline:hover {
+  border-color: var(--ember);
+  color: var(--ember);
+  transform: translateY(-1px);
+}
+
+/* Arrow glyph that sits inline after a link or outlined button label. */
+.text-link__arrow,
+.home-vault__arrow {
+  flex: none;
+  opacity: 0.8;
+}
+
+.text-link--arrow {
+  font-family: var(--f-body);
+  font-style: italic;
+  font-size: 18px;
+  gap: 8px;
+  border-bottom-color: transparent;
+}
+
+.text-link--arrow:hover {
+  color: var(--ember);
+}
+
+.text-link--arrow:hover .text-link__arrow {
+  opacity: 1;
 }
