@@ -95,13 +95,12 @@
       return l;
     }
 
-    // Hour hand: short, stout. Hub -> out to r=84 (tip just past the
-    // envelope edge so it reads as the shortest, steadiest hand).
-    var hour = line('dial-hand-hour', 200, 200, 200, 116);
-    // Minute hand: thin, longer. Hub -> out to r=104.
-    var minute = line('dial-hand-minute', 200, 200, 200, 96);
-    // Second hand: a thin line, the longest, with a small counterweight tail.
-    var second = line('dial-hand-second', 200, 214, 200, 84);
+    // Hour hand: short, stout. Drawn over the envelope, tip at r=84.
+    var hour = line('dial-hand-hour', 200, 200, 200, 84);
+    // Minute hand: thin, longer. Drawn over the envelope, tip at r=104.
+    var minute = line('dial-hand-minute', 200, 200, 200, 104);
+    // Second hand: a thin line, the longest, drawn OVER the envelope, tip at r=88, with a small counterweight tail.
+    var second = line('dial-hand-second', 200, 214, 200, 88);
 
     // A tiny hub cap so the three lines read as one pivot.
     var cap = document.createElementNS(NS, 'circle');

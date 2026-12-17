@@ -7,12 +7,20 @@
   grid-template-columns: 7fr 5fr;
   gap: clamp(32px, 6vw, 72px);
   align-items: start;
-  /* Normal content gap, not a full section gap, so there is no accidental
-     dead space under the hero buttons before the "How it works" rule. */
+  /* 48px space between sticky header and the hero label. */
+  margin-top: var(--s-7);
   margin-bottom: var(--s-8);
-  overflow: hidden;
-  /* Subtle warm glow behind the dial, both themes (see --hero-glow). */
+  position: relative;
+  isolation: isolate;
+}
+
+.home-intro::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--s-8)) calc(-1 * var(--gutter)) 0;
   background: var(--hero-glow);
+  pointer-events: none;
+  z-index: -1;
 }
 
 .home-intro > * {
@@ -98,7 +106,7 @@
 }
 
 /* Ticker — a thin dark band between the hero and the steps.
-   Hairlines top and bottom, mono text that scrolls slowly.
+   Full-bleed edge to edge, hairlines above and below, mono text that scrolls slowly.
    Two identical runs in the track; translateX(-50%) loops seamlessly. */
 .home-ticker {
   background: var(--surface-2);
@@ -107,6 +115,11 @@
   overflow: hidden;
   margin-bottom: var(--s-8);
   height: 52px;
+  margin-left: calc(-1 * var(--gutter));
+  margin-right: calc(-1 * var(--gutter));
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+  width: calc(100% + 2 * var(--gutter));
 }
 
 .home-ticker__track {
@@ -242,13 +255,18 @@
   max-width: 34ch;
 }
 
-/* Specimen — tilted letter card on the left, copy on the right. */
+/* Specimen — card rotated -2deg; full-bleed section with slightly lighter background tone. */
 .home-specimen {
   display: grid;
   grid-template-columns: 7fr 5fr;
   gap: 48px;
   align-items: center;
   margin: 0 0 var(--s-8);
+  padding: var(--s-8) calc(-1 * var(--gutter));
+  background: var(--surface-2);
+  margin-left: calc(-1 * var(--gutter));
+  margin-right: calc(-1 * var(--gutter));
+  width: calc(100% + 2 * var(--gutter));
 }
 
 .home-specimen__frame {
@@ -259,6 +277,7 @@
   padding: clamp(28px, 4vw, 40px);
   box-shadow: var(--shadow-paper);
   margin: 0;
+  transform: rotate(-2deg);
 }
 
 .home-specimen__meta {
@@ -269,6 +288,8 @@
   color: var(--sheet-ink-soft);
   margin-bottom: 20px;
   line-height: 1.6;
+  border-bottom: 1px solid var(--sheet-rule);
+  padding-bottom: 12px;
 }
 
 .home-specimen__meta strong {
@@ -326,6 +347,17 @@
   max-width: 40ch;
 }
 
+/* Ember signature under specimen body */
+.home-specimen__signature {
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: 17px;
+  color: var(--ember);
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--sheet-rule);
+}
+
 /* Vault strip — a big ember count on the left, outlined button on the right. */
 .home-vault {
   display: flex;
@@ -340,8 +372,8 @@
 
 .home-vault__figure {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: 16px;
 }
 
 /* The count sits inside a soft circular ember glow. */
@@ -367,24 +399,28 @@
   font-size: 18px;
   font-weight: 500;
   color: var(--text);
-  margin: 12px 0 0;
+  margin: 0;
+  white-space: nowrap;
 }
 
 .home-vault__sub {
-  font-family: var(--f-body);
-  font-style: italic;
-  font-size: 15px;
-  color: var(--text-soft);
-  margin: 0;
+  display: none;
 }
 
 .home-vault .btn--outline {
-  width: 230px;
+  width: auto;
+  min-width: 230px;
   min-height: 49px;
   border-radius: var(--radius-pill);
   justify-content: center;
   border-color: var(--brass);
   color: var(--text-primary);
+  font-family: var(--f-label);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0 24px;
 }
 
 .home-vault .btn--outline:hover {
