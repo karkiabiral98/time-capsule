@@ -83,7 +83,7 @@
 
 .home-intro__actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 20px 28px;
   margin-bottom: 24px;
@@ -404,7 +404,11 @@
 }
 
 .home-vault__sub {
-  display: none;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--text-soft);
+  margin: 0;
+  white-space: nowrap;
 }
 
 .home-vault .btn--outline {

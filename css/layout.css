@@ -315,7 +315,7 @@ html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
   white-space: nowrap;
 }
 
-@media (max-width: 1366px) {
+@media (max-width: 768px) {
   .site-footer p {
     white-space: normal;
   }
