@@ -96,3 +96,7 @@
 - P6 polish (13 Dec): Bug 3 (body weight) — dark-mode font-weight 400 via html:not([data-theme="light"]) body.
 - P6 polish (13 Dec): Bug 4 (focus) — all :focus → :focus-visible in compose.css.
 - P6 polish (13 Dec): Bug 5 (screenshots) — shot-13.js built for 320/1366 both themes, 4 views × top/bottom.
+
+- Design pass (17 Dec): removed tape, stamps, paper tilt, and decorative labels; simplified layouts (.section-head, .home-specimen) to plain grid columns; replaced roman numerals with three plain sentences.
+- Copy rewrite: hero headline ("Write it now, read it later."), lede, steps, and specimen letter rewritten into a personal, Kathmandu-based voice; no slogans or fake institutional branding.
+- Verification: 16 screenshots (320/1366, both themes, Home/Write), node --test (13 files) and contrast-check.js ALL PASS; static-server.js port fix + shot-13.js stability improvements.

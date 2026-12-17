@@ -17,16 +17,6 @@
   min-width: 0;
 }
 
-.home-intro__kicker {
-  font-family: var(--f-label);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-soft);
-  margin-bottom: 20px;
-}
-
 .home-intro__title {
   font-family: var(--f-display);
   font-weight: 500;
@@ -94,15 +84,6 @@
   border-top: 1px solid var(--line);
 }
 
-.home-steps__num {
-  font-family: var(--f-display);
-  font-weight: 600;
-  font-size: 14px;
-  letter-spacing: 0.08em;
-  color: var(--text-soft);
-  margin-bottom: 8px;
-}
-
 .home-steps__title {
   font-family: var(--f-body);
   font-weight: 500;
@@ -117,12 +98,11 @@
   max-width: 540px;
 }
 
-/* Specimen letter — the card stretches to the column edge (caption pinned
-   to the far right) so its right edge joins the same grid line as the
-   step rules and section rules above. */
+/* Specimen letter — the card runs the full content column, so its left and
+   right edges match the step rules and section rules above. */
 .home-specimen {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: 1fr;
   gap: 24px 40px;
   align-items: start;
   margin-bottom: 40px;
@@ -135,12 +115,9 @@
   border-radius: var(--radius);
   padding: clamp(28px, 4vw, 40px);
   box-shadow: var(--shadow-paper);
-  /* At ≤900px the specimen is one column, so the frame runs the full
-     column width and its left/right edges match the section rules. On wider
-     screens it is the first (1fr) track of a two-column grid, so the frame's
-     right edge is set by the caption track (auto, max 200px) plus the 40px
-     gap; its left edge still sits on the section rule. The letter text
-     inside is capped (see __body) for a comfortable line length. */
+  /* One column: the frame runs the full column width and its left/right
+     edges sit on the section rules. The letter text inside is capped
+     (see __body) for a comfortable line length. */
 }
 
 .home-specimen__meta {
@@ -176,17 +153,6 @@
   color: var(--wax);
 }
 
-.home-specimen__caption {
-  font-family: var(--f-display);
-  font-weight: 600;
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-soft);
-  max-width: 200px;
-  padding-top: 8px;
-}
-
 .home-vault-line {
   font-family: var(--f-body);
   font-weight: 500;
@@ -207,14 +173,6 @@
   }
 
   .home-intro__title {
-    max-width: none;
-  }
-
-  .home-specimen {
-    grid-template-columns: 1fr;
-  }
-
-  .home-specimen__caption {
     max-width: none;
   }
 }

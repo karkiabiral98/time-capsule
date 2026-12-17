@@ -4,9 +4,8 @@
    Layout inside envelope (3 rows):
    1. Address block: top 40% of height, left 8% padding, width 58% of --env,
       font-size 0.075 * --env, exactly 2 lines ("Myself, a year" / "from now")
-   2. TC stamp: top-right, width 0.19 * --env
-   3. Postmark circle: 0.22 * --env, bottom-right area, never inside address box
-   4. Wax seal: 0.11 * --env, centered horizontally, TOP edge at/below 55% of height
+   2. Postmark circle: 0.22 * --env, bottom-right area, never inside address box
+   3. Wax seal: 0.11 * --env, centered horizontally, TOP edge at/below 55% of height
 
    Envelope: 1.4:1 aspect ratio, rotated -4 degrees (from parent)
    Bounding box including rotation must fit inside r=112 of dial viewBox (400x400)
@@ -135,49 +134,11 @@
   margin-bottom: calc(var(--env) * 0.015);
 }
 
-/* TC stamp — top-right, width 0.19 * --env */
-.env__stamp {
-  position: absolute;
-  top: 8%;
-  right: 8%;
-  width: calc(var(--env) * 0.19);
-  height: calc(var(--env) * 0.24);
-  border: 1px solid var(--sheet-rule);
-  background: var(--sheet);
-  border-radius: var(--radius-sm);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: calc(var(--env) * 0.015);
-  padding: calc(var(--env) * 0.02);
-  z-index: 4;
-  pointer-events: none;
-  filter: url(#ink-rough);
-}
-
-.env__stamp-mark {
-  font-family: var(--f-display);
-  font-size: calc(var(--env) * 0.055);
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  color: var(--sheet-ink);
-}
-
-.env__stamp-sub {
-  font-family: var(--f-label);
-  font-size: calc(var(--env) * 0.035);
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--sheet-ink-soft);
-}
-
-/* Postmark circle — 0.22 * --env, bottom-right, left of stamp (never inside address) */
+/* Postmark circle — 0.22 * --env, bottom-right of the envelope */
 .env__postmark {
   position: absolute;
   bottom: 8%;
-  right: calc(var(--env) * 0.19 + var(--env) * 0.02); /* stamp width + gap */
+  right: 8%;
   width: calc(var(--env) * 0.22);
   height: calc(var(--env) * 0.22);
   border: 1px solid var(--sheet-ink-soft);
@@ -194,8 +155,6 @@
   text-transform: uppercase;
   pointer-events: none;
   filter: url(#ink-rough);
-  /* Overlap stamp left edge by at most 10px */
-  margin-right: -calc(min(10px, var(--env) * 0.04));
 }
 
 .env__postmark svg {

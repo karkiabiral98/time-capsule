@@ -206,49 +206,11 @@
   white-space: pre;
 }
 
-/* TC stamp — upper right corner */
-.hero-object__envelope .env__stamp {
-  position: absolute;
-  top: 8%;
-  right: 8%;
-  width: calc(var(--env) * 0.19);
-  height: calc(var(--env) * 0.24);
-  border: 1px solid var(--sheet-rule);
-  background: var(--sheet);
-  border-radius: var(--radius-sm);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: calc(var(--env) * 0.015);
-  padding: calc(var(--env) * 0.02);
-  z-index: 4;
-  pointer-events: none;
-  filter: url(#ink-rough);
-}
-
-.hero-object__envelope .env__stamp-mark {
-  font-family: var(--f-display);
-  font-size: calc(var(--env) * 0.055);
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  color: var(--sheet-ink);
-}
-
-.hero-object__envelope .env__stamp-sub {
-  font-family: var(--f-label);
-  font-size: calc(var(--env) * 0.035);
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--sheet-ink-soft);
-}
-
-/* Kathmandu postmark — overlaps bottom-left of stamp only, postmark LEFT of stamp */
+/* Kathmandu postmark — bottom-right of the envelope */
 .hero-object__envelope .env__postmark {
   position: absolute;
   bottom: 8%;
-  right: calc(var(--env) * 0.19 + var(--env) * 0.02);
+  right: 8%;
   width: calc(var(--env) * 0.22);
   height: calc(var(--env) * 0.22);
   border: 1px solid var(--sheet-ink-soft);
@@ -264,8 +226,6 @@
   z-index: 4;
   pointer-events: none;
   filter: url(#ink-rough);
-  /* Overlap stamp left edge by at most 10px */
-  margin-right: -calc(min(10px, var(--env) * 0.04));
 }
 
 .hero-object__envelope .env__postmark svg {
@@ -355,10 +315,6 @@
     max-width: 190px;
   }
 
-  .hero-object__envelope .env__stamp {
-    width: calc(var(--env) * 0.17);
-    height: calc(var(--env) * 0.22);
-  }
   .hero-object__envelope .env__postmark {
     width: calc(var(--env) * 0.2);
     height: calc(var(--env) * 0.2);

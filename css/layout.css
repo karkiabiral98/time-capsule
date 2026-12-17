@@ -219,70 +219,21 @@ html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
 }
 
 /* ---------- Shared section head — asymmetric, no centered ornament ----------
-   Big left-aligned title; a small meta slot (stamp / serial) on the right.
-   Top gap is small so the sheet sits close under the header. */
+   Big left-aligned title. */
 .section-head {
   display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-areas:
-    'kicker  spacer'
-    'title   meta';
-  column-gap: 24px;
-  align-items: end;
+  align-items: start;
   text-align: left;
   padding-top: clamp(28px, 4vw, 44px);
   margin-bottom: clamp(28px, 4vw, 48px);
 }
 
-.section-head__kicker {
-  grid-area: kicker;
-  font-family: var(--f-label);
-  font-size: var(--type-label);
-  font-weight: 600;
-  letter-spacing: var(--label-track);
-  color: var(--text-soft);
-  text-transform: uppercase;
-  margin-bottom: 8px;
-}
-
 .section-head__title {
-  grid-area: title;
   font-family: var(--f-display);
   font-weight: 500;
   font-size: clamp(1.75rem, 3.2vw, 2.5rem);
   color: var(--text);
   letter-spacing: 0.01em;
-}
-
-/* Right meta slot — stamp + optional serial, aligned to the title baseline */
-.section-head__meta {
-  grid-area: meta;
-  justify-self: end;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-}
-
-/* A ragged FILED stamp: warm ember, rotated, no gradient */
-.section-head__stamp {
-  font-family: var(--f-label);
-  font-size: var(--type-label);
-  font-weight: 600;
-  letter-spacing: var(--label-track);
-  text-transform: uppercase;
-  color: var(--ember);
-  border: 1.5px solid var(--ember);
-  border-radius: var(--radius-sm);
-  padding: 5px 10px;
-  transform: rotate(-2.5deg);
-  opacity: 0.92;
-}
-
-.section-head__meta .section-head__stamp--serial {
-  color: var(--text-soft);
-  border-color: var(--line);
-  transform: rotate(1.5deg);
 }
 
 @media (max-width: 700px) {

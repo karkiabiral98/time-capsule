@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Time Capsule — Letters for another day</title>
+<title>Time Capsule — Write it now, read it later</title>
 <meta name="description" content="A quiet space to write letters to your future self. Encrypted locally in your browser and delivered on the day you choose." />
 
 <link rel="stylesheet" href="css/tokens.css" />
@@ -77,12 +77,11 @@
 
     <div class="home-intro">
       <div class="home-intro__copy">
-        <p class="home-intro__kicker">DISPATCH BUREAU OF TIME · KATHMANDU</p>
-        <h1 class="home-intro__title">Letters for another day.</h1>
+        <h1 class="home-intro__title">Write it now, read it later.</h1>
         <p class="home-intro__lede">
-          Sit down with a sheet of cream stock, say what must be said, and post it forward in time.
-          Your letter is encrypted in your browser. The server only stores scrambled text, cannot read it,
-          and will not release it before the date. Anyone with your link can read it on that date.
+          Write it, seal it, and let it land on a day you haven't reached yet.
+          Your words are encrypted in your browser, so the server only ever holds scrambled text.
+          It stays shut until the date you choose — and anyone with the link can read it on that day.
         </p>
         <div class="home-intro__actions">
           <button class="btn btn--wax" type="button" onclick="TC.startNewLetter()">Compose a letter</button>
@@ -120,10 +119,6 @@
               <span class="env__address-label">To:</span>
               Myself, a year from now
             </div>
-            <div class="env__stamp" aria-hidden="true">
-              <span class="env__stamp-mark">TC</span>
-              <span class="env__stamp-sub">NEPAL</span>
-            </div>
             <div class="env__postmark" aria-hidden="true">
               <svg viewBox="0 0 72 72" role="img" aria-label="Postmark">
                 <circle cx="36" cy="36" r="32" fill="none" stroke="var(--sheet-ink-soft)" stroke-width="1.5" />
@@ -145,19 +140,16 @@
       <h2 class="home-section-label">How it works</h2>
       <ol class="home-steps">
         <li class="home-steps__item">
-          <p class="home-steps__num">I.</p>
           <h3 class="home-steps__title">Write</h3>
-          <p class="home-steps__text">Put the day’s truth on paper—plain words, no audience but your future self.</p>
+          <p class="home-steps__text">Start with what is on your mind right now.</p>
         </li>
         <li class="home-steps__item">
-          <p class="home-steps__num">II.</p>
           <h3 class="home-steps__title">Seal</h3>
-          <p class="home-steps__text">Address the envelope, choose the day it may be opened, and press the wax shut.</p>
+          <p class="home-steps__text">Add what you are afraid of, and what you are hoping for.</p>
         </li>
         <li class="home-steps__item">
-          <p class="home-steps__num">III.</p>
           <h3 class="home-steps__title">Wait</h3>
-          <p class="home-steps__text">The letter rests in your vault until the hour comes round again.</p>
+          <p class="home-steps__text">Choose the day it may be opened, press the wax, and let it rest until that day comes.</p>
         </li>
       </ol>
 
@@ -168,11 +160,12 @@
             <strong>Opened</strong> this morning, on the desk
           </p>
           <blockquote class="home-specimen__body">
-            You were afraid the city would outgrow you. It did not. You are still here, still curious,
-            still willing to begin again. Keep the letter; keep the habit.
+            I couldn't sleep for a week after I quit, so I wrote this the day it happened.
+            If you're reading it, tell me it stopped mattering that you'd quit.
+            I think it did. I think you're doing something new and you're scared of it
+            in a good way. That's the part I was worried about, not the leaving.
           </blockquote>
         </figure>
-        <p class="home-specimen__caption">A specimen opened after five years</p>
       </div>
 
       <p class="home-vault-line" id="homeVaultCount" aria-live="polite">
@@ -184,9 +177,7 @@
   <!-- COMPOSE (legacy layout — phase 2) -->
   <section id="view-compose" class="view" hidden>
     <div class="section-head">
-      <p class="section-head__kicker">A letter to keep</p>
       <h2 class="section-head__title">Compose Your Letter</h2>
-      <div class="section-head__meta" aria-hidden="true"></div>
     </div>
 
     <div class="compose">
@@ -223,7 +214,7 @@
         </div>
 
         <div class="paper__writing">
-          <textarea id="letterMessage" class="paper__body" placeholder="Write from the heart. There is no hurry…" maxlength="2000" aria-label="Letter content"></textarea>
+          <textarea id="letterMessage" class="paper__body" placeholder="Start with what's on your mind. What you're proud of, what worries you, what you're hoping for." maxlength="2000" aria-label="Letter content"></textarea>
         </div>
 
         <div class="paper__memory">
@@ -245,13 +236,6 @@
         </div>
 
         <div class="postage" aria-hidden="true">
-          <div class="postage__stamp">
-            <div class="postage__stamp-inner">
-              <span class="postage__stamp-top">TIME CAPSULE</span>
-              <span class="postage__stamp-mark">TC</span>
-              <span class="postage__stamp-bottom">NEPAL</span>
-            </div>
-          </div>
           <div class="postage__postmark">
             <span class="postage__postmark-line">Kathmandu</span>
             <span class="postage__postmark-line" id="postmarkDate">— · —</span>
@@ -288,11 +272,7 @@
 
   <section id="view-vault" class="view" hidden>
     <div class="section-head">
-      <p class="section-head__kicker">The archive</p>
       <h2 class="section-head__title">The Vault</h2>
-      <div class="section-head__meta" aria-hidden="true">
-        <span class="section-head__stamp">On file</span>
-      </div>
     </div>
     <div class="vault-backup">
       <div class="vault-backup__row">
@@ -309,11 +289,7 @@
 
   <section id="view-about" class="view" hidden>
     <div class="section-head">
-      <p class="section-head__kicker">Colophon</p>
       <h2 class="section-head__title">About This Desk</h2>
-      <div class="section-head__meta" aria-hidden="true">
-        <span class="section-head__stamp">Kathmandu</span>
-      </div>
     </div>
     <div class="prose">
       <p>Time Capsule is a quiet workshop for writing letters to your future self. Your letter is encrypted in your browser before it is sent anywhere. The server keeps only scrambled text and cannot read it; there are no accounts to create.</p>
@@ -325,11 +301,7 @@
   <section id="view-open" class="view" hidden>
     <div class="open-intro" id="openIntro">
       <div class="section-head">
-        <p class="section-head__kicker">Your letter has arrived</p>
         <h2 class="section-head__title" id="openIntroDate">—</h2>
-        <div class="section-head__meta" aria-hidden="true">
-          <span class="section-head__stamp">Delivered</span>
-        </div>
       </div>
       <p class="open-intro__sub">A message from your past self.</p>
       <button class="btn btn--wax" type="button" id="openEnvelopeBtn">Break the Seal</button>
