@@ -256,9 +256,19 @@ check('hero-object uses viewport-height sizing with svh/vh fallback', () => {
 check('dial-stage diameter follows available height with 300px floor and 470px cap', () => {
   const heroObj = read('components/hero-object.css');
   const stageBlock = block(heroObj, '.dial-stage');
-  // Must use min(470px, calc(100% - 32px)) to follow available height
-  assert.match(stageBlock, /width:\s*min\(470px,\s*calc\(100%\s*-\s*32px\)\)/,
-    '.dial-stage must use `width: min(470px, calc(100% - 32px))` for height-aware diameter');
+  // Must use min(var(--dial-d), calc(100% - 32px)) to follow available height
+  assert.match(stageBlock, /width:\s*min\(var\(--dial-d\),\s*calc\(100%\s*-\s*32px\)\)/,
+    '.dial-stage must use `width: min(var(--dial-d), calc(100% - 32px))` for height-aware diameter');
+});
+
+check('--dial-d uses viewport height with 300px floor, 470px cap, svh/vh fallback', () => {
+  const heroObj = read('components/hero-object.css');
+  const heroObjBlock = block(heroObj, '.hero-object');
+  // Must have --dial-d: clamp(300px, calc(100svh - var(--header-h) - 120px), 470px) with vh fallback
+  assert.match(heroObjBlock, /--dial-d:\s*clamp\(300px,\s*calc\(100svh\s*-\s*var\(--header-h\)\s*-\s*120px\)\s*,\s*470px\)/,
+    '.hero-object must define `--dial-d: clamp(300px, calc(100svh - var(--header-h) - 120px), 470px)`');
+  assert.match(heroObjBlock, /--dial-d:\s*clamp\(300px,\s*calc\(100vh\s*-\s*var\(--header-h\)\s*-\s*120px\)\s*,\s*470px\)/,
+    '.hero-object must have vh fallback for --dial-d: `clamp(300px, calc(100vh - var(--header-h) - 120px), 470px)`');
 });
 
 check('home-intro margins and gaps scale with viewport height using clamp()', () => {
