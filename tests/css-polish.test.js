@@ -241,4 +241,64 @@ check('ticker→"How it works" gap is kept on the steps section', () => {
     '.home-below must keep `padding-top: var(--s-9)` (~96px) so the ticker bottom is ~88px from "How it works"');
 });
 
+console.log('hero viewport-height sizing (this session — fits on common laptop viewport)');
+
+check('hero-object uses viewport-height sizing with svh/vh fallback', () => {
+  const heroObj = read('components/hero-object.css');
+  const heroObjBlock = block(heroObj, '.hero-object');
+  // Must have height using calc(100svh - var(--header-h)) with vh fallback, capped at 900px
+  assert.match(heroObjBlock, /height:\s*min\(900px,\s*calc\(100svh\s*-\s*var\(--header-h\)\)\)/,
+    '.hero-object must use `height: min(900px, calc(100svh - var(--header-h)))`');
+  assert.match(heroObjBlock, /height:\s*min\(900px,\s*calc\(100vh\s*-\s*var\(--header-h\)\)\)/,
+    '.hero-object must have vh fallback: `height: min(900px, calc(100vh - var(--header-h)))`');
+});
+
+check('dial-stage diameter follows available height with 300px floor and 470px cap', () => {
+  const heroObj = read('components/hero-object.css');
+  const stageBlock = block(heroObj, '.dial-stage');
+  // Must use min(470px, calc(100% - 32px)) to follow available height
+  assert.match(stageBlock, /width:\s*min\(470px,\s*calc\(100%\s*-\s*32px\)\)/,
+    '.dial-stage must use `width: min(470px, calc(100% - 32px))` for height-aware diameter');
+});
+
+check('home-intro margins and gaps scale with viewport height using clamp()', () => {
+  const home = read('home.css');
+  const introBlock = block(home, '.home-intro');
+  // margin-top should use clamp with vh
+  assert.match(introBlock, /margin-top:\s*clamp\([^)]*vh[^)]*\)/,
+    '.home-intro margin-top must use clamp() with vh unit');
+  // margin-bottom should use clamp with vh
+  assert.match(introBlock, /margin-bottom:\s*clamp\([^)]*vh[^)]*\)/,
+    '.home-intro margin-bottom must use clamp() with vh unit');
+  // gap should use clamp with vh
+  assert.match(introBlock, /gap:\s*clamp\([^)]*vh[^)]*\)/,
+    '.home-intro gap must use clamp() with vh unit');
+});
+
+check('text column internal spacing scales with viewport height', () => {
+  const home = read('home.css');
+  // Check eyebrow margin-bottom
+  const eyebrow = block(home, '.home-intro__eyebrow');
+  assert.match(eyebrow, /margin-bottom:\s*clamp\([^)]*vh[^)]*\)/,
+    '.home-intro__eyebrow margin-bottom must use clamp() with vh');
+  // Check title margin-bottom
+  const title = block(home, '.home-intro__title');
+  assert.match(title, /margin-bottom:\s*clamp\([^)]*vh[^)]*\)/,
+    '.home-intro__title margin-bottom must use clamp() with vh');
+  // Check lede margin-bottom
+  const lede = block(home, '.home-intro__lede');
+  assert.match(lede, /margin-bottom:\s*clamp\([^)]*vh[^)]*\)/,
+    '.home-intro__lede margin-bottom must use clamp() with vh');
+  // Check actions margin-bottom
+  const actions = block(home, '.home-intro__actions');
+  assert.match(actions, /margin-bottom:\s*clamp\([^)]*vh[^)]*\)/,
+    '.home-intro__actions margin-bottom must use clamp() with vh');
+});
+
+check('--header-h token defined in tokens.css', () => {
+  const tokens = read('tokens.css');
+  assert.match(tokens, /--header-h:\s*72px/,
+    'tokens.css must define --header-h: 72px for viewport-height calculations');
+});
+
 console.log('  css-polish: ' + passed + ' checks passed');

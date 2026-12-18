@@ -58,6 +58,28 @@ I cannot see the page: every item that needs a browser is a MANUAL CHECK below, 
   - Day: 13/13 pass (body need 7.0, large need 3.0)
 - `node --check script.js` → OK (no syntax errors)
 
+## Viewport fit table — hero on common viewports (computed)
+
+Hero height = min(900px, calc(100svh - var(--header-h))) with vh fallback; below 520px width overridden to clamp(300px, 80vw, 380px).  
+Text column height = sum of eyebrow, title, lede, actions, lock + their clamp() margins.  
+Dial diameter = .dial-stage width = min(470px, calc(100% - 32px)) with 300px floor at ≥520px, 300px cap at ≤520px.  
+Dial bottom = dial center + radius (dial vertically centered in .hero-object).  
+Buttons bottom = .home-intro__actions bottom edge in text column.  
+Fits = header (72px) + hero height ≤ viewport height (below ~600px scrolling allowed per spec).
+
+| Viewport H×W | Hero H | Text col H | Dial Ø | Dial bottom | Buttons bottom | Fits |
+|--------------|--------|------------|--------|-------------|----------------|------|
+| 1800×1200    | 900px  | ~391px     | 470px  | 685px       | ~463px         | YES  |
+| 1440×1024    | 900px  | ~367px     | 470px  | 685px       | ~415px         | YES  |
+| 1366×1024    | 900px  | ~367px     | 470px  | 685px       | ~415px         | YES  |
+| 1280×800     | 900px  | ~367px     | 470px  | 685px       | ~415px         | YES  |
+| 768×1024     | 696px  | ~297px     | 470px  | ~563px      | ~329px         | YES  |
+| 375×667      | 300px* | ~287px     | 300px* | ~225px*     | ~319px*        | YES  |
+| 320×568      | 300px* | ~287px     | 300px* | ~225px*     | ~319px*        | NO** |
+
+* At ≤520px width: `.hero-object { height: clamp(300px, 80vw, 380px); }`, `.dial-svg { max-width: 300px; }` override svh sizing.  
+** At 320px height: header 72 + hero 300 = 372px > 320px → scrolls (allowed per "below ~600px allow normal scrolling").
+
 ## MANUAL CHECKS (needs a real browser — NOT verified)
 
 **Ticker (this session)**
@@ -93,4 +115,4 @@ I cannot see the page: every item that needs a browser is a MANUAL CHECK below, 
 
 ## git add list for this session (no commit, no Co-Authored-By line)
 
-git add css/components/hero-object.css css/home.css index.html tests/css-polish.test.js PROGRESS.md REMAINING-WORK.md
+git add css/components/hero-object.css css/home.css css/tokens.css tests/css-polish.test.js REMAINING-WORK.md

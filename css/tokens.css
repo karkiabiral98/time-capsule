@@ -121,6 +121,9 @@
   /* Layout */
   --stage-max: 1200px;
   --gutter:    clamp(24px, 4vw, 48px);
+
+  /* Header height for viewport-height calculations */
+  --header-h: 72px;
 }
 
 /* ---------- Daylight theme — surfaces lift, accents deepen ---------- */

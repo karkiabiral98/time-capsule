@@ -6,15 +6,14 @@
   display: grid;
   /* Text column at ~46% of the container (~510px at 1440); dial gets the rest. */
   grid-template-columns: 46% minmax(0, 1fr);
-  gap: clamp(32px, 6vw, 72px);
+  /* Gap scales with hero height using clamp() */
+  gap: clamp(32px, 4vh, 72px);
   align-items: start;
-  /* 48px space between sticky header and the hero label. */
-  margin-top: var(--s-7);
-  /* Bottom space above the ticker band. Was 100px, which left the dial-bottom
-     (tick ring) to ticker-top gap at ~250px at 1440. Reduced to var(--s-6)
-     so the dial-bottom → ticker-top gap reads closer to ~100px at 1440.
-     The dial bottom is the tick ring (r=178), not the full hero-object box. */
-  margin-bottom: var(--s-6);
+  /* Space between sticky header and hero label scales with viewport height.
+     At ~600vh and below, allow normal scrolling by not constraining. */
+  margin-top: clamp(32px, 4vh, var(--s-7));
+  /* Bottom space above the ticker band scales with available height. */
+  margin-bottom: clamp(24px, 3vh, var(--s-6));
   position: relative;
   isolation: isolate;
 }
@@ -47,7 +46,8 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-soft);
-  margin: 0 0 22px;
+  /* Margin scales with available height */
+  margin-bottom: clamp(16px, 2vh, 22px);
   white-space: nowrap;
 }
 
@@ -74,7 +74,8 @@
   line-height: 1.05;
   letter-spacing: -0.02em;
   max-width: 14ch;
-  margin-bottom: 20px;
+  /* Margin scales with available height */
+  margin-bottom: clamp(16px, 2vh, 20px);
   font-variation-settings: 'opsz' 144;
 }
 
@@ -89,7 +90,8 @@
   line-height: 32px;
   color: var(--text);
   max-width: var(--measure);
-  margin-bottom: 32px;
+  /* Margin scales with available height */
+  margin-bottom: clamp(24px, 3vh, 32px);
 }
 
 .home-intro__actions {
@@ -98,7 +100,8 @@
   align-items: center;
   /* Button and link share one row on wider screens, ~24px apart. */
   gap: 20px 24px;
-  margin-bottom: 24px;
+  /* Margin scales with available height */
+  margin-bottom: clamp(16px, 2vh, 24px);
 }
 
 /* Neither action may wrap its label. */
