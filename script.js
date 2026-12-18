@@ -231,20 +231,22 @@
       restoreDraft();
       checkSealReady();
     }
-    if (name !== 'home' && el.homeEnvelope && el.homeEnvelope.classList.contains('is-open')) {
+    if (name !== 'home' && el.homeEnvelope) {
       // Fold the home envelope back shut before leaving so it is never
       // stranded in the open state on another view.
-      const env = el.homeEnvelope;
-      env.classList.remove('is-open');
-      env.setAttribute('aria-expanded', 'false');
-      env.setAttribute('aria-label', 'Open the envelope');
-      const letter = env.querySelector('.env__letter');
-      if (letter) {
-        if ('inert' in letter) letter.inert = true;
-        else letter.setAttribute('inert', 'true');
+      const envelopeWrapper = el.homeEnvelope.closest('.home-envelope');
+      if (envelopeWrapper && envelopeWrapper.classList.contains('is-open')) {
+        envelopeWrapper.classList.remove('is-open');
+        el.homeEnvelope.setAttribute('aria-expanded', 'false');
+        el.homeEnvelope.setAttribute('aria-label', 'Open the envelope');
+        const letter = envelopeWrapper.querySelector('.env__letter');
+        if (letter) {
+          if ('inert' in letter) letter.inert = true;
+          else letter.setAttribute('inert', 'true');
+        }
+        const cta = letter ? letter.querySelector('.env__letter-cta') : null;
+        if (cta) cta.tabIndex = -1;
       }
-      const cta = env.querySelector('.env__letter-cta');
-      if (cta) cta.tabIndex = -1;
     }
     if (name !== 'open') {
       el.openIntro.hidden = false;
@@ -364,13 +366,16 @@
 
   function initHomeEnvelope() {
     if (!el.homeEnvelope) return;
-    const letter = el.homeEnvelope.querySelector('.env__letter');
-    const cta = el.homeEnvelope.querySelector('.env__letter-cta');
-    const isOpen = () => el.homeEnvelope.classList.contains('is-open');
+    const envelopeWrapper = el.homeEnvelope.closest('.home-envelope');
+    const letter = envelopeWrapper ? envelopeWrapper.querySelector('.env__letter') : null;
+    const cta = letter ? letter.querySelector('.env__letter-cta') : null;
+    const isOpen = () => envelopeWrapper?.classList.contains('is-open') ?? false;
 
     function setOpen(open) {
       const wasOpen = isOpen();
-      el.homeEnvelope.classList.toggle('is-open', open);
+      if (envelopeWrapper) {
+        envelopeWrapper.classList.toggle('is-open', open);
+      }
       el.homeEnvelope.setAttribute('aria-expanded', open ? 'true' : 'false');
       el.homeEnvelope.setAttribute('aria-label', open ? 'Close the envelope' : 'Open the envelope');
       if (letter) {
@@ -385,8 +390,8 @@
     }
 
     // A real <button> already handles click + Enter + Space, so no
-    // keyboard keydown is needed for opening. The CTA lives inside the
-    // button, so stop its click from bubbling up to toggle the envelope.
+    // keyboard keydown is needed for opening. The CTA lives outside the
+    // button (sibling div), so stop its click from bubbling up to toggle the envelope.
     if (cta) cta.addEventListener('click', (e) => e.stopPropagation());
 
     el.homeEnvelope.addEventListener('click', () => {
@@ -401,9 +406,9 @@
       }
     });
 
-    // A click anywhere outside the envelope closes it.
+    // A click anywhere outside the envelope wrapper closes it.
     document.addEventListener('click', (e) => {
-      if (isOpen() && !el.homeEnvelope.contains(e.target)) setOpen(false);
+      if (isOpen() && envelopeWrapper && !envelopeWrapper.contains(e.target)) setOpen(false);
     });
   }
 

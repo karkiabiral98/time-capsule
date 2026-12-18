@@ -89,11 +89,10 @@
   margin-inline: auto;
 }
 
-/* ---------- Envelope, at the dial's 1:30 position ----------
-   Real <button> sitting just outside the numerals, overlapping the
-   tick ring by about 20px, tilted 7 degrees. Its centre is on the
-   45-degree diagonal, so left/top = 50% plus/minus 40.8%. */
-.hero-object__envelope {
+/* ---------- Envelope wrapper at the dial's 1:30 position ----------
+   Keeps the envelope button positioned at top-right of the dial.
+   The wrapper itself is absolutely positioned relative to .dial-stage. */
+.home-envelope {
   position: absolute;
   left: 90.8%;
   top: 9.2%;
@@ -102,6 +101,13 @@
   transform: translate(-50%, -50%) rotate(7deg);
   z-index: 10;
   pointer-events: auto;
+}
+
+/* ---------- Envelope button ----------
+   Real <button> inside .home-envelope wrapper. */
+.hero-object__envelope {
+  width: 100%;
+  height: 100%;
   /* button reset */
   padding: 0;
   border: 0;
@@ -112,12 +118,12 @@
 
 /* Subtle lift on hover / keyboard focus. The base transform is kept
    so the lift does not snap the envelope back to its unrotated box. */
-.hero-object__envelope:hover,
-.hero-object__envelope:focus-visible {
+.home-envelope:hover,
+.home-envelope:focus-visible {
   transform: translate(-50%, calc(-50% - 3px)) rotate(7deg);
 }
 
-.hero-object__envelope:focus-visible {
+.home-envelope:focus-visible {
   outline: 2px solid var(--ember);
   outline-offset: 4px;
   border-radius: var(--radius-sm);
@@ -146,7 +152,7 @@
    Cream card that slides up out of the envelope. Sized in --env so it
    scales with the dial. Hidden while closed: it sits below the top
    edge of the envelope body and .env clips it. */
-.hero-object__envelope .env__letter {
+.home-envelope .env__letter {
   position: absolute;
   left: 8%;
   right: 8%;
@@ -167,7 +173,7 @@
   pointer-events: none;
 }
 
-.hero-object__envelope .env__letter-text {
+.home-envelope .env__letter-text {
   font-family: var(--f-body);
   font-style: italic;
   font-size: calc(var(--env) * 0.052);
@@ -176,7 +182,7 @@
   margin: 0;
 }
 
-.hero-object__envelope .env__letter-cta {
+.home-envelope .env__letter-cta {
   align-self: flex-start;
   font-family: var(--f-label);
   font-size: calc(var(--env) * 0.044);
@@ -191,7 +197,7 @@
   cursor: pointer;
 }
 
-.hero-object__envelope .env__letter-cta:focus-visible {
+.home-envelope .env__letter-cta:focus-visible {
   outline: 2px solid var(--ember);
   outline-offset: 2px;
 }
@@ -203,12 +209,12 @@
   transition: transform 500ms var(--ease);
 }
 
-.hero-object__envelope.is-open .env__flap {
+.home-envelope.is-open .env__flap {
   transform: rotateX(170deg);
   z-index: 1; /* drop behind the letter card, no paint cost for the delay */
 }
 
-.hero-object__envelope.is-open .env__letter {
+.home-envelope.is-open .env__letter {
   transform: translateY(0);
   opacity: 1;
   pointer-events: auto;
@@ -216,7 +222,7 @@
 
 /* Reduced motion: instant state changes, no transitions. */
 @media (prefers-reduced-motion: reduce) {
-  .hero-object__envelope .env__letter,
+  .home-envelope .env__letter,
   .hero-object__envelope .env__flap {
     transition: none;
   }
@@ -382,7 +388,7 @@
 
   /* A touch larger relative to the shrunken dial so it stays a usable
      tap target, without losing the 1:30 relation. */
-  .hero-object__envelope {
+  .home-envelope {
     width: 32%;
   }
 
