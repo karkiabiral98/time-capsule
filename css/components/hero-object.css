@@ -27,18 +27,18 @@
   /* Fill the grid column — no wider box pinning the dial past the
      content container's right edge. */
   width: 100%;
-  /* Hero height scales with viewport height minus the dynamic header height.
-     Clamped between 520px minimum and 900px maximum.
+  /* Hero height = viewport height minus header height.
      Uses 100svh (small viewport height) with 100vh fallback.
      Below ~560px viewport height we allow normal scrolling instead of forcing fit. */
-  --hero-h: clamp(520px, calc(100svh - var(--header-h)), 900px);
-  height: min(900px, calc(100svh - var(--header-h)));
-  height: min(900px, calc(100vh - var(--header-h))); /* vh fallback */
+  --hero-h: calc(100svh - var(--header-h));
+  height: calc(100svh - var(--header-h));
+  height: calc(100vh - var(--header-h)); /* vh fallback */
   /* Dial diameter follows available viewport height:
-     clamp(300px, calc(100svh - var(--header-h) - 120px), 470px)
-     120px accounts for envelope overhang (~28px) + top/bottom padding (~32px) + breathing room (~60px) */
-  --dial-d: clamp(300px, calc(100svh - var(--header-h) - 120px), 470px);
-  --dial-d: clamp(300px, calc(100vh - var(--header-h) - 120px), 470px); /* vh fallback */
+     clamp(300px, calc(100svh - var(--header-h) - 48px), 470px)
+     48px accounts for 24px clearance at dial bottom (×2 for radius) + envelope top 8px below header.
+     Floor of 300px keeps the date readable. */
+  --dial-d: clamp(300px, calc(100svh - var(--header-h) - 48px), 470px);
+  --dial-d: clamp(300px, calc(100vh - var(--header-h) - 48px), 470px); /* vh fallback */
   /* Align the dial column with the text column instead of pinning the
      hero box to the cell bottom. Positioning is done through grid alignment. */
   align-self: center;
@@ -46,8 +46,7 @@
   border-radius: var(--radius);
   transform: none;
   animation: heroSettle 600ms var(--ease) forwards;
-  /* Top padding so the eyebrow sits below the header with breathing room */
-  padding-top: clamp(12px, 3vh, 48px);
+  /* No top padding — the grid centers the hero-object between header and viewport bottom */
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -438,9 +437,7 @@
   }
 }
 
-/* Below ~560px viewport height: allow normal scrolling instead of forcing fit.
-   The hero's clamp(520px, ...) minimum ensures we don't force-fit when
-   there isn't enough room. */
+/* Below ~560px viewport height: allow normal scrolling instead of forcing fit. */
 @media (max-height: 560px) {
   .hero-object {
     height: auto;

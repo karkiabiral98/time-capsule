@@ -8,7 +8,7 @@
   grid-template-columns: 46% minmax(0, 1fr);
   /* Gap scales with hero height using clamp() */
   gap: clamp(32px, 4vh, 72px);
-  align-items: start;
+  align-items: center;
   /* Space between sticky header and hero label scales with viewport height.
      At ~600vh and below, allow normal scrolling by not constraining. */
   margin-top: clamp(32px, 4vh, var(--s-7));
