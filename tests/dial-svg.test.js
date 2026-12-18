@@ -4,7 +4,7 @@
    ============================================================ */
 'use strict';
 const assert = require('assert');
-const { generateTicksSVG, generateNumeralsSVG, yearCaption } = require('../js/dial-svg.js');
+const { generateTicksSVG, generateNumeralsSVG, formatClockDate } = require('../js/dial-svg.js');
 
 let passed = 0;
 function check(name, fn) {
@@ -15,20 +15,19 @@ function check(name, fn) {
 
 console.log('dial svg');
 
-check('yearCaption joins the two years with an en dash (U+2013), not an arrow', () => {
-  const s = yearCaption(2026, 2031);
-  assert.strictEqual(s, '2026–2031');
-  // Bug #3: a right arrow (U+2192) is outside the self-hosted fonts' latin
-  // subset and can render as a missing-glyph box (tofu). The caption must not
-  // contain it.
-  assert.ok(!s.includes('→'), 'caption must not use a right arrow');
-  // It must be the en dash, exactly one, at the join.
-  assert.strictEqual(s.length, 9, '2026 (4) + en dash (1) + 2031 (4)');
+check('formatClockDate writes ASCII digits and slashes only (no en dash or arrow)', () => {
+  // The date text sits inside the SVG and is rendered with the self-hosted
+  // fonts. An en dash (U+2013) or right arrow (U+2192) can land outside the
+  // latin subset and render as a missing-glyph box. Keep it plain.
+  const s = formatClockDate(new Date(2026, 11, 18));
+  assert.strictEqual(s, '12/18/2026');
+  assert.ok(!s.includes('–'), 'date must not use an en dash');
+  assert.ok(!s.includes('→'), 'date must not use a right arrow');
 });
 
-check('yearCaption stringifies numbers (guards against Number input)', () => {
-  assert.strictEqual(yearCaption('2026', '2031'), '2026–2031');
-  assert.strictEqual(yearCaption(2026, 2031), '2026–2031');
+check('formatClockDate uses local getters and pads month and day', () => {
+  assert.strictEqual(formatClockDate(new Date(2027, 0, 5)), '01/05/2027');
+  assert.strictEqual(formatClockDate(new Date(2026, 11, 31, 23, 59, 59)), '12/31/2026');
 });
 
 check('generateTicksSVG emits 60 ticks, 12 of them long', () => {

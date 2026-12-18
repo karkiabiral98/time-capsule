@@ -45,12 +45,15 @@
     return out.join('\n');
   }
 
-  // Year caption, e.g. "2026–2031". Joins with an en dash (U+2013), which is in
-  // the self-hosted fonts' latin subset. A right arrow (U+2192) is NOT in that
-  // range, so it would fall back to the system font and could render as a
-  // missing-glyph box (tofu) on some systems.
-  function yearCaption(current, plusFive) {
-    return String(current) + '–' + String(plusFive);
+  // The dial's date readout, e.g. "12/18/2026". Local getters only — this is
+  // the device clock, never the Kathmandu postmark. Zero-padded month and
+  // day, full four-digit year.
+  function formatClockDate(date) {
+    var m = String(date.getMonth() + 1);
+    var d = String(date.getDate());
+    if (m.length < 2) m = '0' + m;
+    if (d.length < 2) d = '0' + d;
+    return m + '/' + d + '/' + date.getFullYear();
   }
 
   // Pure clock-angle math. All local getters — this is a live device clock,
@@ -74,54 +77,68 @@
     };
   }
 
-  // Build the three clock hands as SVG <line> elements, centred on the
-  // dial hub (200,200). Each points UP (12 o'clock) at 0deg and is rotated
-  // about the hub, so they are drawn behind the envelope (only tips show).
-  // Tapered: the hour and minute hands shorten toward the hub via two
-  // segments; the second hand is a single thin line.
+  // Build the three clock hands in one SVG group, pivoting at the exact dial
+  // centre (200,200). The dial face is empty, so nothing sits under them.
+  //   hour   — short, tapered (wider at the hub), cream
+  //   minute — longer, thinner, tan
+  //   second — thin ember line with a short tail past the pivot
+  // The hub cap is a small ember circle with a tiny cream dot on top.
+  // Tails stay inside the inner ring so they never read as stray marks.
   function buildClockHands() {
     var NS = 'http://www.w3.org/2000/svg';
     var g = document.createElementNS(NS, 'g');
     g.setAttribute('class', 'dial-hands');
 
-    function line(cls, x1, y1, x2, y2) {
-      var l = document.createElementNS(NS, 'line');
-      l.setAttribute('class', cls);
-      l.setAttribute('x1', x1);
-      l.setAttribute('y1', y1);
-      l.setAttribute('x2', x2);
-      l.setAttribute('y2', y2);
-      g.appendChild(l);
-      return l;
+    function el(tag, attrs) {
+      var node = document.createElementNS(NS, tag);
+      for (var k in attrs) node.setAttribute(k, attrs[k]);
+      g.appendChild(node);
+      return node;
     }
 
-    // Hour hand: short, stout. Drawn over the envelope, tip at r=84.
-    var hour = line('dial-hand-hour', 200, 200, 200, 84);
-    // Minute hand: thin, longer. Drawn over the envelope, tip at r=104.
-    var minute = line('dial-hand-minute', 200, 200, 200, 104);
-    // Second hand: a thin line, the longest, drawn OVER the envelope, tip at r=88, with a small counterweight tail.
-    var second = line('dial-hand-second', 200, 214, 200, 88);
+    // Hour: short and tapered — wide base, narrow tip reaching r=96.
+    var hour = el('polygon', {
+      'class': 'dial-hand-hour',
+      points: '196.5,200 198,144 200,130 202,144 203.5,200'
+    });
+    // Minute: longer and thinner, tip r=100 (y=100).
+    var minute = el('line', {
+      'class': 'dial-hand-minute',
+      x1: 200, y1: 200, x2: 200, y2: 100
+    });
+    // Second: thinnest, tip r=108 (y=92), short counterweight tail to r=22.
+    var second = el('line', {
+      'class': 'dial-hand-second',
+      x1: 200, y1: 222, x2: 200, y2: 92
+    });
 
-    // A tiny hub cap so the three lines read as one pivot.
-    var cap = document.createElementNS(NS, 'circle');
-    cap.setAttribute('class', 'dial-hand-cap');
-    cap.setAttribute('cx', '200');
-    cap.setAttribute('cy', '200');
-    cap.setAttribute('r', '4');
-    g.appendChild(cap);
+    // Hub cap: ember circle with a tiny cream dot centred on it.
+    var cap = el('circle', {
+      'class': 'dial-hand-cap',
+      cx: 200, cy: 200, r: 6
+    });
+    var capDot = el('circle', {
+      'class': 'dial-hand-cap-dot',
+      cx: 200, cy: 200, r: 2
+    });
 
     return {
       group: g,
       hour: hour,
       minute: minute,
-      second: second
+      second: second,
+      cap: cap,
+      capDot: capDot
     };
   }
 
   // Live clock. Hands are aligned to the next whole-second boundary so the
-  // second hand ticks instead of sweeping smoothly; it never jumps backward.
-  // Under prefers-reduced-motion the second hand is hidden and the other two
-  // update once a minute. The dial SVG stays aria-hidden.
+  // second hand ticks instead of sweeping; rotation is cumulative, so no
+  // hand ever spins backward or flies around across 12. A ~150ms ease is
+  // applied only when the user does NOT prefer reduced motion; under
+  // reduced motion the second hand stays visible and steps with no easing.
+  // Pauses when the tab is hidden and resyncs immediately on visible.
+  // The dial SVG stays aria-hidden.
   function initClockHands() {
     var handsEl = document.getElementById('dialHands');
     if (!handsEl) return;
@@ -129,50 +146,74 @@
     var hands = buildClockHands();
     handsEl.appendChild(hands.group);
 
-    var reduced = false;
     var mq = (typeof window !== 'undefined' && window.matchMedia)
       ? window.matchMedia('(prefers-reduced-motion: reduce)')
       : null;
-    if (mq) {
-      reduced = mq.matches;
-      if (mq.addEventListener) {
-        mq.addEventListener('change', function (e) {
-          reduced = e.matches;
-          if (reduced) {
-            stop();
-            applyHands(clockAngles(new Date()), true);
-          } else {
-            start();
-          }
-        });
+    var reduced = mq ? mq.matches : false;
+
+    // Cumulative rotation per hand: total degrees since load, so the wrap
+    // from ~359.9 back to 0 is applied as a forward +delta, never a
+    // backward sweep.
+    var last = clockAngles(new Date());
+    var total = { hour: last.hour, minute: last.minute, second: last.second };
+
+    function setHand(node, deg) {
+      node.setAttribute('transform', 'rotate(' + deg + ' 200 200)');
+    }
+
+    function apply(nowAngles, animate) {
+      ['hour', 'minute', 'second'].forEach(function (k) {
+        var delta = nowAngles[k] - last[k];
+        // Each step is < 360°, so any negative reading is a wrap past 0.
+        if (delta < 0) delta += 360;
+        total[k] += delta;
+      });
+      last = nowAngles;
+      setHand(hands.hour, total.hour);
+      setHand(hands.minute, total.minute);
+      setHand(hands.second, total.second);
+
+      if (!animate) {
+        // No easing: strip any transition so the step is instant.
+        hands.hour.style.transition = 'none';
+        hands.minute.style.transition = 'none';
+        hands.second.style.transition = 'none';
+      } else {
+        hands.hour.style.transition = 'transform 150ms ease';
+        hands.minute.style.transition = 'transform 150ms ease';
+        hands.second.style.transition = 'transform 150ms ease';
       }
     }
 
-    function applyHands(angles, hideSecond) {
-      hands.hour.setAttribute('transform', 'rotate(' + angles.hour + ' 200 200)');
-      hands.minute.setAttribute('transform', 'rotate(' + angles.minute + ' 200 200)');
-      hands.second.style.display = hideSecond ? 'none' : '';
-      if (!hideSecond) {
-        hands.second.setAttribute('transform', 'rotate(' + angles.second + ' 200 200)');
+    function update() {
+      var now = new Date();
+      apply(clockAngles(now), !reduced);
+
+      // Date readout: re-render only when the formatted string changes
+      // (i.e. at local midnight), never every tick.
+      var dateText = document.getElementById('dialDate');
+      if (dateText) {
+        var today = formatClockDate(now);
+        if (dateText.textContent !== today) {
+          dateText.textContent = today;
+        }
       }
     }
 
     var rafId = 0;
     var timerId = 0;
-    var running = false;
 
     function stop() {
-      running = false;
       if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-      if (timerId) { clearInterval(timerId); timerId = 0; }
+      if (timerId) { clearTimeout(timerId); timerId = 0; }
     }
 
     function frame() {
-      var now = new Date();
-      applyHands(clockAngles(now), false);
-      // Schedule the next tick on the following whole-second boundary.
-      var next = now.getTime() + (1000 - (now.getTime() % 1000));
-      var delay = Math.max(0, next - Date.now());
+      update();
+      // Schedule the next tick on the following whole-second boundary so
+      // the timer never drifts.
+      var now = Date.now();
+      var delay = Math.max(0, (now + (1000 - (now % 1000))) - Date.now());
       timerId = setTimeout(function () {
         rafId = requestAnimationFrame(frame);
       }, delay);
@@ -180,20 +221,24 @@
 
     function start() {
       stop();
-      if (reduced) {
-        // Reduced motion: hide the second hand, refresh hourly/minutely each minute.
-        applyHands(clockAngles(new Date()), true);
-        timerId = setInterval(function () {
-          applyHands(clockAngles(new Date()), true);
-        }, 30000);
-        running = true;
-        return;
-      }
-      frame();
-      running = true;
+      // Resync immediately: recompute from the live clock, no animation
+      // for the resync tick itself.
+      var a = clockAngles(new Date());
+      ['hour', 'minute', 'second'].forEach(function (k) { total[k] = a[k]; });
+      last = a;
+      update();
+      timerId = setTimeout(frame, 16);
     }
 
-    // Pause when the tab is hidden, resync on visible (no backward jump).
+    if (mq && mq.addEventListener) {
+      mq.addEventListener('change', function (e) {
+        reduced = e.matches;
+        stop();
+        start();
+      });
+    }
+
+    // Pause when the tab is hidden, resync on visible.
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {
         stop();
@@ -210,16 +255,25 @@
     if (typeof document === 'undefined') return;
     var ticksContainer = document.getElementById('dialTicks');
     var numeralsContainer = document.getElementById('dialNumerals');
-    var captionEl = document.querySelector('.dial__year-caption');
+    var dateContainer = document.getElementById('dialDateSlot');
     if (!ticksContainer || !numeralsContainer) return;
 
     ticksContainer.innerHTML = generateTicksSVG();
     numeralsContainer.innerHTML = generateNumeralsSVG();
 
-    // Set year caption: "2026–2031" (current year to current year + 5)
-    if (captionEl && typeof TimeCapsuleDialYears !== 'undefined' && TimeCapsuleDialYears.dialYears) {
-      var years = TimeCapsuleDialYears.dialYears(new Date());
-      captionEl.textContent = yearCaption(years.current, years.plusFive);
+    // Date readout: an SVG <text> below the dial centre (~38% of the r=178
+    // radius down, y=268), mono and tan, big enough to stay at least 12px
+    // rendered at the smallest dial width. Re-rendered only when the date
+    // string changes (local midnight).
+    if (dateContainer) {
+      var t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      t.setAttribute('id', 'dialDate');
+      t.setAttribute('class', 'dial-date');
+      t.setAttribute('x', '200');
+      t.setAttribute('y', '268');
+      t.setAttribute('text-anchor', 'middle');
+      t.textContent = formatClockDate(new Date());
+      dateContainer.appendChild(t);
     }
 
     initClockHands();
@@ -228,7 +282,7 @@
   return {
     generateTicksSVG: generateTicksSVG,
     generateNumeralsSVG: generateNumeralsSVG,
-    yearCaption: yearCaption,
+    formatClockDate: formatClockDate,
     clockAngles: clockAngles,
     buildClockHands: buildClockHands,
     initDialSVG: initDialSVG

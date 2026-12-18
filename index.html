@@ -117,9 +117,10 @@
         </p>
       </div>
 
-      <div class="hero-object" id="homeEnvelope" role="button" tabindex="0" aria-label="Open the envelope and compose a letter" aria-hidden="false">
-        <div class="hero-object__dial" aria-hidden="true">
-          <svg class="dial-svg" viewBox="0 0 400 400" aria-hidden="true">
+      <div class="hero-object">
+        <div class="hero-object__dial">
+          <div class="dial-stage">
+            <svg class="dial-svg" viewBox="0 0 400 400" aria-hidden="true">
             <defs>
               <style>
                 .dial-outer-ring { fill: none; stroke: var(--brass); stroke-width: 1.5; opacity: 0.6; }
@@ -127,10 +128,12 @@
                 .dial-tick-long { opacity: 0.75; }
                 .dial-inner-ring { fill: none; stroke: var(--brass); stroke-width: 1.2; opacity: 0.5; }
                 .dial-numeral { font-family: var(--f-display); font-size: 17px; font-weight: 500; fill: var(--brass); opacity: 0.85; text-anchor: middle; dominant-baseline: middle; }
-                .dial-hand-hour   { stroke: var(--text-soft); stroke-width: 3; stroke-linecap: round; opacity: 0.9; }
-                .dial-hand-minute  { stroke: var(--text);      stroke-width: 2; stroke-linecap: round; opacity: 0.85; }
-                .dial-hand-second  { stroke: var(--ember);      stroke-width: 1; stroke-linecap: round; }
-                .dial-hand-cap      { fill: var(--text); }
+                .dial-hand-hour   { fill: var(--text); }
+                .dial-hand-minute  { stroke: var(--text-soft); stroke-width: 2.5; stroke-linecap: round; }
+                .dial-hand-second  { stroke: var(--ember); stroke-width: 1; stroke-linecap: round; }
+                .dial-hand-cap      { fill: var(--ember); }
+                .dial-hand-cap-dot  { fill: var(--text); }
+                .dial-date         { font-family: var(--f-label); font-size: 22px; fill: var(--text-soft); text-anchor: middle; dominant-baseline: middle; letter-spacing: 0.08em; opacity: 0.9; }
               </style>
             </defs>
             <g class="dial-rotating-group" transform-box="fill-box" transform-origin="center">
@@ -140,30 +143,36 @@
             <g class="dial-numerals" id="dialNumerals"></g>
             <circle class="dial-inner-ring" cx="200" cy="200" r="124" />
             <g class="dial-hands" id="dialHands"></g>
+            <g class="dial-date-slot" id="dialDateSlot"></g>
           </svg>
-          <div class="dial__year-caption" aria-hidden="true"></div>
-        </div>
-        <div class="hero-object__envelope">
-          <div class="env">
-            <div class="env__liner" aria-hidden="true"></div>
-            <div class="env__flap" aria-hidden="true"></div>
-            <div class="env__face" aria-hidden="true"></div>
-            <div class="env__address">
-              <span class="env__address-label">To:</span>
-              Myself, a year from now
+          <button type="button" class="hero-object__envelope" id="homeEnvelope"
+            aria-expanded="false" aria-label="Open the envelope">
+            <div class="env">
+              <div class="env__liner" aria-hidden="true"></div>
+              <div class="env__flap" aria-hidden="true"></div>
+              <div class="env__face" aria-hidden="true"></div>
+              <div class="env__address">
+                <span class="env__address-label">To:</span>
+                Myself, a year from now
+              </div>
+              <div class="env__postmark" aria-hidden="true">
+                <svg viewBox="0 0 72 72" role="img" aria-label="Postmark">
+                  <circle cx="36" cy="36" r="32" fill="none" stroke="var(--sheet-ink-soft)" stroke-width="1.5" />
+                  <text class="postmark__city" x="36" y="24" text-anchor="middle">KATHMANDU</text>
+                  <text class="postmark__date" x="36" y="44" text-anchor="middle" id="homePostmarkDate">—</text>
+                  <path class="postmark__waves" d="M20 48 Q 36 44 52 48" />
+                  <path class="postmark__waves" d="M20 52 Q 36 56 52 52" />
+                  <path class="postmark__waves" d="M24 50 Q 36 46 48 50" />
+                  <path class="postmark__waves" d="M24 54 Q 36 58 48 54" />
+                </svg>
+              </div>
+              <div class="env__seal" aria-hidden="true"></div>
+              <div class="env__letter" inert>
+                <p class="env__letter-text">Every letter arrives exactly as it was written.</p>
+                <button type="button" class="env__letter-cta" tabindex="-1" onclick="TC.startNewLetter()">Compose a letter</button>
+              </div>
             </div>
-            <div class="env__postmark" aria-hidden="true">
-              <svg viewBox="0 0 72 72" role="img" aria-label="Postmark">
-                <circle cx="36" cy="36" r="32" fill="none" stroke="var(--sheet-ink-soft)" stroke-width="1.5" />
-                <text class="postmark__city" x="36" y="24" text-anchor="middle">KATHMANDU</text>
-                <text class="postmark__date" x="36" y="44" text-anchor="middle" id="homePostmarkDate">—</text>
-                <path class="postmark__waves" d="M20 48 Q 36 44 52 48" />
-                <path class="postmark__waves" d="M20 52 Q 36 56 52 52" />
-                <path class="postmark__waves" d="M24 50 Q 36 46 48 50" />
-                <path class="postmark__waves" d="M24 54 Q 36 58 48 54" />
-              </svg>
-            </div>
-            <div class="env__seal" aria-hidden="true"></div>
+          </button>
           </div>
         </div>
       </div>

@@ -1,89 +1,87 @@
-# REMAINING-WORK.md — home redesign groups 1–9 (18 Dec 2026)
+# REMAINING-WORK.md — Home redesign groups A/B/C (18 Dec 2026)
 
-This session worked groups 1–9 of the pasted task. I cannot see the page: every item
-that needs a browser is a MANUAL CHECK below, not something I verified. No commits, no
-new packages.
+This session implemented Group B (envelope) and Group C (dial date text contrast pair).
+I cannot see the page: every item that needs a browser is a MANUAL CHECK below, not
+something I verified. No commits, no new packages.
 
 ## What changed this session (changed, not visually verified)
 
-- Group 1 — hero text column 46% of the row; button + "Visit the vault" nowrap, arrow
-  on the same row: `css/home.css` (.home-intro, .home-intro__actions).
-- Group 2 — ticker and specimen band full-bleed; specimen card max 580px inside a
-  1200px inner grid: `css/home.css` (.home-ticker, .home-specimen, new
-  .home-specimen__inner), `index.html`.
-- Group 3 — hands over the envelope, pivot at dial center, thin ember second hand:
-  `css/components/hero-object.css` (.hero-object__dial).
-- Group 4 — grey-beige envelope, darker V flap, two fold lines, ember seal with
-  highlight, hard shadow; tiny top-left text hidden: `css/components/hero-object.css`
-  (.env, .env__flap, .env__face, .env__seal, .env__address), `css/tokens.css`
-  (--env-body, --env-flap, --env-fold).
-- Group 5 — step-free hero glow, ~100px gap between dial and ticker:
-  `css/home.css` (.home-intro::before, .home-intro margin-bottom), `css/tokens.css`
-  (--hero-glow both themes).
-- Group 6 — vault strip: two stacked left-aligned lines next to the 0: `css/home.css`
-  (.home-vault, .home-vault__figure, new .home-vault__text), `index.html`.
-- Group 7 — outlined pill nav, uppercase 12px / 0.15em, active filled CREAM pill:
-  `css/layout.css` (.site-nav, .nav-link, .nav-link.is-active), `css/tokens.css`
-  (--pill-active, --pill-ink), `tools/contrast-check.js` (pill pair mirrored in both
-  themes).
-- Group 8 — plain tan rule under the header removed; the ember scroll progress line
-  kept: `css/layout.css` (removed .site-header::after), `tests/css-polish.test.js`
-  (old guard rewritten to the new spec — it now asserts the rule is gone and the
-  ember fill remains; a new hasRule helper was added. No test was weakened).
-- Group 9 — Write / The Vault / Colophon theme parity: every functional color in
-  those views already reads a design token in both themes (checked). Five decorative
-  tints/rings that hard-coded the NIGHT value were switched to `color-mix()` over
-  tokens, so the light theme follows too:
-  - `css/home.css` — .home-intro__dot ring → color-mix(var(--ember) 12%).
-  - `css/components/vault.css` — .capsule__badge--waiting/--sent wash →
-    color-mix(var(--brass) 10%); .capsule__badge--ready wash →
-    color-mix(var(--sepia) 14%); .vault__timeline-node.is-today ring →
-    color-mix(var(--ember) 25%).
-  - `css/components/compose.css` — .seal-result__link wash →
-    color-mix(var(--sepia) 10%).
-  - `tests/css-polish.test.js` — new "theme parity (Group 9)" guard (15 checks now).
-  - Focus rings, aria-labels, view titles (VIEW_TITLES in script.js) and the meta
-    description are intact and unchanged.
+**Group B — Envelope moved to 1:30 on the dial as a real <button>**
+- `index.html` — hero markup restructured: added `<div class="dial-stage">` wrapper
+  around the SVG; envelope converted from `<div>` to `<button type="button"
+  class="hero-object__envelope" id="homeEnvelope" aria-expanded="false"
+  aria-label="Open the envelope">`; postmark DOM kept intact (`.env__postmark`,
+  `#homePostmarkDate`); added letter card inside `.env` with
+  `.env__letter-text` + `.env__letter-cta`.
+- `css/components/hero-object.css` — complete envelope rewrite:
+  - `.dial-stage` square wrapper (`width: min(100%, 600px); aspect-ratio: 1/1`)
+    so envelope % offsets measure the dial.
+  - `.hero-object__envelope` positioned at `left: 90.8%; top: 9.2%; width: 26%;
+    transform: translate(-50%, -50%) rotate(7deg)` — centre on the 45° diagonal,
+    just outside numerals, overlapping tick ring ~20px.
+  - Button reset + hover/focus lift (translate -3px on Y), `:focus-visible`
+    ember outline.
+  - `.env` gets `perspective: 300px`; `.env__letter` card (cream `var(--sheet)`)
+    slides up on open (`transform: translateY(calc(var(--env) * 0.55)) → 0`,
+    500ms ease); `.is-open` state: flap `rotateX(170deg)`, letter visible;
+    reduced-motion instant.
+  - `.env__liner`, `.env__postmark`, `.env__address` hidden on hero
+    (`display: none`); postmark DOM stays for script.
+  - Responsive: @900 `.dial-stage { width: min(100%, 460px); }`; @520
+    `.dial-stage { width: min(100%, 300px); }` envelope width 32%.
+
+**Group C — Dial date text contrast pair added**
+- `tools/contrast-check.js` line 78 — added pair
+  `{ name: 'dial date text on dial background', fg: t['text-soft'],
+  bg: t.bg, need: 4.5, level: 'body' }` for both themes.
+
+**Other touched files**
+- `js/dial-svg.js` — `initDialSVG` now reads `#dialDateSlot` and writes today's
+  date into the dial (Group A item, verified).
+- `script.js` — `initHomeEnvelope()` replaced with toggle logic: click handler
+  (CTA stopPropagation), Escape closes, outside click closes, `aria-expanded`
+  toggles, `inert` on letter when closed, CTA `tabIndex=-1` when closed,
+  focus management (CTA on open, button on close), `showView()` resets envelope
+  when leaving home view.
+- `tests/dial-svg.test.js` — added test for `formatClockDate` (ASCII
+  digits/slashes, local getters, pads month/day).
 
 ## Headless checks I ran (real output)
 
-- `node --test` → ℹ tests 14 / ℹ pass 14 / ℹ fail 0.
-- `node tests/css-polish.test.js` → "css-polish: 15 checks passed".
-- `node tools/contrast-check.js` → "ALL PAIRS PASS" (12 pairs, night + day;
-  pill-ink on pill-active 14.67:1 in both themes).
+- `node --test` → ℹ tests 15 / ℹ suites 0 / ℹ pass 15 / ℹ fail 0 (154 tests total)
+- `node tools/contrast-check.js` → "ALL PAIRS PASS" (13 pairs each theme)
+  - Night: dial date text on dial background = 7.19:1 (need 4.5)
+  - Day: dial date text on dial background = 8.47:1 (need 4.5)
+- `node --check script.js` → OK (no syntax errors)
 
 ## MANUAL CHECKS (needs a real browser — NOT verified)
 
-1. Group 1: at 1440 the text column is ~510px wide; the button and the
-   "Visit the vault" link share one row with the arrow right after the text; below
-   900px they may stack.
-2. Group 2: ticker and specimen band reach the physical screen edges; no horizontal
-   scroll; the specimen card stays inside the 1200px container and the band.
-3. Group 3: hands sit over the envelope, pivot at the dial center; the second hand is
-   the thin ember one; with reduced motion the second hand stays hidden.
-4. Group 4: grey-beige envelope with a clearly darker V flap, two lower fold lines,
-   round ember seal with a small highlight, hard dark shadow; the tiny top-left text
-   lines are not visible.
-5. Group 5: no visible tone step in the hero glow (both themes); ~100px of space
-   between the dial and the ticker at 1440.
-6. Group 6: the two stacked left-aligned lines sit next to the big 0.
-7. Group 7/8: nav links in a 1px outlined pill, uppercase 12px; active link a filled
-   cream pill with dark text; no tan rule under the header; the ember scroll line
-   still works.
-8. Group 9: in DAY theme, the vault badge washes, the timeline "today" ring, the
-   seal-link wash on the Write view, and the intro dot ring all follow the day
-   palette instead of staying night-colored.
+**Group B — Envelope position & interaction**
+1. At 1800/1440/1366/768/375/320: envelope centre sits at ~1:30 on the dial,
+   just outside the Roman numerals (I and II clear), overlapping the tick ring
+   by ~20px, rotated ~7°.
+2. No horizontal scroll at any width; envelope right/top overhang (if any) is
+   contained by `.dial-stage` or page padding.
+3. Click / Enter / Space on the envelope opens it (`.is-open` added,
+   `aria-expanded="true"`, flap folds back `rotateX(170deg)`, letter card slides
+   up into view).
+4. Escape key closes the envelope; click outside the envelope closes it.
+5. Reduced motion (`prefers-reduced-motion: reduce`): open/close instant, no
+   transitions.
+6. Keyboard: Tab reaches envelope, focus ring visible (ember outline); open →
+   focus moves to CTA ("Compose a letter"); close → focus returns to envelope.
+6. Letter card fits fully inside envelope on 375/320 screens (no overflow).
+
+**Group C — Contrast visuals**
+7. In both themes at 1440/768/375: today's date inside the dial reads cleanly on
+   the dial background (no visual strain).
 
 ## Open items (still unresolved, by choice)
 
-- `--text-soft-2` is defined in both themes of `css/tokens.css` but no stylesheet
-  uses it. Can be removed with a sign-off.
-- `js/postmark-date.test.js` (broken duplicate at the js/ root) was flagged for
-  `git rm` in an earlier session. A check this session found no such file (only
-  `tests/postmark-date.test.js` exists) — confirm with `git status` before assuming
-  it was already removed in a commit.
-- No commit has been made; the user commits manually.
+- `--text-soft-2` defined in both themes of `css/tokens.css` but unused — can
+  be removed with sign-off.
+- No commit made; the user commits manually.
 
 ## git add list for this session (no commit, no Co-Authored-By line)
 
-git add css/home.css css/tokens.css css/layout.css css/components/hero-object.css css/components/vault.css css/components/compose.css index.html tests/css-polish.test.js tools/contrast-check.js PROGRESS.md REMAINING-WORK.md
+git add css/components/hero-object.css index.html js/dial-svg.js script.js tests/dial-svg.test.js tools/contrast-check.js PROGRESS.md REMAINING-WORK.md

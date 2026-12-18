@@ -231,6 +231,21 @@
       restoreDraft();
       checkSealReady();
     }
+    if (name !== 'home' && el.homeEnvelope && el.homeEnvelope.classList.contains('is-open')) {
+      // Fold the home envelope back shut before leaving so it is never
+      // stranded in the open state on another view.
+      const env = el.homeEnvelope;
+      env.classList.remove('is-open');
+      env.setAttribute('aria-expanded', 'false');
+      env.setAttribute('aria-label', 'Open the envelope');
+      const letter = env.querySelector('.env__letter');
+      if (letter) {
+        if ('inert' in letter) letter.inert = true;
+        else letter.setAttribute('inert', 'true');
+      }
+      const cta = env.querySelector('.env__letter-cta');
+      if (cta) cta.tabIndex = -1;
+    }
     if (name !== 'open') {
       el.openIntro.hidden = false;
       el.letterReveal.hidden = true;
@@ -349,18 +364,46 @@
 
   function initHomeEnvelope() {
     if (!el.homeEnvelope) return;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const letter = el.homeEnvelope.querySelector('.env__letter');
+    const cta = el.homeEnvelope.querySelector('.env__letter-cta');
+    const isOpen = () => el.homeEnvelope.classList.contains('is-open');
+
+    function setOpen(open) {
+      const wasOpen = isOpen();
+      el.homeEnvelope.classList.toggle('is-open', open);
+      el.homeEnvelope.setAttribute('aria-expanded', open ? 'true' : 'false');
+      el.homeEnvelope.setAttribute('aria-label', open ? 'Close the envelope' : 'Open the envelope');
+      if (letter) {
+        if ('inert' in letter) letter.inert = !open;
+        else letter.setAttribute('inert', open ? '' : 'true');
+      }
+      if (cta) cta.tabIndex = open ? 0 : -1;
+      // Move focus: onto the CTA when opening, back to the button when
+      // closing (so keyboard users are never stranded in the card).
+      if (open && !wasOpen && cta) cta.focus({ preventScroll: true });
+      if (!open && wasOpen) el.homeEnvelope.focus({ preventScroll: true });
+    }
+
+    // A real <button> already handles click + Enter + Space, so no
+    // keyboard keydown is needed for opening. The CTA lives inside the
+    // button, so stop its click from bubbling up to toggle the envelope.
+    if (cta) cta.addEventListener('click', (e) => e.stopPropagation());
 
     el.homeEnvelope.addEventListener('click', () => {
-      if (reducedMotion) {
-        startNewLetter();
-        return;
+      setOpen(!isOpen());
+    });
+
+    // Escape closes; it does not re-open when already closed.
+    el.homeEnvelope.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen()) {
+        e.stopPropagation();
+        setOpen(false);
       }
-      el.homeEnvelope.classList.add('is-opening');
-      window.setTimeout(() => {
-        el.homeEnvelope.classList.remove('is-opening');
-        startNewLetter();
-      }, 680);
+    });
+
+    // A click anywhere outside the envelope closes it.
+    document.addEventListener('click', (e) => {
+      if (isOpen() && !el.homeEnvelope.contains(e.target)) setOpen(false);
     });
   }
 
