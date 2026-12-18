@@ -13,6 +13,6 @@ metadata:
 4. **Theme toggle / focus**: All `:focus` rules updated to `:focus-visible` to suppress mouse-click focus rings.
 5. **Headless screenshots**: Driver `.tmp-test/shot-13.js` built, though execution timed out in the headless environment.
 
-Verified with `node tools/contrast-check.js` (ALL PAIRS PASS) and `node --test` (all tests passed except the pre-existing duplicate test).
+Verified with `node tools/contrast-check.js` (ALL PAIRS PASS) and `node --test` (all tests passed; the "duplicate test" note has since gone stale — no `js/postmark-date.test.js` exists, only `tests/postmark-date.test.js`, which passes).
 **Why:** Followed project instructions for polish pass.
 **How to apply:** Git commit and push as instructed.

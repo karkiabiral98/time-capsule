@@ -20,14 +20,14 @@ check('formatClockDate writes ASCII digits and slashes only (no en dash or arrow
   // fonts. An en dash (U+2013) or right arrow (U+2192) can land outside the
   // latin subset and render as a missing-glyph box. Keep it plain.
   const s = formatClockDate(new Date(2026, 11, 18));
-  assert.strictEqual(s, '12/18/2026');
+  assert.strictEqual(s, '2026/12/18');
   assert.ok(!s.includes('–'), 'date must not use an en dash');
   assert.ok(!s.includes('→'), 'date must not use a right arrow');
 });
 
 check('formatClockDate uses local getters and pads month and day', () => {
-  assert.strictEqual(formatClockDate(new Date(2027, 0, 5)), '01/05/2027');
-  assert.strictEqual(formatClockDate(new Date(2026, 11, 31, 23, 59, 59)), '12/31/2026');
+  assert.strictEqual(formatClockDate(new Date(2027, 0, 5)), '2027/01/05');
+  assert.strictEqual(formatClockDate(new Date(2026, 11, 31, 23, 59, 59)), '2026/12/31');
 });
 
 check('generateTicksSVG emits 60 ticks, 12 of them long', () => {

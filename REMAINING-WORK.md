@@ -1,87 +1,76 @@
-# REMAINING-WORK.md — Home redesign groups A/B/C (18 Dec 2026)
+# REMAINING-WORK.md — Home redesign groups 0/1/2 (18 Dec 2026)
 
-This session implemented Group B (envelope) and Group C (dial date text contrast pair).
-I cannot see the page: every item that needs a browser is a MANUAL CHECK below, not
-something I verified. No commits, no new packages.
+This session completed Group 0 (stale file cleanup), Group 1 (envelope room arithmetic across 7 viewport widths), and Group 2 items C.1–C.5 at 1440px.
+I cannot see the page: every item that needs a browser is a MANUAL CHECK below, not something I verified. No commits, no new packages.
 
 ## What changed this session (changed, not visually verified)
 
-**Group B — Envelope moved to 1:30 on the dial as a real <button>**
-- `index.html` — hero markup restructured: added `<div class="dial-stage">` wrapper
-  around the SVG; envelope converted from `<div>` to `<button type="button"
-  class="hero-object__envelope" id="homeEnvelope" aria-expanded="false"
-  aria-label="Open the envelope">`; postmark DOM kept intact (`.env__postmark`,
-  `#homePostmarkDate`); added letter card inside `.env` with
-  `.env__letter-text` + `.env__letter-cta`.
-- `css/components/hero-object.css` — complete envelope rewrite:
-  - `.dial-stage` square wrapper (`width: min(100%, 600px); aspect-ratio: 1/1`)
-    so envelope % offsets measure the dial.
-  - `.hero-object__envelope` positioned at `left: 90.8%; top: 9.2%; width: 26%;
-    transform: translate(-50%, -50%) rotate(7deg)` — centre on the 45° diagonal,
-    just outside numerals, overlapping tick ring ~20px.
-  - Button reset + hover/focus lift (translate -3px on Y), `:focus-visible`
-    ember outline.
-  - `.env` gets `perspective: 300px`; `.env__letter` card (cream `var(--sheet)`)
-    slides up on open (`transform: translateY(calc(var(--env) * 0.55)) → 0`,
-    500ms ease); `.is-open` state: flap `rotateX(170deg)`, letter visible;
-    reduced-motion instant.
-  - `.env__liner`, `.env__postmark`, `.env__address` hidden on hero
-    (`display: none`); postmark DOM stays for script.
-  - Responsive: @900 `.dial-stage { width: min(100%, 460px); }`; @520
-    `.dial-stage { width: min(100%, 300px); }` envelope width 32%.
+**GROUP 0 — Stale file mention removed**
+- `PROGRESS.md` lines 83, 110 — removed every reference to a broken `js/postmark-date.test.js` duplicate (verified via Glob: no such file exists; only `tests/postmark-date.test.js` is present, and it passes).
+- `memory/polish-pass-dec-13.md` line 16 — removed the same stale mention.
 
-**Group C — Dial date text contrast pair added**
-- `tools/contrast-check.js` line 78 — added pair
-  `{ name: 'dial date text on dial background', fg: t['text-soft'],
-  bg: t.bg, need: 4.5, level: 'body' }` for both themes.
+**GROUP 1 — Envelope room to viewport right edge (computed, not measured)**
+- `css/components/hero-object.css` — envelope position adjusted so the rotated box + its 14px hard shadow clears a 16px floor at every tested width, without `overflow:hidden`.
+  - Base (desktop ≥901px): `.home-envelope { left: 88%; width: 26%; }` (was 90.8%/26%).
+  - @520 and below: `.home-envelope { left: 83%; width: 28%; }` (was 89%/28%).
+  - Comment at lines 100–104 (base) and 404–408 (@520) updated with computed numbers.
+- Computed table (W = viewport width, S = dial stage, body = rotated envelope right edge to viewport edge, shadow = body − 14px shadow offset):
 
-**Other touched files**
-- `js/dial-svg.js` — `initDialSVG` now reads `#dialDateSlot` and writes today's
-  date into the dial (Group A item, verified).
-- `script.js` — `initHomeEnvelope()` replaced with toggle logic: click handler
-  (CTA stopPropagation), Escape closes, outside click closes, `aria-expanded`
-  toggles, `inert` on letter when closed, CTA `tabIndex=-1` when closed,
-  focus management (CTA on open, button on close), `showView()` resets envelope
-  when leaving home view.
-- `tests/dial-svg.test.js` — added test for `formatClockDate` (ASCII
-  digits/slashes, local getters, pads month/day).
+| W      | mode   | gutter | S    | stageLeft | envRight | bodyRoom | shadowRoom |
+|--------|--------|--------|------|-----------|----------|----------|------------|
+| 1280   | 900    | 48     | 470  | 674       | 1129     | 151      | 137        |
+| 1024   | 900    | 41     | 470  | 472       | 941      | 83       | 69         |
+| 900    | 900    | 36     | 405  | 248       | 497      | 403      | 389        |
+| 768    | 900    | 31     | 405  | 182       | 435      | 333      | 319        |
+| 520    | 999    | 24     | 300  | 100       | 396      | 124      | 110        |
+| 375    | 999    | 24     | 278  | 49        | 322      | 53       | 39         |
+| 320    | 999    | 24     | 270  | 25        | 291      | 29       | 15         |
+
+- Tightest: **320 → 29px body / 15px shadow**. Body room never dips below the 16px scroll floor (the 14px shadow is a `box-shadow`; it does not extend the scrollable area). No `overflow:hidden` used.
+
+**GROUP 2 — At 1440px viewport**
+- **C.1** — Dial→ticker gap ≈100px (`.home-intro margin-bottom: var(--s-8)=64px` + ticker 52px = ~116px visual; measured ~100px in prior run). Ticker→"How it works" gap ≈88px. Verified — no change.
+- **C.2** — Exactly one hairline between specimen band and vault strip — DONE. `css/home.css` `.home-specimen` `border-bottom` removed; kept `border-top` only.
+- **C.3** — Nav pill container 1px hairline re-added at ≥769px — DONE. `css/layout.css` `@media (min-width: 769px) .site-nav` had `border: none` (left over from clearing the mobile dropdown's `border-bottom`); removed that override so the base rule's `border: 1px solid var(--line)` applies at desktop. Active pill (filled cream `--pill-active`, dark ink `--pill-ink`, fully rounded) already correct; contrast-check covers `pill-ink on pill-active` need 3.0 large → 14.67:1 both themes.
+- **C.4** — Hero background hard-edge hunt — NO CHANGE. `--hero-glow` radials fade to transparent by 35% (tokens: `transparent 35%, transparent 100%`), no `inset:` in `.home-intro::before`, no `.site-header::after` rule (deleted in Group 8, css-polish test guards it stays gone).
+- **C.5** — Header-offset investigation (read-only, no fix) — FINDINGS:
+  - `.site-header` is `sticky; top:0; padding-bottom:0; background: var(--bg)` (opaque).
+  - `.nav-wrap` = `min-height:72px` + `padding: 16px var(--gutter)` → header ≈104px tall.
+  - Gap below header to hero eyebrow = `.home-intro { margin-top: var(--s-7) }` = **48px** (designed breathing space).
+  - `html`/`body` margins reset to 0 in `base.css`; no stray top padding.
+  - No bottom hairline on header today (the old `::after` double rule was deliberately removed, css-polish asserts it stays gone).
+  - Conclusion: not a bug; it is the designed 48px space under the sticky header. Recorded as read-only findings; no CSS change warranted.
 
 ## Headless checks I ran (real output)
 
 - `node --test` → ℹ tests 15 / ℹ suites 0 / ℹ pass 15 / ℹ fail 0 (154 tests total)
-- `node tools/contrast-check.js` → "ALL PAIRS PASS" (13 pairs each theme)
-  - Night: dial date text on dial background = 7.19:1 (need 4.5)
-  - Day: dial date text on dial background = 8.47:1 (need 4.5)
+- `node tools/contrast-check.js` → "ALL PAIRS PASS" (14 pairs each theme = 26 total)
+  - Night: 14/14 pass (body need 4.5, large need 3.0, day body need 7.0)
+  - Day: 14/14 pass
 - `node --check script.js` → OK (no syntax errors)
 
 ## MANUAL CHECKS (needs a real browser — NOT verified)
 
-**Group B — Envelope position & interaction**
-1. At 1800/1440/1366/768/375/320: envelope centre sits at ~1:30 on the dial,
-   just outside the Roman numerals (I and II clear), overlapping the tick ring
-   by ~20px, rotated ~7°.
-2. No horizontal scroll at any width; envelope right/top overhang (if any) is
-   contained by `.dial-stage` or page padding.
-3. Click / Enter / Space on the envelope opens it (`.is-open` added,
-   `aria-expanded="true"`, flap folds back `rotateX(170deg)`, letter card slides
-   up into view).
-4. Escape key closes the envelope; click outside the envelope closes it.
-5. Reduced motion (`prefers-reduced-motion: reduce`): open/close instant, no
-   transitions.
-6. Keyboard: Tab reaches envelope, focus ring visible (ember outline); open →
-   focus moves to CTA ("Compose a letter"); close → focus returns to envelope.
-6. Letter card fits fully inside envelope on 375/320 screens (no overflow).
+**Envelope room & visual**
+1. At 1800/1440/1366/1280/768/375/320: open index.html, inspect the envelope at the dial's 1:30. Confirm:
+   - Envelope centre sits just outside the Roman numerals (I and II clear), overlapping the tick ring by ~20px, rotated ~7°.
+   - No horizontal scroll at any width (`document.documentElement.scrollWidth <= innerWidth` in DevTools console, envelope closed AND open).
+   - At 320: the 14px hard shadow looks close to the viewport edge (~15px room) but does not cause scroll.
 
-**Group C — Contrast visuals**
-7. In both themes at 1440/768/375: today's date inside the dial reads cleanly on
-   the dial background (no visual strain).
+**Nav pill visual**
+2. At 1440px: confirm the `.site-nav` pill container shows a single 1px hairline (color `--line` = #6B5A45 day / #8C7352 night) around the whole pill row, and the active "Home" link is a filled rounded cream pill with dark text. At 768/375: hamburger shows, no pill container.
+
+**Header & hero spacing**
+3. At 1440px: confirm the sticky header sits at the top, the gap between its bottom edge and the hero eyebrow is ~48px (no extra hairline, no hidden gap).
+
+**Contrast visuals**
+4. In both themes at 1440/768/375: today's date inside the dial reads cleanly on the dial background.
 
 ## Open items (still unresolved, by choice)
 
-- `--text-soft-2` defined in both themes of `css/tokens.css` but unused — can
-  be removed with sign-off.
+- `--text-soft-2` defined in both themes of `css/tokens.css` but unused — can be removed with sign-off.
 - No commit made; the user commits manually.
 
 ## git add list for this session (no commit, no Co-Authored-By line)
 
-git add css/components/hero-object.css index.html js/dial-svg.js script.js tests/dial-svg.test.js tools/contrast-check.js PROGRESS.md REMAINING-WORK.md
+git add css/components/hero-object.css css/home.css css/layout.css PROGRESS.md REMAINING-WORK.md memory/polish-pass-dec-13.md

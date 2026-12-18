@@ -45,15 +45,15 @@
     return out.join('\n');
   }
 
-  // The dial's date readout, e.g. "12/18/2026". Local getters only — this is
-  // the device clock, never the Kathmandu postmark. Zero-padded month and
-  // day, full four-digit year.
+  // The dial's date readout, e.g. "2026/12/18". Local getters only — this is
+  // the device clock, never the Kathmandu postmark. Full four-digit year
+  // first, then zero-padded month and day.
   function formatClockDate(date) {
     var m = String(date.getMonth() + 1);
     var d = String(date.getDate());
     if (m.length < 2) m = '0' + m;
     if (d.length < 2) d = '0' + d;
-    return m + '/' + d + '/' + date.getFullYear();
+    return date.getFullYear() + '/' + m + '/' + d;
   }
 
   // Pure clock-angle math. All local getters — this is a live device clock,

@@ -275,9 +275,10 @@
    rest of the page. */
 .home-specimen {
   background: var(--surface-2);
-  /* Hairlines frame the band; the vault strip below adds its own top line. */
+  /* One hairline frames the top of the band; the vault strip below adds
+     its own top line, so there is exactly one hairline between the
+     specimen band and the vault strip (no double line). */
   border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
   width: 100vw;
   margin-left: calc(50% - 50vw);
   margin-bottom: var(--s-8);

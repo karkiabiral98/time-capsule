@@ -377,7 +377,10 @@ html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
     flex-direction: row;
     align-items: center;
     background: transparent;
-    border: none;
+    /* Keep the pill container's 1px hairline (matches the base rule).
+       The mobile dropdown's border-bottom lives in the max-width:768px
+       block only, so nothing needs clearing here. */
+    border: 1px solid var(--line);
     padding: 4px;
     box-shadow: none;
   }

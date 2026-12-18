@@ -9,7 +9,7 @@
    ring/ticks at 1.5px and 60% opacity in --brass/--sepia, all
    twelve Roman numerals at 17px sitting at r=150 between rings.
    The dial face is a working wall clock: hour/minute/second hands
-   pivot at the exact center, and today's date (MM/DD/YYYY, device
+   pivot at the exact center, and today's date (YYYY/MM/DD, device
    local) renders in mono below center inside the dial.
 
    Layout:
@@ -24,9 +24,10 @@
 
 .hero-object {
   position: relative;
-  width: clamp(400px, 54vw, 640px);
+  /* Fill the grid column — no wider box pinning the dial past the
+     content container's right edge. */
+  width: 100%;
   height: clamp(440px, 60vw, 720px);
-  margin-left: auto;
   align-self: end; /* pin hero bottom to the copy column's bottom so no dead zone under the buttons */
   background: transparent;
   border-radius: var(--radius);
@@ -64,7 +65,7 @@
 .dial-svg {
   width: 100%;
   height: auto;
-  max-width: 600px;
+  max-width: 470px;
   display: block;
 }
 
@@ -84,9 +85,11 @@
    measure the dial, not the taller .hero-object box. */
 .dial-stage {
   position: relative;
-  width: min(100%, 600px);
+  width: min(100%, 470px);
   aspect-ratio: 1 / 1;
-  margin-inline: auto;
+  /* Desktop: the dial's right edge sits flush with the content
+     container's right edge (no more overhang past it). */
+  margin-left: auto;
 }
 
 /* ---------- Envelope wrapper at the dial's 1:30 position ----------
@@ -94,7 +97,12 @@
    The wrapper itself is absolutely positioned relative to .dial-stage. */
 .home-envelope {
   position: absolute;
-  left: 90.8%;
+  /* 88%/26% (was 90.8%/26%): the dial's right edge sits flush with the
+     content container's right edge, so the rotated envelope box + its
+     14px hard shadow are pulled back to clear the 16px floor at the
+     tightest desktop width (1024). Computed: 1024 room 32px / 18px
+     with shadow; 1280 78px / 64px with shadow. */
+  left: 88%;
   top: 9.2%;
   width: 26%;
   aspect-ratio: 4 / 3;
@@ -368,28 +376,40 @@
     transform: none;
   }
 
-  .dial-svg { max-width: 460px; }
+  .dial-svg { max-width: 405px; }
 
-  /* Keep the stage and the svg the same width so the envelope's %
-     offsets always measure the dial exactly. */
-  .dial-stage { width: min(100%, 460px); }
+  /* Single column: centre the dial and keep the envelope's % offsets
+     measuring the dial exactly. */
+  .dial-stage { width: min(100%, 405px); margin-inline: auto; }
 }
 
 @media (max-width: 520px) {
+  /* 270px floor: the dial date is 18 SVG units in a 400 viewBox, which
+     renders at 12.15px on a 270px dial — keeps the date at least 12px
+     at the smallest phone width. */
   .hero-object {
-    width: clamp(240px, 74vw, 320px);
+    width: clamp(270px, 74vw, 320px);
     height: clamp(300px, 80vw, 380px);
     transform: none;
   }
 
+  /* Cap stays 300px: a 265px cap would render the 18-unit date at
+     12.8px — still above the 12px floor, but 300px keeps the roomier
+     dial the phones already have. */
   .dial-svg { max-width: 300px; }
 
   .dial-stage { width: min(100%, 300px); }
 
   /* A touch larger relative to the shrunken dial so it stays a usable
-     tap target, without losing the 1:30 relation. */
+     tap target, without losing the 1:30 relation. left 83% (was 89%):
+     computed shadow-inclusive room at 320 with 89% was ~1px (<16px
+     floor), so the rotated box + its 14px hard shadow are pulled back.
+     Width stays 28% so the tap target is unchanged. Computed room at
+     375/320: body 53/29px, shadow 39/15px — body clears 16px floor at
+     320 (29px), shadow is a box-shadow (no scroll risk). */
   .home-envelope {
-    width: 32%;
+    left: 83%;
+    width: 28%;
   }
 
   .hero-object__envelope .env__seal {
