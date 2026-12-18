@@ -125,42 +125,44 @@
   height: 100%;
   border-radius: var(--radius);
   background: var(--sheet);
-  border: 1px solid var(--sheet-rule);
   position: relative;
   overflow: hidden;
-  /* Grey-beige closed envelope with hard dark offset shadow */
-  box-shadow:
-    0 0 0 1px var(--sheet-rule),
-    6px 6px 0 rgba(13, 10, 7, 0.35);
+  /* Closed envelope with hard dark offset shadow — no edge ring. */
+  box-shadow: 14px 14px 0 rgba(13, 10, 7, 0.6);
 }
 
-.hero-object__envelope .env__liner {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: 12%;
-  height: 55%;
-  background: var(--sheet-ink);
-  opacity: 0.08;
-  clip-path: polygon(0 100%, 50% 18%, 100% 100%);
-  pointer-events: none;
+/* No liner triangle, no postmark ring on the hero envelope — they only
+   live on the compose-view envelope (envelope.css). */
+.hero-object__envelope .env__liner,
+.hero-object__envelope .env__postmark {
+  display: none;
 }
 
-/* Two lower fold lines on the envelope face */
+/* Two lower diagonal folds, meeting at the flap tip and running to the
+   bottom corners. Envelope is 4:3, flap tip at 52% of height:
+   each fold is ~62% wide, tilted 35.8deg.
+   Left fold: right edge pinned at the tip, rotated -35.8deg.
+   Right fold: left edge pinned at the tip, rotated +35.8deg. */
 .hero-object__envelope .env__face::before,
 .hero-object__envelope .env__face::after {
   content: '';
   position: absolute;
-  bottom: 12%;
-  left: 8%;
-  right: 8%;
+  left: 50%;
+  top: 52%;
+  width: 62%;
   height: 1px;
   background: var(--sheet-rule);
-  opacity: 0.5;
+  opacity: 0.7;
   pointer-events: none;
 }
+.hero-object__envelope .env__face::before {
+  left: -12%;
+  transform-origin: 100% 0;
+  transform: rotate(-35.8deg);
+}
 .hero-object__envelope .env__face::after {
-  bottom: 22%;
+  transform-origin: 0 0;
+  transform: rotate(35.8deg);
 }
 
 .hero-object__envelope .env__flap {
@@ -170,7 +172,6 @@
   right: 0;
   height: 52%;
   background: var(--sheet);
-  border-bottom: 1px solid var(--sheet-rule);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   z-index: 3;
   pointer-events: none;
@@ -217,72 +218,24 @@
   white-space: pre;
 }
 
-/* Kathmandu postmark — bottom-right of the envelope */
-.hero-object__envelope .env__postmark {
-  position: absolute;
-  bottom: 8%;
-  right: 8%;
-  width: calc(var(--env) * 0.22);
-  height: calc(var(--env) * 0.22);
-  border: 1px solid var(--sheet-ink-soft);
-  border-radius: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: calc(var(--env) * 0.02);
-  text-align: center;
-  opacity: 0.7;
-  transform: rotate(-12deg);
-  z-index: 4;
-  pointer-events: none;
-  filter: url(#ink-rough);
-}
-
-.hero-object__envelope .env__postmark svg {
-  width: 100%;
-  height: 100%;
-}
-
-.hero-object__envelope .env__postmark .postmark__city {
-  font-family: var(--f-label);
-  font-size: calc(var(--env) * 0.035);
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  fill: var(--sheet-ink);
-}
-
-.hero-object__envelope .env__postmark .postmark__date {
-  font-family: var(--f-label);
-  font-size: calc(var(--env) * 0.028);
-  fill: var(--sheet-ink-soft);
-}
-
-.hero-object__envelope .env__postmark .postmark__waves {
-  stroke: var(--sheet-ink-soft);
-  stroke-width: 0.5;
-  fill: none;
-  stroke-linecap: round;
-}
-
-/* ---------- Wax seal — anchored on the FLAP TIP (bottom-center) ----------
-   Sits on the flap tip, clear of the address above. Speculars are warm.
-   Round ember wax seal with highlight at flap tip, hard dark offset shadow. */
+/* ---------- Wax seal — anchored on the FLAP TIP ----------
+   Round ember wax seal centred on the flap point, with a small
+   specular highlight. The postmark ring and liner triangle were
+   removed from the hero drawing; the element stays in the DOM so
+   the postmark-date script can still fill #homePostmarkDate. */
 .hero-object__envelope .env__seal {
   position: absolute;
   left: 50%;
-  bottom: 8%;
-  width: calc(var(--env) * 0.11);
-  height: calc(var(--env) * 0.11);
-  margin-left: calc(var(--env) * -0.055);
+  top: 52%;
+  width: calc(var(--env) * 0.12);
+  height: calc(var(--env) * 0.12);
+  transform: translate(-50%, -50%);
   border-radius: 50%;
   background: var(--wax);
-  /* Warm specular highlight at top (flap tip) + hard dark offset shadow */
+  /* Warm ember wax: soft dark base, then a small round highlight. */
   box-shadow:
-    inset 0 -4px 6px rgba(58, 28, 12, 0.6),
-    inset 0 3px 4px rgba(255, 240, 220, 0.4),
-    0 5px 12px rgba(13, 10, 7, 0.5),
-    0 2px 4px rgba(13, 10, 7, 0.4);
+    inset 0 -3px 5px rgba(58, 28, 12, 0.55),
+    inset 0 2px 3px rgba(255, 240, 220, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -290,13 +243,17 @@
   pointer-events: none;
 }
 
+/* Small specular highlight at the upper-left of the seal. */
 .hero-object__envelope .env__seal::before {
-  content: 'TC';
-  font-family: var(--f-display);
-  font-size: calc(var(--env) * 0.05);
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  color: var(--sheet);
+  content: '';
+  position: absolute;
+  left: 24%;
+  top: 20%;
+  width: 28%;
+  height: 24%;
+  border-radius: 50%;
+  background: rgba(255, 240, 220, 0.5);
+  filter: blur(1px);
 }
 
 /* ---------- Responsive ---------- */
@@ -328,19 +285,13 @@
     max-width: 200px;
   }
 
-  .hero-object__envelope .env__postmark {
-    width: calc(var(--env) * 0.2);
-    height: calc(var(--env) * 0.2);
-  }
   .hero-object__envelope .env__address {
     top: 6%;
     font-size: calc(var(--env) * 0.065);
   }
   .hero-object__envelope .env__address-label { display: none; }
   .hero-object__envelope .env__seal {
-    bottom: 10%;
-    width: calc(var(--env) * 0.1);
-    height: calc(var(--env) * 0.1);
-    margin-left: calc(var(--env) * -0.05);
+    width: calc(var(--env) * 0.11);
+    height: calc(var(--env) * 0.11);
   }
 }

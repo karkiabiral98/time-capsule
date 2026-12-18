@@ -26,7 +26,8 @@
   --hero-glow: radial-gradient(circle at 70% 40%,
     rgba(228, 81, 43, 0.10) 0%,
     rgba(228, 81, 43, 0.05) 30%,
-    transparent 60%);
+    transparent 35%,
+    transparent 100%);
 
   /* Nav pill fill (active) */
   --pill-active: #A83214;  /* darker ember for better contrast */
@@ -134,7 +135,8 @@
   --hero-glow: radial-gradient(circle at 70% 40%,
     rgba(154, 56, 18, 0.08) 0%,
     rgba(154, 56, 18, 0.04) 30%,
-    transparent 60%);
+    transparent 35%,
+    transparent 100%);
 
   --pill-active: #A83214;  /* darker ember for better contrast */
   --pill-ink:    #FFFDF5;

@@ -124,6 +124,30 @@ check('postmark text is 12px, mixed case, full opacity', () => {
   assert.doesNotMatch(html, />KATHMANDU<\/span>/, 'postmark city must not be all-caps in the markup');
 });
 
+console.log('hero glow (Group A)');
+
+check('hero glow extends past the hero and clears the gutters', () => {
+  const home = read('home.css');
+  const before = block(home, '.home-intro::before');
+  assert.match(before, /top\s*:\s*calc\(-1 \* var\(--s-8\)\)/, 'glow must reach above the hero');
+  assert.match(before, /bottom\s*:\s*calc\(-1 \* var\(--s-8\)\)/, 'glow must reach below the hero');
+  assert.match(before, /left\s*:\s*calc\(-1 \* var\(--gutter\)\)/, 'glow must clear the left gutter');
+  assert.match(before, /right\s*:\s*calc\(-1 \* var\(--gutter\)\)/, 'glow must clear the right gutter');
+  assert.doesNotMatch(before, /inset\s*:/, 'a single `inset` shorthand would cap the glow at the hero edges');
+  assert.match(before, /background\s*:\s*var\(--hero-glow\)/, 'glow must use the --hero-glow token');
+});
+
+check('hero-glow fades to transparent early in both themes (no rectangle)', () => {
+  const tokens = read('tokens.css');
+  const stops = tokens.match(/--hero-glow: radial-gradient[^;]*;/g) || [];
+  assert.ok(stops.length >= 2, 'expected dark and light --hero-glow tokens');
+  for (const s of stops) {
+    assert.ok(/transparent \d+%/.test(s), 'each --hero-glow must fade to a transparent stop');
+    assert.ok(s.indexOf('transparent 60%') === -1, 'the old 60% fade (a visible rectangle) must be gone');
+  }
+  assert.doesNotMatch(tokens, /transparent 60%/);
+});
+
 console.log('write page layout (Fix 4)');
 
 check('the paper is left-aligned with the section head, not centered', () => {
