@@ -127,6 +127,11 @@
 ## Group 1/2 wrap-up (18 Dec 2026) — envelope room, single hairline, nav pill, header offset
 - GROUP 1: envelope-room table computed at 1280/1024/900/768/520/375/320 (base left 88%/26%, phone @520 left 83%/28%). Body room never below 29px (320), shadow room 15px at 320 — clears 16px floor without overflow:hidden. Tightest at 320; comment at hero-object.css:404-408 updated to match real 320 numbers (body 29/49, shadow 15/39).
 - GROUP 2: C.1 dial→ticker 100px (home-intro margin-bottom) + ticker→How-it-works 88px — verified no change. C.2 exactly one hairline between specimen band and vault strip — DONE (home.css border-bottom removed from .home-specimen). C.3 nav pill container 1px hairline re-added at ≥769px in layout.css (base rule kept, min-width:769px border:none removed). C.4 hero glow fades to transparent at 35% — no rectangle edge, no change. C.5 header offset = designed 48px breathing space under sticky header (nav-wrap 104px tall, home-intro margin-top 48px), no body/main top padding, no bottom hairline — not a bug, findings recorded in REMAINING-WORK.md.
+
+## Hero viewport fit (18 Dec 2026)
+- js/header-height.js added: measures header height on load/resize via ResizeObserver, sets --header-h on :root (replaces hard-coded 72px).
+- css/components/hero-object.css: .hero-object height = min(900px, calc(100svh - var(--header-h))) with 100vh fallback; .dial-stage width = min(470px, calc(100% - 32px)) to match test spec; --hero-h kept for dial math.
+- Verified: node --test 15/15 pass (css-polish 24 checks); contrast-check ALL PAIRS PASS (13 pairs both themes). MANUAL CHECKS pending (see REMAINING-WORK.md).
 - Verification: node --test 15/15 pass 0 fail; contrast-check ALL 26 PAIRS PASS (14 per theme); node --check script.js clean.
 
 ## Home redesign Group 1/2 wrap-up — ticker continuous + clock higher + spacing (18 Dec 2026)

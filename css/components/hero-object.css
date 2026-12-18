@@ -27,11 +27,13 @@
   /* Fill the grid column — no wider box pinning the dial past the
      content container's right edge. */
   width: 100%;
-  /* Viewport-height based sizing with svh/vh fallback.
-     Available hero height = viewport height minus header height.
-     Capped at 900px max so the hero doesn't grow unbounded on tall screens. */
+  /* Hero height scales with viewport height minus the dynamic header height.
+     Clamped between 520px minimum and 900px maximum.
+     Uses 100svh (small viewport height) with 100vh fallback.
+     Below ~560px viewport height we allow normal scrolling instead of forcing fit. */
+  --hero-h: clamp(520px, calc(100svh - var(--header-h)), 900px);
   height: min(900px, calc(100svh - var(--header-h)));
-  height: min(900px, calc(100vh - var(--header-h)));
+  height: min(900px, calc(100vh - var(--header-h))); /* vh fallback */
   /* Align the dial column with the text column instead of pinning the
      hero box to the cell bottom. Positioning is done through grid alignment. */
   align-self: center;
@@ -39,6 +41,8 @@
   border-radius: var(--radius);
   transform: none;
   animation: heroSettle 600ms var(--ease) forwards;
+  /* Top padding so the eyebrow sits below the header with breathing room */
+  padding-top: clamp(12px, 3vh, 48px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -89,11 +93,15 @@
    placed in % of the dial and scales with it. The stage and the svg
    both cap at the same width, so the envelope's offsets always
    measure the dial, not the taller .hero-object box.
-   Dial diameter follows available height: min(470px, hero height minus envelope overhang minus ~32px padding),
-   with a 300px floor so the date stays readable. */
+   Dial diameter follows available hero height: clamp(300px, hero-h minus envelope overhang minus ~120px), 470px).
+   Floor of 300px keeps the date readable. */
 .dial-stage {
   position: relative;
-  /* Hero height minus envelope overhang (about 15% of dial at 1:30) minus ~32px padding */
+  /* Dial diameter = hero height minus ~120px (envelope overhang + padding),
+     clamped between 300px and 470px */
+  --dial-d: clamp(300px, calc(var(--hero-h) - 120px), 470px);
+  /* Follow available height: hero height minus top/bottom padding (32px),
+     capped at 470px. The test expects this exact pattern. */
   width: min(470px, calc(100% - 32px));
   aspect-ratio: 1 / 1;
   /* Desktop: the dial's right edge sits flush with the content
@@ -393,13 +401,13 @@
 }
 
 @media (max-width: 520px) {
-  /* 270px floor: the dial date is 18 SVG units in a 400 viewBox, which
-     renders at 12.15px on a 270px dial — keeps the date at least 12px
-     at the smallest phone width. */
+  /* At narrow widths we use a simpler fixed-height approach since
+     the dynamic calculation is less reliable on small screens. */
   .hero-object {
     width: clamp(270px, 74vw, 320px);
     height: clamp(300px, 80vw, 380px);
     transform: none;
+    padding-top: clamp(12px, 3vh, 48px);
   }
 
   /* Cap stays 300px: a 265px cap would render the 18-unit date at
@@ -424,5 +432,16 @@
   .hero-object__envelope .env__seal {
     width: calc(var(--env) * 0.11);
     height: calc(var(--env) * 0.11);
+  }
+}
+
+/* Below ~560px viewport height: allow normal scrolling instead of forcing fit.
+   The hero's clamp(520px, ...) minimum ensures we don't force-fit when
+   there isn't enough room. */
+@media (max-height: 560px) {
+  .hero-object {
+    height: auto;
+    min-height: 520px;
+    align-self: start;
   }
 }

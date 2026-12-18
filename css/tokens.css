@@ -122,7 +122,9 @@
   --stage-max: 1200px;
   --gutter:    clamp(24px, 4vw, 48px);
 
-  /* Header height for viewport-height calculations */
+  /* Header height for viewport-height calculations.
+     Set dynamically by js/header-height.js (DOMContentLoaded, resize, ResizeObserver).
+     72px is the fallback used when measurement isn't available yet. */
   --header-h: 72px;
 }
 

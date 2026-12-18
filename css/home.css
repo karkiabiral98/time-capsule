@@ -70,7 +70,10 @@
 .home-intro__title {
   font-family: var(--f-display);
   font-weight: 350;
-  font-size: var(--type-display);
+  /* Viewport-relative sizing: 6vw / 9.5vh capped at 100px.
+     Falls back to --type-display if neither is available. */
+  font-size: min(6vw, 9.5vh, 100px);
+  font-size: min(6vw, 9.5vh, 100px, var(--type-display));
   line-height: 1.05;
   letter-spacing: -0.02em;
   max-width: 14ch;
