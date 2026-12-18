@@ -181,12 +181,16 @@
     </div>
 
     <!-- Ticker — a thin scrolling strip of the day's facts, between hero and steps.
-         Two identical runs so the -50% loop is seamless; the second is hidden
-         from assistive tech so the phrase is only read once. -->
+         Two identical groups; the track slides -50% of its own width, so the
+         second group is a perfect copy of the first and the loop has no seam.
+         Each group holds the five facts twice (~2000px wide, wider than a
+         1800px viewport) with a uniform 40px gap; the group's trailing
+         padding equals that gap. The second group is hidden from
+         assistive tech so the facts are only read once. -->
     <div class="home-ticker">
       <div class="home-ticker__track">
-        <span class="home-ticker__run">WRITTEN TODAY<span class="ticker-dot" aria-hidden="true">·</span>SEALED IN YOUR BROWSER<span class="ticker-dot" aria-hidden="true">·</span>OPENED ON ITS DAY<span class="ticker-dot" aria-hidden="true">·</span>NOTHING EDITED<span class="ticker-dot" aria-hidden="true">·</span>NOTHING SKIPPED</span>
-        <span class="home-ticker__run" aria-hidden="true">WRITTEN TODAY<span class="ticker-dot" aria-hidden="true">·</span>SEALED IN YOUR BROWSER<span class="ticker-dot" aria-hidden="true">·</span>OPENED ON ITS DAY<span class="ticker-dot" aria-hidden="true">·</span>NOTHING EDITED<span class="ticker-dot" aria-hidden="true">·</span>NOTHING SKIPPED</span>
+        <span class="home-ticker__run"><span>WRITTEN TODAY<span class="ticker-dot" aria-hidden="true">·</span></span><span>SEALED IN YOUR BROWSER<span class="ticker-dot" aria-hidden="true">·</span></span><span>OPENED ON ITS DAY<span class="ticker-dot" aria-hidden="true">·</span></span><span>NOTHING EDITED<span class="ticker-dot" aria-hidden="true">·</span></span><span>NOTHING SKIPPED<span class="ticker-dot" aria-hidden="true">·</span></span><span>WRITTEN TODAY<span class="ticker-dot" aria-hidden="true">·</span></span><span>SEALED IN YOUR BROWSER<span class="ticker-dot" aria-hidden="true">·</span></span><span>OPENED ON ITS DAY<span class="ticker-dot" aria-hidden="true">·</span></span><span>NOTHING EDITED<span class="ticker-dot" aria-hidden="true">·</span></span><span>NOTHING SKIPPED<span class="ticker-dot" aria-hidden="true">·</span></span></span>
+        <span class="home-ticker__run" aria-hidden="true"><span>WRITTEN TODAY<span class="ticker-dot">·</span></span><span>SEALED IN YOUR BROWSER<span class="ticker-dot">·</span></span><span>OPENED ON ITS DAY<span class="ticker-dot">·</span></span><span>NOTHING EDITED<span class="ticker-dot">·</span></span><span>NOTHING SKIPPED<span class="ticker-dot">·</span></span><span>WRITTEN TODAY<span class="ticker-dot">·</span></span><span>SEALED IN YOUR BROWSER<span class="ticker-dot">·</span></span><span>OPENED ON ITS DAY<span class="ticker-dot">·</span></span><span>NOTHING EDITED<span class="ticker-dot">·</span></span><span>NOTHING SKIPPED<span class="ticker-dot">·</span></span></span>
       </div>
     </div>
 

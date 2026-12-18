@@ -206,4 +206,39 @@ check('every view has a unique document title, and the page has a meta descripti
   assert.strictEqual(new Set(titles).size, titles.length, 'view titles must be unique');
 });
 
+console.log('ticker spacing (this session — ticker keeps moving, gap kept)');
+
+check('ticker track animates ticker-scroll linear infinite', () => {
+  const home = read('home.css');
+  const track = block(home, '.home-ticker__track');
+  assert.match(track, /animation:\s*ticker-scroll\s+60s\s+linear\s+infinite/,
+    '.home-ticker__track must keep `animation: ticker-scroll 60s linear infinite`');
+  assert.match(track, /will-change:\s*transform/, '.home-ticker__track must keep `will-change: transform`');
+});
+
+check('keyboard focus inside the strip pauses the ticker', () => {
+  const home = read('home.css');
+  assert.match(home, /\.home-ticker:focus-within\s*\.home-ticker__track\s*\{/,
+    'expected a `.home-ticker:focus-within .home-ticker__track` rule');
+  assert.match(home, /animation-play-state:\s*paused/,
+    'the focus-within rule must set `animation-play-state: paused`');
+});
+
+check('@keyframes ticker-scroll runs translateX(0) → translateX(-50%)', () => {
+  const home = read('home.css');
+  assert.match(home, /@keyframes\s+ticker-scroll\s*\{/,
+    'expected a `@keyframes ticker-scroll` block');
+  assert.match(home, /from\s*\{\s*transform\s*:\s*translateX\(0\)/,
+    'keyframes must start at `translateX(0)`');
+  assert.match(home, /to\s*\{\s*transform\s*:\s*translateX\(-50%\)/,
+    'keyframes must end at `translateX(-50%)`');
+});
+
+check('ticker→"How it works" gap is kept on the steps section', () => {
+  const home = read('home.css');
+  const below = block(home, '.home-below');
+  assert.match(below, /padding-top:\s*var\(--s-9\)/,
+    '.home-below must keep `padding-top: var(--s-9)` (~96px) so the ticker bottom is ~88px from "How it works"');
+});
+
 console.log('  css-polish: ' + passed + ' checks passed');

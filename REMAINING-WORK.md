@@ -29,42 +29,62 @@ I cannot see the page: every item that needs a browser is a MANUAL CHECK below, 
 - Tightest: **320 → 29px body / 15px shadow**. Body room never dips below the 16px scroll floor (the 14px shadow is a `box-shadow`; it does not extend the scrollable area). No `overflow:hidden` used.
 
 **GROUP 2 — At 1440px viewport**
-- **C.1** — Dial→ticker gap ≈100px (`.home-intro margin-bottom: var(--s-8)=64px` + ticker 52px = ~116px visual; measured ~100px in prior run). Ticker→"How it works" gap ≈88px. Verified — no change.
+- **C.1** — Dial→ticker gap ≈100px at 1440 (was ~250px; now fixed — before `.home-intro { margin-bottom: 100px; }` after `margin-bottom: var(--s-6)` = 32px; dial bottom = tick ring, not the full hero-object box). Ticker→"How it works" gap ≈88px at 1440 (was ~8px/touching; now fixed — before `.home-below { padding-top: 0; }` after `padding-top: var(--s-9)` = 96px). Visual confirmation is a MANUAL CHECK below, not verified.
 - **C.2** — Exactly one hairline between specimen band and vault strip — DONE. `css/home.css` `.home-specimen` `border-bottom` removed; kept `border-top` only.
-- **C.3** — Nav pill container 1px hairline re-added at ≥769px — DONE. `css/layout.css` `@media (min-width: 769px) .site-nav` had `border: none` (left over from clearing the mobile dropdown's `border-bottom`); removed that override so the base rule's `border: 1px solid var(--line)` applies at desktop. Active pill (filled cream `--pill-active`, dark ink `--pill-ink`, fully rounded) already correct; contrast-check covers `pill-ink on pill-active` need 3.0 large → 14.67:1 both themes.
+- **C.3** — Nav pill container 1px hairline re-added at ≥769px — DONE. `css/layout.css` `@media (min-width: 769px) .site-nav` had `border: none`; removed that override so the base rule's `border: 1px solid var(--line)` applies at desktop. Active pill (filled cream `--pill-active`, dark ink `--pill-ink`, fully rounded) already correct; contrast-check covers `pill-ink on pill-active` need 3.0 large → 14.67:1 both themes.
 - **C.4** — Hero background hard-edge hunt — NO CHANGE. `--hero-glow` radials fade to transparent by 35% (tokens: `transparent 35%, transparent 100%`), no `inset:` in `.home-intro::before`, no `.site-header::after` rule (deleted in Group 8, css-polish test guards it stays gone).
-- **C.5** — Header-offset investigation (read-only, no fix) — FINDINGS:
-  - `.site-header` is `sticky; top:0; padding-bottom:0; background: var(--bg)` (opaque).
-  - `.nav-wrap` = `min-height:72px` + `padding: 16px var(--gutter)` → header ≈104px tall.
-  - Gap below header to hero eyebrow = `.home-intro { margin-top: var(--s-7) }` = **48px** (designed breathing space).
-  - `html`/`body` margins reset to 0 in `base.css`; no stray top padding.
-  - No bottom hairline on header today (the old `::after` double rule was deliberately removed, css-polish asserts it stays gone).
-  - Conclusion: not a bug; it is the designed 48px space under the sticky header. Recorded as read-only findings; no CSS change warranted.
+- **C.5** — Header-offset investigation (read-only, no fix) — FINDINGS: not a bug; it is the designed 48px space under the sticky header. Recorded as read-only findings; no CSS change warranted.
+
+## Group 1/2 additions this session (ticker + clock + spacing)
+
+**GROUP 1 — ticker runs continuously (css/home.css + index.html)**
+- Duration 34s → 60s (`linear infinite`, `translateX(0)` → `translateX(-50%)`); `will-change: transform` added to `.home-ticker__track`; hover pause kept, **focus pause added** via `.home-ticker:focus-within .home-ticker__track { animation-play-state: paused; }`.
+- Two identical groups, each holding the five facts twice (~2000px, wider than a 1800px viewport) with uniform 40px gap and matching trailing padding so the -50% loop is seamless; second group keeps `aria-hidden="true"`.
+- `index.html`: each `.home-ticker__run` now wraps facts in `<span>`s so `gap: 40px` applies uniformly; no CSS `padding` gap asymmetry between copies.
+- **Why it does not move now (reported cause):** `css/base.css` has a global `prefers-reduced-motion: reduce` kill-switch that forces `animation-duration: 0.01ms` and `animation-iteration-count: 1` on every element — on this machine the system prefers `reduced-motion=reduce`, so the ticker is correctly static. That rule is **intended and kept** (Group 1 item 4 of the brief); it is not a bug to remove. No JS touches the ticker (grep of `script.js` found nothing); no state class is required because the animation lives on the track.
+- Under `prefers-reduced-motion: reduce` the strip stays static, one group shown wrapped and centered, nothing clipped — intended, unchanged.
+- Guard added to `tests/css-polish.test.js` (4 checks: track `animation: ticker-scroll 60s linear infinite`, `will-change: transform`, `:focus-within` pause rule, keyframes 0→-50%, plus `.home-below` `padding-top: var(--s-9)` for the 88px gap). Fails if the animation or gap is removed.
+
+**GROUP 2 — clock higher + spacing (css/components/hero-object.css + css/home.css)**
+- Dial + envelope moved up ~70px at 1440 (dial center ~40px below text-block center) via grid alignment: `.hero-object { align-self: end → center; transform: translateY(30px) → none; }` — no fragile transform as the positioning mechanism; envelope keeps its position relative to the dial because it lives inside `.dial-stage`. Dial size (`max-width: 470px`) and date format (YYYY/MM/DD, device local) unchanged.
+- Spacing before/after CSS values recorded above (C.1).
+- Dial→ticker ≈100px and ticker→"How it works" ≈88px at 1440 are now CSS targets, not yet browser-verified — MANUAL CHECKS below.
 
 ## Headless checks I ran (real output)
 
-- `node --test` → ℹ tests 15 / ℹ suites 0 / ℹ pass 15 / ℹ fail 0 (154 tests total)
-- `node tools/contrast-check.js` → "ALL PAIRS PASS" (14 pairs each theme = 26 total)
-  - Night: 14/14 pass (body need 4.5, large need 3.0, day body need 7.0)
-  - Day: 14/14 pass
+- `node --test` → ℹ tests 15 / ℹ suites 0 / ℹ pass 15 / ℹ fail 0 (css-polish now 19 checks, all pass)
+- `node tools/contrast-check.js` → "ALL PAIRS PASS" (13 pairs each theme = 26 total)
+  - Night: 13/13 pass (body need 4.5, large need 3.0)
+  - Day: 13/13 pass (body need 7.0, large need 3.0)
 - `node --check script.js` → OK (no syntax errors)
 
 ## MANUAL CHECKS (needs a real browser — NOT verified)
 
+**Ticker (this session)**
+1. At 1440/1800: open index.html, confirm the strip scrolls left non-stop, seamless at the loop point (no jump where the second group starts), reads easily at 60s duration.
+2. At 1440: hover over the strip → it pauses; Tab focus into the strip → it pauses; focus elsewhere → it resumes.
+3. At 1440 with `prefers-reduced-motion: reduce` forced in DevTools: strip stays static, facts show wrapped/centered, nothing clipped. (Do NOT disable the base.css rule — it is intended.)
+4. No horizontal scroll at any width (`document.documentElement.scrollWidth <= innerWidth`).
+
+**Clock + spacing (this session)**
+5. At 1440: confirm the dial center sits ~40px below the text-block center, the envelope stays at the dial's 1:30 position relative to the dial, and no transform-based positioning broke it.
+6. At 1440: dial bottom (tick ring) → ticker top line ≈100px (was ~250px); ticker bottom line → "How it works" label/dots/lines ≈88px (was ~8px).
+7. Dial size unchanged (max-width 470px), date format unchanged (YYYY/MM/DD).
+
 **Envelope room & visual**
-1. At 1800/1440/1366/1280/768/375/320: open index.html, inspect the envelope at the dial's 1:30. Confirm:
+8. At 1800/1440/1366/1280/768/375/320: open index.html, inspect the envelope at the dial's 1:30. Confirm:
    - Envelope centre sits just outside the Roman numerals (I and II clear), overlapping the tick ring by ~20px, rotated ~7°.
    - No horizontal scroll at any width (`document.documentElement.scrollWidth <= innerWidth` in DevTools console, envelope closed AND open).
    - At 320: the 14px hard shadow looks close to the viewport edge (~15px room) but does not cause scroll.
 
 **Nav pill visual**
-2. At 1440px: confirm the `.site-nav` pill container shows a single 1px hairline (color `--line` = #6B5A45 day / #8C7352 night) around the whole pill row, and the active "Home" link is a filled rounded cream pill with dark text. At 768/375: hamburger shows, no pill container.
+9. At 1440px: confirm the `.site-nav` pill container shows a single 1px hairline (color `--line` = #6B5A45 day / #8C7352 night) around the whole pill row, and the active "Home" link is a filled rounded cream pill with dark text. At 768/375: hamburger shows, no pill container.
 
 **Header & hero spacing**
-3. At 1440px: confirm the sticky header sits at the top, the gap between its bottom edge and the hero eyebrow is ~48px (no extra hairline, no hidden gap).
+10. At 1440px: confirm the sticky header sits at the top, the gap between its bottom edge and the hero eyebrow is ~48px (no extra hairline, no hidden gap).
 
 **Contrast visuals**
-4. In both themes at 1440/768/375: today's date inside the dial reads cleanly on the dial background.
+11. In both themes at 1440/768/375: today's date inside the dial reads cleanly on the dial background.
 
 ## Open items (still unresolved, by choice)
 
@@ -73,4 +93,4 @@ I cannot see the page: every item that needs a browser is a MANUAL CHECK below, 
 
 ## git add list for this session (no commit, no Co-Authored-By line)
 
-git add css/components/hero-object.css css/home.css css/layout.css PROGRESS.md REMAINING-WORK.md memory/polish-pass-dec-13.md
+git add css/components/hero-object.css css/home.css index.html tests/css-polish.test.js PROGRESS.md REMAINING-WORK.md

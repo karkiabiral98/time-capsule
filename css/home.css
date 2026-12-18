@@ -10,8 +10,11 @@
   align-items: start;
   /* 48px space between sticky header and the hero label. */
   margin-top: var(--s-7);
-  /* ~100px empty space between the dial bottom and the ticker band. */
-  margin-bottom: 100px;
+  /* Bottom space above the ticker band. Was 100px, which left the dial-bottom
+     (tick ring) to ticker-top gap at ~250px at 1440. Reduced to var(--s-6)
+     so the dial-bottom → ticker-top gap reads closer to ~100px at 1440.
+     The dial bottom is the tick ring (r=178), not the full hero-object box. */
+  margin-bottom: var(--s-6);
   position: relative;
   isolation: isolate;
 }
@@ -126,7 +129,8 @@
    True screen-edge bleed: 100vw reaches the viewport, and the
    `calc(50% - 50vw)` left margin re-centers it over the 1200px column.
    html/body keep overflow-x: clip, so this adds no horizontal scroll.
-   The hero sits 100px above it, so the dial-to-ticker gap reads ~100px. */
+   The hero's bottom space (`.home-intro { margin-bottom: var(--s-6) }`)
+   sits above the ticker band. */
 .home-ticker {
   background: var(--surface-2);
   border-top: 1px solid var(--line);
@@ -140,23 +144,54 @@
 .home-ticker__track {
   display: flex;
   width: max-content;
-  animation: ticker-scroll 34s linear infinite;
+  /* 60s loop, linear, endless; the two groups are identical, so
+     -50% of the track lands exactly on the second group's start. */
+  animation: ticker-scroll 60s linear infinite;
+  will-change: transform;
 }
 
-.home-ticker:hover .home-ticker__track {
+/* Pause while the pointer is over the strip, or while keyboard focus is
+   anywhere inside it (the envelope is outside the strip, so this only
+   affects the ticker itself). */
+.home-ticker:hover .home-ticker__track,
+.home-ticker:focus-within .home-ticker__track {
   animation-play-state: paused;
 }
 
 .home-ticker__run {
   flex: none;
+  display: flex;
+  gap: 40px;
+  /* Uniform spacing: 40px between facts inside a group and 40px between
+     the two groups (the gap, then 20px of trailing padding on each
+     group edge). The -50% loop point therefore looks the same as
+     any point inside a group. */
+  padding: 14px 20px;
   font-family: var(--f-label);
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-soft);
-  padding: 14px 48px;
   white-space: nowrap;
+}
+
+/* Each fact is its own flex item, so it is 40px from its neighbour. */
+.home-ticker__run > span {
+  flex: none;
+}
+
+/* Under reduced motion the strip must stay readable: one group shown,
+   facts wrapping instead of scrolling, nothing clipped. */
+@media (prefers-reduced-motion: reduce) {
+  .home-ticker__track {
+    animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .home-ticker__run + .home-ticker__run {
+    display: none;
+  }
 }
 
 .home-ticker__run .ticker-dot {
@@ -170,7 +205,10 @@
 }
 
 .home-below {
-  padding-top: 0;
+  /* Space between the ticker's bottom hairline and the "How it works"
+     eyebrow/dots/lines row. Was 0, so they touched (~8px). Added var(--s-9)
+     so the gap reads ~96px at 1440 (~88px target). */
+  padding-top: var(--s-9);
 }
 
 .home-section-label {

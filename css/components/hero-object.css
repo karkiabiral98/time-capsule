@@ -28,17 +28,20 @@
      content container's right edge. */
   width: 100%;
   height: clamp(440px, 60vw, 720px);
-  align-self: end; /* pin hero bottom to the copy column's bottom so no dead zone under the buttons */
+  /* Align the dial column with the text column instead of pinning the
+     hero box to the cell bottom; that was what left the dial sitting too
+     low. Positioning is done through grid alignment, not a transform. */
+  align-self: center;
   background: transparent;
   border-radius: var(--radius);
-  transform: translateY(30px);
+  transform: none;
   animation: heroSettle 600ms var(--ease) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-object {
     animation: none;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
