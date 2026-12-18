@@ -30,9 +30,9 @@
   /* Hero height = viewport height minus header height.
      Uses 100svh (small viewport height) with 100vh fallback.
      Below ~560px viewport height we allow normal scrolling instead of forcing fit. */
-  --hero-h: calc(100svh - var(--header-h));
-  height: calc(100svh - var(--header-h));
-  height: calc(100vh - var(--header-h)); /* vh fallback */
+  --hero-h: min(880px, calc(100svh - var(--header-h)));
+  height: min(880px, calc(100svh - var(--header-h)));
+  height: min(880px, calc(100vh - var(--header-h))); /* vh fallback */
   /* Dial diameter follows available viewport height:
      clamp(300px, calc(100svh - var(--header-h) - 48px), 470px)
      48px accounts for 24px clearance at dial bottom (×2 for radius) + envelope top 8px below header.

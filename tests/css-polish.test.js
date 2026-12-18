@@ -246,11 +246,11 @@ console.log('hero viewport-height sizing (this session — fits on common laptop
 check('hero-object uses viewport-height sizing with svh/vh fallback', () => {
   const heroObj = read('components/hero-object.css');
   const heroObjBlock = block(heroObj, '.hero-object');
-  // Must have height using calc(100svh - var(--header-h)) with vh fallback
-  assert.match(heroObjBlock, /height:\s*calc\(100svh\s*-\s*var\(--header-h\)\)/,
-    '.hero-object must use `height: calc(100svh - var(--header-h))`');
-  assert.match(heroObjBlock, /height:\s*calc\(100vh\s*-\s*var\(--header-h\)\)/,
-    '.hero-object must have vh fallback: `height: calc(100vh - var(--header-h))`');
+  // Must have height using min(880px, calc(100svh - var(--header-h))) with vh fallback
+  assert.match(heroObjBlock, /height:\s*min\(880px,\s*calc\(100svh\s*-\s*var\(--header-h\)\)\)/,
+    '.hero-object must use `height: min(880px, calc(100svh - var(--header-h)))`');
+  assert.match(heroObjBlock, /height:\s*min\(880px,\s*calc\(100vh\s*-\s*var\(--header-h\)\)\)/,
+    '.hero-object must have vh fallback: `height: min(880px, calc(100vh - var(--header-h)))`');
 });
 
 check('dial-stage diameter follows available height with 300px floor and 470px cap', () => {
