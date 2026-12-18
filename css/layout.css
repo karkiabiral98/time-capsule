@@ -117,17 +117,6 @@
 html:not([data-theme="light"]) .theme-toggle .icon-sun { display: block; }
 html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
 
-.site-header::after {
-  content: '';
-  display: block;
-  /* Single rule, inset to the content column so its edges match the text:
-     stage max-width minus the two side gutters. Below ~1150px the column is
-     the full viewport width and the rule spans 100%. */
-  width: min(100%, calc(var(--stage-max) - 2 * var(--gutter)));
-  margin: 0 auto;
-  border-bottom: 1px solid var(--line);
-  transition: border-color var(--dur) var(--ease);
-}
 
 .site-nav {
   display: flex;

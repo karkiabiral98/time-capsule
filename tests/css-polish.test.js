@@ -31,6 +31,11 @@ function block(css, sel) {
   return css.slice(start, end);
 }
 
+/* True when a `sel { … }` rule exists in css. */
+function hasRule(css, sel) {
+  return css.indexOf(sel + ' {') !== -1;
+}
+
 console.log('css polish (Bug #8)');
 
 check('font-synthesis is disabled in base.css (no faux-bold synthesis)', () => {
@@ -62,14 +67,16 @@ check('first-line indent mechanism is removed from the hero lede', () => {
 
 console.log('edge alignment (Fix 1)');
 
-check('header rule is a single 1px line, not a double hairline', () => {
-  const after = block(read('layout.css'), '.site-header::after');
-  assert.doesNotMatch(after, /border-top/,
-    '`.site-header::after` must not draw a top border (that made the double line)');
-  assert.doesNotMatch(after, /height\s*:\s*3px/, 'the 3px band height must be gone');
-  assert.match(after, /border-bottom\s*:\s*1px solid var\(--line\)/);
-  assert.match(after, /calc\(var\(--stage-max\) - 2 \* var\(--gutter\)\)/,
-    'header rule must be inset to the content column');
+check('no plain rule is drawn under the header; the ember scroll line remains', () => {
+  const layout = read('layout.css');
+  assert.doesNotMatch(layout, /\.site-header::after\s*\{/,
+    'the plain rule under the header must be removed entirely (no rule, no line)');
+  // The scroll progress line must still exist and still be the ember line.
+  assert.match(layout, /\.scroll-progress__fill\s*\{/,
+    'the scroll progress fill rule must remain');
+  const fill = block(layout, '.scroll-progress__fill');
+  assert.match(fill, /background:\s*var\(--ember\)/,
+    'the scroll progress fill must stay the ember line');
 });
 
 check('footer rule is inset to the footer gutters', () => {
@@ -82,10 +89,10 @@ check('footer rule is inset to the footer gutters', () => {
   assert.match(before, /border-top\s*:\s*1px solid var\(--line\)/);
 });
 
-check('specimen card spans the column; only the letter text is capped', () => {
+check('specimen card is capped at ~580px and the letter text keeps its measure', () => {
   const home = read('home.css');
-  assert.doesNotMatch(block(home, '.home-specimen__frame'), /max-width/,
-    '.home-specimen__frame must have no width cap');
+  assert.match(block(home, '.home-specimen__frame'), /max-width\s*:\s*580px/,
+    '.home-specimen__frame must cap at 580px so the card stays inside the column and band');
   assert.match(block(home, '.home-specimen__body'), /max-width\s*:\s*var\(--measure\)/);
 });
 
@@ -163,6 +170,27 @@ check('a readable long date is shown next to the date input', () => {
   const script = readRoot('script.js');
   assert.match(script, /function updateLongDate\(/);
   assert.match(script, /el\.letterDateLong\.textContent/);
+});
+
+console.log('theme parity (Group 9)');
+
+check('decorative washes and rings mix tokens, not hard-coded night tints', () => {
+  const home = read('home.css');
+  const vault = read('components/vault.css');
+  const compose = read('components/compose.css');
+  // No night-only RGB tints should remain — they would stay fixed in the
+  // light theme.
+  assert.doesNotMatch(home, /rgba\(224, 85, 43/, 'home.css still hard-codes a night ember tint');
+  assert.doesNotMatch(vault, /rgba\(224, 85, 43/, 'vault.css still hard-codes a night ember tint');
+  assert.doesNotMatch(vault, /rgba\(201, 162, 90/, 'vault.css still hard-codes a night brass tint');
+  assert.doesNotMatch(vault, /rgba\(140, 107, 67/, 'vault.css still hard-codes a night sepia tint');
+  assert.doesNotMatch(compose, /rgba\(140, 107, 67/, 'compose.css still hard-codes a night sepia tint');
+  // The replacements must mix a semantic token so both themes follow.
+  assert.match(home, /color-mix\(in srgb, var\(--ember\) 12%, transparent\)/, 'the intro dot ring must mix the ember token');
+  assert.match(vault, /color-mix\(in srgb, var\(--brass\) 10%, transparent\)/, 'the waiting/sent badge wash must mix the brass token');
+  assert.match(vault, /color-mix\(in srgb, var\(--sepia\) 14%, transparent\)/, 'the ready badge wash must mix the sepia token');
+  assert.match(vault, /color-mix\(in srgb, var\(--ember\) 25%, transparent\)/, 'the timeline "today" ring must mix the ember token');
+  assert.match(compose, /color-mix\(in srgb, var\(--sepia\) 10%, transparent\)/, 'the seal-link wash must mix the sepia token');
 });
 
 console.log('meta + titles (Fix 6)');

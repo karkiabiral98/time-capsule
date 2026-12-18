@@ -209,6 +209,7 @@
       </div>
 
       <div class="home-specimen">
+        <div class="home-specimen__inner">
         <figure class="home-specimen__frame">
           <p class="home-specimen__meta">
             <strong>Written</strong> five years earlier, the same month<br />
@@ -227,13 +228,16 @@
           <h2 class="home-specimen__title">A letter, opened on its day.</h2>
           <p class="home-specimen__text">Every letter arrives exactly as it was written. Nothing is edited, nothing is skipped, and nothing gives way before its date.</p>
         </div>
+        </div>
       </div>
 
       <div class="home-vault">
         <div class="home-vault__figure">
           <span class="home-vault__count" id="homeVaultCount" aria-live="polite">0</span>
-          <p class="home-vault__label" id="homeVaultLabel">letters are waiting in your vault</p>
-          <p class="home-vault__sub">Nothing is sealed yet. Your first letter will rest here until its day.</p>
+          <div class="home-vault__text">
+            <p class="home-vault__label" id="homeVaultLabel">letters are waiting in your vault</p>
+            <p class="home-vault__sub">Nothing is sealed yet. Your first letter will rest here until its day.</p>
+          </div>
         </div>
         <button class="btn btn--outline" type="button" onclick="TC.showView('vault')">
           Open the vault

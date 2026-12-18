@@ -4,12 +4,14 @@
 
 .home-intro {
   display: grid;
-  grid-template-columns: 7fr 5fr;
+  /* Text column at ~46% of the container (~510px at 1440); dial gets the rest. */
+  grid-template-columns: 46% minmax(0, 1fr);
   gap: clamp(32px, 6vw, 72px);
   align-items: start;
   /* 48px space between sticky header and the hero label. */
   margin-top: var(--s-7);
-  margin-bottom: var(--s-8);
+  /* ~100px empty space between the dial bottom and the ticker band. */
+  margin-bottom: 100px;
   position: relative;
   isolation: isolate;
 }
@@ -52,7 +54,8 @@
   flex: none;
   border-radius: var(--radius-pill);
   background: var(--ember);
-  box-shadow: 0 0 0 4px rgba(224, 85, 43, 0.12);
+  /* Soft ring: a tint of the ember token so it tracks both themes. */
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ember) 12%, transparent);
 }
 
 /* Two-line headline. Letter-spacing stays at the -0.02em floor so glyphs
@@ -90,8 +93,15 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 20px 28px;
+  /* Button and link share one row on wider screens, ~24px apart. */
+  gap: 20px 24px;
   margin-bottom: 24px;
+}
+
+/* Neither action may wrap its label. */
+.home-intro__actions .btn,
+.home-intro__actions .text-link--arrow {
+  white-space: nowrap;
 }
 
 /* Small reassurance line under the actions — muted but legible. */
@@ -111,20 +121,20 @@
 }
 
 /* Ticker — a thin dark band between the hero and the steps.
-   Full-bleed edge to edge, hairlines above and below, mono text that scrolls slowly.
-   Two identical runs in the track; translateX(-50%) loops seamlessly. */
+   Hairlines above and below, mono text that scrolls slowly.
+   Two identical runs in the track; translateX(-50%) loops seamlessly.
+   True screen-edge bleed: 100vw reaches the viewport, and the
+   `calc(50% - 50vw)` left margin re-centers it over the 1200px column.
+   html/body keep overflow-x: clip, so this adds no horizontal scroll.
+   The hero sits 100px above it, so the dial-to-ticker gap reads ~100px. */
 .home-ticker {
   background: var(--surface-2);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   overflow: hidden;
-  margin-bottom: var(--s-8);
   height: 52px;
-  margin-left: calc(-1 * var(--gutter));
-  margin-right: calc(-1 * var(--gutter));
-  padding-left: var(--gutter);
-  padding-right: var(--gutter);
-  width: calc(100% + 2 * var(--gutter));
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
 }
 
 .home-ticker__track {
@@ -260,23 +270,31 @@
   max-width: 34ch;
 }
 
-/* Specimen — card rotated -2deg; full-bleed section with slightly lighter background tone. */
+/* Specimen — card rotated -2deg. The band bleeds to the true screen edges;
+   __inner re-centers the 1200px column so the card and copy line up with the
+   rest of the page. */
 .home-specimen {
-  display: grid;
-  grid-template-columns: 7fr 5fr;
-  gap: 48px;
-  align-items: center;
-  margin: 0 0 var(--s-8);
-  padding: var(--s-8) calc(-1 * var(--gutter));
   background: var(--surface-2);
   /* Hairlines frame the band; the vault strip below adds its own top line. */
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  margin-left: calc(-1 * var(--gutter));
-  margin-right: calc(-1 * var(--gutter));
-  width: calc(100% + 2 * var(--gutter));
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-bottom: var(--s-8);
+  padding: var(--s-8) 0;
 }
 
+.home-specimen__inner {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: 48px;
+  align-items: center;
+  max-width: var(--stage-max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* The card is capped so it always sits fully inside the column and the band. */
 .home-specimen__frame {
   background: var(--sheet);
   color: var(--sheet-ink);
@@ -285,6 +303,8 @@
   padding: clamp(28px, 4vw, 40px);
   box-shadow: var(--shadow-paper);
   margin: 0;
+  max-width: 580px;
+  justify-self: start;
   transform: rotate(-2deg);
 }
 
@@ -366,7 +386,8 @@
   border-top: 1px solid var(--sheet-rule);
 }
 
-/* Vault strip — a big ember count on the left, outlined button on the right. */
+/* Vault strip — a big ember count on the left, with the label and its italic
+   sub-line stacked as two left-aligned lines beside it; outlined button on the right. */
 .home-vault {
   display: flex;
   flex-wrap: wrap;
@@ -381,7 +402,16 @@
 .home-vault__figure {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 24px;
+}
+
+/* Label + sub sit in a left-aligned column, stacked, beside the count. */
+.home-vault__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
 }
 
 /* The count sits inside a soft circular ember glow. */
@@ -408,15 +438,14 @@
   font-weight: 500;
   color: var(--text);
   margin: 0;
-  white-space: nowrap;
 }
 
 .home-vault__sub {
   font-style: italic;
   font-size: 15px;
+  line-height: 1.45;
   color: var(--text-soft);
   margin: 0;
-  white-space: nowrap;
 }
 
 .home-vault .btn--outline {
@@ -476,7 +505,7 @@
     gap: 32px;
   }
 
-  .home-specimen {
+  .home-specimen__inner {
     grid-template-columns: 1fr;
     gap: 28px;
   }

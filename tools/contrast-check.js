@@ -31,8 +31,8 @@ var themes = {
     ember:     '#E4512B',
     accent:    '#E4512B',   // = --ember
     'on-accent': '#150F0C', // = --bg-primary
-    'pill-active': '#A83214',
-    'pill-ink':    '#FFFDF5'
+    'pill-active': '#F1E6D0',
+    'pill-ink':    '#1C1410'
   },
   day: {
     bg:        '#E8DCC0',
@@ -49,8 +49,8 @@ var themes = {
     ember:     '#9A3812',
     accent:    '#9A3812',   // = --ember
     'on-accent': '#FAF4E4', // = --sheet
-    'pill-active': '#A83214',
-    'pill-ink':    '#FFFDF5'
+    'pill-active': '#F1E6D0',
+    'pill-ink':    '#1C1410'
   }
 };
 

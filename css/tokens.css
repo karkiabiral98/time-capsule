@@ -29,9 +29,9 @@
     transparent 35%,
     transparent 100%);
 
-  /* Nav pill fill (active) */
-  --pill-active: #A83214;  /* darker ember for better contrast */
-  --pill-ink:    #FFFDF5;
+  /* Nav pill fill (active): a filled CREAM pill with dark text. */
+  --pill-active: #F1E6D0;
+  --pill-ink:    #1C1410;
 
   /* Hairline — antique gold line against dark bg */
   --line: #8C7352;
@@ -57,6 +57,12 @@
   --wax:       var(--ember);
   --wax-light: #F08A5A;
   --wax-deep:  #9E3618;
+
+  /* Hero envelope illustration — warm grey-beige stock, identical in both
+     themes (a physical object, not a themed surface). */
+  --env-body: #C9BFA7;
+  --env-flap: #B7AC90;  /* the V flap, clearly darker than the body */
+  --env-fold: #B0A488;  /* the two lower fold lines */
 
   /* Shadows — warm, no glow, no neon, no blue */
   --shadow-paper:         6px 6px 0 #0D0A07;
@@ -138,8 +144,9 @@
     transparent 35%,
     transparent 100%);
 
-  --pill-active: #A83214;  /* darker ember for better contrast */
-  --pill-ink:    #FFFDF5;
+  /* Active pill: cream fill, dark text (light theme). */
+  --pill-active: #F1E6D0;
+  --pill-ink:    #1C1410;
 
   --line: #6B5A45;
 
