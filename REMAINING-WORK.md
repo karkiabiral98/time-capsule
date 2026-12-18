@@ -33,3 +33,35 @@
 git add css/components/hero-object.css css/home.css tests/css-polish.test.js REMAINING-WORK.md
 
 Note: `tools/measure-fit.html` is listed in `.gitignore` (dev-only page), so it is NOT added.
+
+
+## Home hero envelope → Write view (this session — complete)
+
+**What changed (3 files):**
+
+**index.html** — Replaced the nested popup (`#homeLetter.env__letter` with its text and "Compose a letter" CTA) with a single `<button id="homeEnvelope" class="hero-object__envelope" aria-label="Write a letter" title="Write a letter">`. The `.env` graphics (flap, face, seal, liner), the `.env__postmark` DOM (with `#homePostmarkDate`), and the `.env__address` all stay. Removed `aria-expanded` (no longer open/closed state). Envelope wrapper position (`left: 88% / top: 9.2% / width: 26% / rotate(7deg)`) untouched.
+
+**css/components/hero-object.css** — Deleted `.env__letter`, `.env__letter-text`, `.env__letter-cta` rules (popup gone). Replaced `.home-envelope.is-open .env__flap` / `.home-envelope.is-open .env__letter` with hover/focus-visible flap hint (`rotateX(-16deg)`) and a standalone `.env__flap.is-open` rule (played by JS on click before navigating). Kept focus-visible ring on the wrapper. Kept wrapper position/size/rotation and all responsive breakpoints unchanged.
+
+**script.js** — `initHomeEnvelope()` rewritten: click plays flap-open animation (~500ms) then calls `window.TC.startNewLetter()` (same mechanism as the Compose button) → `showView('compose')`; falls back to direct `showView('compose')` if `TC` isn't ready. Guards: skips on Ctrl/Meta/Shift or middle click; double-click guard (`navigating` flag); 800ms fallback if `transitionend` never fires; immediate navigate under `prefers-reduced-motion`. `showView()` removes `is-open` from wrapper + flap and resets `aria-label` to "Write a letter" when leaving Home. Envelope wrapper position/size/rotation untouched.
+
+**Tests:** `tests/css-polish.test.js` unchanged (no popup guards were there; all 25 existing checks still pass).
+
+**Verification:**
+- `node --test`: all 15 suites pass, 0 failures (css-polish: 25 checks pass).
+- `node tools/contrast-check.js`: all 26 pairs pass (13 per theme, night + day).
+
+**MANUAL CHECKS (needs a real browser — cannot run headless):**
+
+1. Open `index.html` in Chrome/Edge/Firefox at 1280x768. Click the envelope on Home: flap should open (~450–500ms), then the Write view should open.
+2. Enter key on the envelope button should do the same (native button behavior).
+3. Under `prefers-reduced-motion: reduce`, clicking should navigate immediately with no animation.
+4. Ctrl/Cmd/Shift click and middle click on the envelope should let the browser handle them normally (new tab / etc.).
+5. Double-clicking the envelope should navigate only once.
+6. After navigating to Write, then back to Home, the envelope flap should not be stranded open (`is-open` removed from wrapper + flap).
+7. Write view should open scrolled to top (showView already does `window.scrollTo({top: 0})`).
+8. Confirm no horizontal scroll at 1800/1440/1366/1280/768/375/320 — clock, date, and ticker all visible.
+
+**git add list for this session (no commit — user commits themselves):**
+
+git add index.html css/components/hero-object.css script.js

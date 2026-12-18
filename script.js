@@ -235,18 +235,14 @@
       // Fold the home envelope back shut before leaving so it is never
       // stranded in the open state on another view.
       const envelopeWrapper = el.homeEnvelope.closest('.home-envelope');
+      const flap = envelopeWrapper?.querySelector('.env__flap');
       if (envelopeWrapper && envelopeWrapper.classList.contains('is-open')) {
         envelopeWrapper.classList.remove('is-open');
         el.homeEnvelope.setAttribute('aria-expanded', 'false');
-        el.homeEnvelope.setAttribute('aria-label', 'Open the envelope');
-        const letter = envelopeWrapper.querySelector('.env__letter');
-        if (letter) {
-          if ('inert' in letter) letter.inert = true;
-          else letter.setAttribute('inert', 'true');
-        }
-        const cta = letter ? letter.querySelector('.env__letter-cta') : null;
-        if (cta) cta.tabIndex = -1;
+        el.homeEnvelope.setAttribute('aria-label', 'Write a letter');
       }
+      // Also remove the flap's is-open class if it was added by the click handler.
+      if (flap) flap.classList.remove('is-open');
     }
     if (name !== 'open') {
       el.openIntro.hidden = false;
@@ -366,50 +362,44 @@
 
   function initHomeEnvelope() {
     if (!el.homeEnvelope) return;
-    const envelopeWrapper = el.homeEnvelope.closest('.home-envelope');
-    const letter = envelopeWrapper ? envelopeWrapper.querySelector('.env__letter') : null;
-    const cta = letter ? letter.querySelector('.env__letter-cta') : null;
-    const isOpen = () => envelopeWrapper?.classList.contains('is-open') ?? false;
 
-    function setOpen(open) {
-      const wasOpen = isOpen();
-      if (envelopeWrapper) {
-        envelopeWrapper.classList.toggle('is-open', open);
+    const envelopeWrapper = el.homeEnvelope.closest('.home-envelope');
+    const flap = envelopeWrapper?.querySelector('.env__flap');
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let navigating = false; // guard against double-clicks
+
+    // Play the flap-open animation, then navigate to Write view.
+    async function openAndNavigate(e) {
+      // Let browser handle modifier keys and middle click.
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
+
+      if (navigating) return;
+      navigating = true;
+
+      if (flap && !prefersReduced) {
+        flap.classList.add('is-open');
+        // Wait for the flap animation (~500ms) then navigate.
+        await new Promise(resolve => {
+          const onEnd = () => {
+            flap.removeEventListener('transitionend', onEnd);
+            resolve();
+          };
+          flap.addEventListener('transitionend', onEnd);
+          // Fallback: navigate after 800ms if transition never fires.
+          setTimeout(resolve, 800);
+        });
       }
-      el.homeEnvelope.setAttribute('aria-expanded', open ? 'true' : 'false');
-      el.homeEnvelope.setAttribute('aria-label', open ? 'Close the envelope' : 'Open the envelope');
-      if (letter) {
-        if ('inert' in letter) letter.inert = !open;
-        else letter.setAttribute('inert', open ? '' : 'true');
+
+      // Navigate to Write view using the same mechanism as the Compose button.
+      if (window.TC && typeof window.TC.startNewLetter === 'function') {
+        window.TC.startNewLetter();
+      } else {
+        // Fallback if TC isn't ready yet.
+        showView('compose');
       }
-      if (cta) cta.tabIndex = open ? 0 : -1;
-      // Move focus: onto the CTA when opening, back to the button when
-      // closing (so keyboard users are never stranded in the card).
-      if (open && !wasOpen && cta) cta.focus({ preventScroll: true });
-      if (!open && wasOpen) el.homeEnvelope.focus({ preventScroll: true });
     }
 
-    // A real <button> already handles click + Enter + Space, so no
-    // keyboard keydown is needed for opening. The CTA lives outside the
-    // button (sibling div), so stop its click from bubbling up to toggle the envelope.
-    if (cta) cta.addEventListener('click', (e) => e.stopPropagation());
-
-    el.homeEnvelope.addEventListener('click', () => {
-      setOpen(!isOpen());
-    });
-
-    // Escape closes; it does not re-open when already closed.
-    el.homeEnvelope.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && isOpen()) {
-        e.stopPropagation();
-        setOpen(false);
-      }
-    });
-
-    // A click anywhere outside the envelope wrapper closes it.
-    document.addEventListener('click', (e) => {
-      if (isOpen() && envelopeWrapper && !envelopeWrapper.contains(e.target)) setOpen(false);
-    });
+    el.homeEnvelope.addEventListener('click', openAndNavigate);
   }
 
   function initNavToggle() {
