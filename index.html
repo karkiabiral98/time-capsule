@@ -146,6 +146,9 @@
                 .dial-date-plaque { fill: var(--dial-plaque); }
               </style>
             </defs>
+            <!-- Face gradient: lighter warm at centre — drawn first so rings,
+                 numerals and hands sit on top of it. -->
+            <circle class="dial-face" cx="200" cy="200" r="200" fill="var(--face-gradient)" />
             <g class="dial-rotating-group" transform-box="fill-box" transform-origin="center">
               <circle class="dial-outer-ring" cx="200" cy="200" r="178" />
               <g class="dial-ticks" id="dialTicks"></g>
@@ -154,8 +157,6 @@
             <circle class="dial-inner-ring" cx="200" cy="200" r="124" />
             <!-- Bezel ring: 6px outside the tick ring -->
             <circle class="dial-bezel" cx="200" cy="200" r="184" />
-            <!-- Face gradient: lighter warm at centre -->
-            <rect class="dial-face" x="0" y="0" width="400" height="400" fill="var(--face-gradient)" />
             <g class="dial-hands" id="dialHands"></g>
             <g class="dial-date-slot" id="dialDateSlot">
               <!-- Date plaque: rounded rect below centre -->
