@@ -78,57 +78,77 @@
   }
 
   // Build the three clock hands in one SVG group, pivoting at the exact dial
-  // centre (200,200). The dial face is empty, so nothing sits under them.
-  //   hour   — short, tapered (wider at the hub), cream
-  //   minute — longer, thinner, tan
-  //   second — thin ember line with a short tail past the pivot
-  // The hub cap is a small ember circle with a tiny cream dot on top.
-  // Tails stay inside the inner ring so they never read as stray marks.
+  // centre (200,200). N is the numerals-ring radius (150).
+  //   hour   — spade hand, length ~0.58N, ~3px shaft, ~11px blade at ~70%,
+  //            sharp tip, ~0.14N tail with a round counterpoise (cream)
+  //   minute — moon-ring hand, length ~0.90N, ~2.2px shaft, a hollow ring
+  //            (outer r~4.5px, 1.6px stroke) at ~72%, needle tip, ~0.16N tail
+  //   second — hairline ember, length ~0.97N, ~1.2px, a filled dot r~3px at
+  //            ~82%, tail ~0.24N ending in a counterweight circle r~4.2px
+  // Each hand is its own <g> so its sub-parts rotate together; the boss
+  // stays in the group but is never transformed, so it stays fixed at the
+  // centre (a circle spun about its own centre is unchanged anyway).
   function buildClockHands() {
     var NS = 'http://www.w3.org/2000/svg';
     var g = document.createElementNS(NS, 'g');
     g.setAttribute('class', 'dial-hands');
 
-    function el(tag, attrs) {
+    function el(tag, attrs, parent) {
       var node = document.createElementNS(NS, tag);
       for (var k in attrs) node.setAttribute(k, attrs[k]);
-      g.appendChild(node);
+      (parent || g).appendChild(node);
       return node;
     }
 
-    // Hour: short and tapered — wide base, narrow tip reaching r=96.
-    var hour = el('polygon', {
-      'class': 'dial-hand-hour',
-      points: '196.5,200 198,144 200,130 202,144 203.5,200'
-    });
-    // Minute: longer and thinner, tip r=100 (y=100).
-    var minute = el('line', {
-      'class': 'dial-hand-minute',
-      x1: 200, y1: 200, x2: 200, y2: 100
-    });
-    // Second: thinnest, tip r=108 (y=92), short counterweight tail to r=22.
-    var second = el('line', {
-      'class': 'dial-hand-second',
-      x1: 200, y1: 222, x2: 200, y2: 92
-    });
+    // Hour: spade. Tip at y=113 (r=87 ≈ 0.58N), blade widest (half 5.5px)
+    // at y=139 (r=61 ≈ 70% of the hand), shoulders at y=154, 3px shaft
+    // through the pivot, tail to y=221 (~0.14N) with a round counterpoise.
+    var hour = el('g', { 'class': 'dial-hand-hour' });
+    el('polygon', {
+      points: '200,113 205.5,139 201.5,154 201.5,221 198.5,221 198.5,154 194.5,139'
+    }, hour);
+    el('circle', {
+      'class': 'dial-hand-hour-counter',
+      cx: 200, cy: 221, r: 4
+    }, hour);
 
-    // Hub cap: ember circle with a tiny cream dot centred on it.
-    var cap = el('circle', {
-      'class': 'dial-hand-cap',
-      cx: 200, cy: 200, r: 6
-    });
-    var capDot = el('circle', {
-      'class': 'dial-hand-cap-dot',
-      cx: 200, cy: 200, r: 2
-    });
+    // Minute: needle with a hollow moon ring. Tip at y=65 (r=135 ≈ 0.90N),
+    // ring centre at y=103 (r=97 ≈ 72%), tail to y=224 (~0.16N).
+    var minute = el('g', { 'class': 'dial-hand-minute' });
+    el('line', { x1: 200, y1: 224, x2: 200, y2: 65 }, minute);
+    el('circle', {
+      'class': 'dial-hand-minute-ring',
+      cx: 200, cy: 103, r: 4.5
+    }, minute);
+
+    // Second: hairline with a filled dot and a counterweight. Tip at y=54.5
+    // (r=145.5 ≈ 0.97N), dot at y=80.7 (r≈119 ≈ 82%), tail to y=236 (~0.24N).
+    var second = el('g', { 'class': 'dial-hand-second' });
+    el('line', { x1: 200, y1: 236, x2: 200, y2: 54.5 }, second);
+    el('circle', {
+      'class': 'dial-hand-second-dot',
+      cx: 200, cy: 80.7, r: 3
+    }, second);
+    el('circle', {
+      'class': 'dial-hand-second-counter',
+      cx: 200, cy: 236, r: 4.2
+    }, second);
+
+    // Centre boss: brass ring with a darker 1px edge, ember dot, cream
+    // specular highlight. Fixed — never rotated, so the hands pivot around
+    // it and the highlight stays put at the upper-left.
+    el('circle', { 'class': 'dial-boss', cx: 200, cy: 200, r: 9 });
+    el('circle', { 'class': 'dial-boss-dot', cx: 200, cy: 200, r: 4 });
+    el('circle', { 'class': 'dial-boss-hi', cx: 198.5, cy: 197.5, r: 1.4 });
 
     return {
       group: g,
       hour: hour,
       minute: minute,
       second: second,
-      cap: cap,
-      capDot: capDot
+      boss: g.querySelector('.dial-boss'),
+      bossDot: g.querySelector('.dial-boss-dot'),
+      bossHi: g.querySelector('.dial-boss-hi')
     };
   }
 
@@ -275,6 +295,18 @@
       t.textContent = formatClockDate(new Date());
       dateContainer.appendChild(t);
     }
+
+    // Date plaque: rounded rect below the centre, with fill from --dial-plaque
+    // used for its background colour. Its size varies with dial diameter
+    // but the default position is fixed at the default 400px viewBox scale.
+    var plaque = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    plaque.setAttribute('class', 'dial-date-plaque');
+    plaque.setAttribute('x', '180');
+    plaque.setAttribute('y', '256');
+    plaque.setAttribute('width', '40');
+    plaque.setAttribute('height', '24');
+    plaque.setAttribute('rx', '4');
+    dateContainer.appendChild(plaque);
 
     initClockHands();
   }

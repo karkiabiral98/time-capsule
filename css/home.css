@@ -83,8 +83,17 @@
 }
 
 .home-intro__title-line--ember {
+  font-family: var(--f-accent);
   font-style: italic;
   color: var(--ember);
+  /* Lockstep sizing with the first line, then scaled by --accent-scale so
+     the line's visual width ~matches "Write it now,". Pinyon Script is not
+     an italic font, so font-style stays normal on its line via tokens. */
+  font-size: calc(var(--accent-scale) * min(6vw, 9.5vh, 100px, var(--type-display)));
+  letter-spacing: 0;
+  line-height: 1.1;
+  /* Bottom padding keeps descenders from being clipped at small sizes. */
+  padding-bottom: 0.15em;
 }
 
 .home-intro__lede {
@@ -111,6 +120,12 @@
 .home-intro__actions .btn,
 .home-intro__actions .text-link--arrow {
   white-space: nowrap;
+}
+
+.home-intro__actions .btn:focus-visible,
+.home-intro__actions .text-link--arrow:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 /* Small reassurance line under the actions — muted but legible. */
@@ -187,6 +202,17 @@
   flex: none;
 }
 
+/* Ticker separator dots — circular emblems between facts. */
+.home-ticker__run .ticker-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ember);
+  margin: 0 6px;
+  flex-shrink: 0;
+}
+
 /* Under reduced motion the strip must stay readable: one group shown,
    facts wrapping instead of scrolling, nothing clipped. */
 @media (prefers-reduced-motion: reduce) {
@@ -233,7 +259,7 @@
   grid-template-columns: 5fr 7fr;
   gap: 40px;
   align-items: start;
-  margin-bottom: var(--s-8);
+  margin-bottom: var(--section-y);
 }
 
 .home-how__lead {

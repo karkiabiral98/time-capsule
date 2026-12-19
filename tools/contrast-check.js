@@ -32,7 +32,9 @@ var themes = {
     accent:    '#E4512B',   // = --ember
     'on-accent': '#150F0C', // = --bg-primary
     'pill-active': '#F1E6D0',
-    'pill-ink':    '#1C1410'
+    'pill-ink':    '#1C1410',
+    // Date chip: dark translucent on night (rgba composited over bg at check time).
+    'dial-plaque': 'rgba(28, 20, 16, 0.55)'
   },
   day: {
     bg:        '#E8DCC0',
@@ -50,7 +52,9 @@ var themes = {
     accent:    '#9A3812',   // = --ember
     'on-accent': '#FAF4E4', // = --sheet
     'pill-active': '#F1E6D0',
-    'pill-ink':    '#1C1410'
+    'pill-ink':    '#1C1410',
+    // Date chip: light translucent on day (rgba composited over bg at check time).
+    'dial-plaque': 'rgba(250, 244, 228, 0.72)'
   }
 };
 
@@ -75,7 +79,10 @@ function pairs(t, themeName) {
     { name: 'line vs bg (non-text)',     fg: t.line,           bg: t.bg,        need: 3.0, level: 'large' },
     // The dial face is transparent over the page background, so the
     // date text (var(--text-soft)) is checked against t.bg.
-    { name: 'dial date text on dial background', fg: t['text-soft'], bg: t.bg, need: 4.5, level: 'body' }
+    { name: 'dial date text on dial background', fg: t['text-soft'], bg: t.bg, need: 4.5, level: 'body' },
+    // Date text sits on the --dial-plaque chip (dark translucent on night,
+    // light translucent on day). Plaque bg = resolved over t.bg.
+    { name: 'dial date text on plaque',        fg: t['text-soft'], bg: t['dial-plaque'], need: 4.5, level: 'body' }
   ];
 }
 
@@ -86,6 +93,25 @@ function hexToRgb(hex) {
     parseInt(h.substring(2, 4), 16),
     parseInt(h.substring(4, 6), 16)
   ];
+}
+
+// Resolve an rgba() color over a hex background (alpha compositing).
+function resolveRgba(rgba, bgHex) {
+  var m = rgba.match(/rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([0-9.]+)\s*\)/);
+  if (!m) return hexToRgb(rgba);
+  var r = +m[1], g = +m[2], b = +m[3], a = +m[4];
+  var bg = hexToRgb(bgHex);
+  return [
+    Math.round(a * r + (1 - a) * bg[0]),
+    Math.round(a * g + (1 - a) * bg[1]),
+    Math.round(a * b + (1 - a) * bg[2])
+  ];
+}
+
+function hexOrRgbToRgb(c, bgHex) {
+  if (c.charAt(0) === '#') return hexToRgb(c);
+  if (c.charAt(0) === 'r') return resolveRgba(c, bgHex);
+  return hexToRgb(c);
 }
 
 // WCAG relative luminance.
@@ -119,7 +145,13 @@ for (var name in themes) {
     'need'.padEnd(6) + 'level'.padEnd(7) + 'result'
   );
   pairs(t, name).forEach(function (p) {
-    var ratio = contrastRatio(p.fg, p.bg);
+    // Resolve rgba fills over the theme's page background so the contrast
+    // math sees the actual composed colour.
+    var fgRgb = hexOrRgbToRgb(p.fg, t.bg);
+    var bgRgb = hexOrRgbToRgb(p.bg, t.bg);
+    var fgHex = '#' + fgRgb.map(function (v) { return v.toString(16).padStart(2, '0'); }).join('');
+    var bgHex = '#' + bgRgb.map(function (v) { return v.toString(16).padStart(2, '0'); }).join('');
+    var ratio = contrastRatio(fgHex, bgHex);
     var pass = ratio >= p.need;
     if (!pass) allPass = false;
     console.log(

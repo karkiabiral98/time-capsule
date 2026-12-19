@@ -23,7 +23,7 @@
   --ember-soft:   #F08A5A;   /* hover/secondary ember */
 
   /* Hero radial glow — subtle warm ember behind the dial, both themes */
-  --hero-glow: radial-gradient(circle at 70% 40%,
+  --hero-glow: radial-gradient(circle 450px at 50% 50%,
     rgba(228, 81, 43, 0.10) 0%,
     rgba(228, 81, 43, 0.05) 30%,
     transparent 35%,
@@ -105,6 +105,9 @@
   --measure:      62ch;
   --section-gap:  clamp(96px, 4vw + 72px, 140px);
 
+  /* Vertical spacing between larger page sections. */
+  --section-y:    clamp(64px, 3vw + 48px, 112px);
+
   /* Families — self-hosted variable woff2 (fonts/), latin subset.
      Fraunces + Newsreader are elegant serifs already in place; Cormorant
      Garamond / Playfair Display and DM Mono are not self-hosted here, so the
@@ -113,6 +116,31 @@
   --f-body:       'Newsreader', Georgia, serif;
   --f-label:      'JetBrains Mono', 'Courier New', monospace;
   --f-typewriter: 'JetBrains Mono', 'Courier New', monospace;
+
+  /* Accent headline font for the second line of the hero ("read it later.").
+     Default (A) is IM Fell English Italic. Fallback stack keeps the line
+     readable if the font fails to load. */
+  --f-accent: 'IM Fell English Italic', Georgia, 'Times New Roman', serif;
+  /* Scale factor applied to the accent line so its visual width ~matches
+     the first headline line "Write it now,". Adjust per candidate font. */
+  --accent-scale: 1;
+
+  /* Dial — wall-clock face details (Home hero). The hands, boss and date
+     chip use these; they resolve per theme so the face inverts cleanly. */
+  --face-center: rgba(255, 244, 220, 0.06); /* faint warm light at dial centre */
+  --dial-plaque: rgba(28, 20, 16, 0.55);    /* date chip: dark translucent (night) */
+  --plaque-hi:   rgba(255, 250, 235, 0.14); /* date chip top inner highlight */
+  --boss-hi:     rgba(255, 250, 235, 0.9);  /* specular dot on the centre boss */
+
+  /* Face gradient: lighter warm at centre, fading before any edge */
+  --face-gradient: radial-gradient(circle at center, rgba(255, 250, 240, 0.20) 0%, transparent 80%);
+
+  /* Dial — wall-clock face details (Home hero). The hands, boss and date
+     chip use these; they resolve per theme so the face inverts cleanly. */
+  --face-center: rgba(255, 244, 220, 0.06); /* faint warm light at dial centre */
+  --dial-plaque: rgba(28, 20, 16, 0.55);    /* date chip: dark translucent (night) */
+  --plaque-hi:   rgba(255, 250, 235, 0.14); /* date chip top inner highlight */
+  --boss-hi:     rgba(255, 250, 235, 0.9);  /* specular dot on the centre boss */
 
   /* Motion — ease-out only; 150–300ms window */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -143,7 +171,7 @@
   --text-soft-2:  #8C7352;
   --ember-soft:   #B4552B;
 
-  --hero-glow: radial-gradient(circle at 70% 40%,
+  --hero-glow: radial-gradient(circle 450px at 50% 50%,
     rgba(154, 56, 18, 0.08) 0%,
     rgba(154, 56, 18, 0.04) 30%,
     transparent 35%,
@@ -188,4 +216,14 @@
                            inset 0 -6px 14px rgba(74, 60, 40, 0.16);
   --shadow-capsule:       4px 4px 0 var(--line);
   --shadow-overlay-bg:    rgba(74, 60, 40, 0.42);
+
+  /* Dial face details — daylight: centre light gets stronger and whiter,
+     the date chip is light translucent so the dark text reads on it. */
+  --face-center: rgba(255, 252, 240, 0.16);
+  --dial-plaque: rgba(250, 244, 228, 0.72);
+  --plaque-hi:   rgba(255, 255, 250, 0.55);
+  --boss-hi:     rgba(255, 252, 240, 0.9);
+
+  /* Face gradient — daylight: stronger centre light */
+  --face-gradient: radial-gradient(circle at center, rgba(255, 255, 245, 0.30) 0%, transparent 80%);
 }

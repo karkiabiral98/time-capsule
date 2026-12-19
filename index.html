@@ -7,6 +7,7 @@
 <meta name="description" content="A quiet space to write letters to your future self. Encrypted locally in your browser and delivered on the day you choose." />
 
 <link rel="stylesheet" href="css/tokens.css" />
+<link rel="preload" href="fonts/im-fell-english/im-fell-english-italic.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="css/base.css" />
 <link rel="stylesheet" href="css/layout.css" />
 <link rel="stylesheet" href="css/components/buttons.css" />
@@ -132,9 +133,17 @@
                 .dial-hand-hour   { fill: var(--text); }
                 .dial-hand-minute  { stroke: var(--text-soft); stroke-width: 2.5; stroke-linecap: round; }
                 .dial-hand-second  { stroke: var(--ember); stroke-width: 1; stroke-linecap: round; }
-                .dial-hand-cap      { fill: var(--ember); }
-                .dial-hand-cap-dot  { fill: var(--text); }
+                .dial-hand-hour .dial-hand-hour-counter { fill: var(--ember); }
+                .dial-hand-minute .dial-hand-minute-ring { stroke: var(--ember); stroke-width: 1.6; fill: none; }
+                .dial-hand-second .dial-hand-second-dot { fill: var(--ember); }
+                .dial-hand-second .dial-hand-second-counter { fill: var(--ember); }
                 .dial-date         { font-family: var(--f-label); font-size: 18px; fill: var(--text-soft); text-anchor: middle; dominant-baseline: middle; letter-spacing: 0.08em; opacity: 0.9; }
+                /* Bezel ring: 6px outside the tick ring */
+                .dial-bezel { fill: none; stroke: var(--brass); stroke-width: 1; opacity: 0.5; }
+                /* Face gradient: lighter warm at centre */
+                .dial-face { fill: var(--face-gradient); }
+                /* Date plaque: rounded rect below centre */
+                .dial-date-plaque { fill: var(--dial-plaque); }
               </style>
             </defs>
             <g class="dial-rotating-group" transform-box="fill-box" transform-origin="center">
@@ -143,8 +152,15 @@
             </g>
             <g class="dial-numerals" id="dialNumerals"></g>
             <circle class="dial-inner-ring" cx="200" cy="200" r="124" />
+            <!-- Bezel ring: 6px outside the tick ring -->
+            <circle class="dial-bezel" cx="200" cy="200" r="184" />
+            <!-- Face gradient: lighter warm at centre -->
+            <rect class="dial-face" x="0" y="0" width="400" height="400" fill="var(--face-gradient)" />
             <g class="dial-hands" id="dialHands"></g>
-            <g class="dial-date-slot" id="dialDateSlot"></g>
+            <g class="dial-date-slot" id="dialDateSlot">
+              <!-- Date plaque: rounded rect below centre -->
+              <rect class="dial-date-plaque" x="180" y="256" width="40" height="24" rx="4" />
+            </g>
           </svg>
           <div class="home-envelope">
             <button type="button" class="hero-object__envelope" id="homeEnvelope"

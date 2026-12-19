@@ -272,7 +272,7 @@
   transform: translateY(-50%);
   white-space: nowrap;
   font-family: var(--f-label);
-  font-size: 11px;
+  font-size: var(--type-label);
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--line);
