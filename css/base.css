@@ -166,6 +166,14 @@ a {
   border-radius: var(--radius-sm);
 }
 
+/* tabindex="-1" headings only ever receive focus from JS (e.g. the
+   arrival view moves focus to the heading). The red ring on that is a
+   defect; real keyboard focus on buttons/links keeps the ring above. */
+.section-head__title[tabindex="-1"]:focus,
+.section-head__title[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

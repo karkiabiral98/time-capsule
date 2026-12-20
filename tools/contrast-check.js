@@ -30,6 +30,7 @@ var themes = {
     brass:     '#C9A25A',
     ember:     '#E4512B',
     accent:    '#E4512B',   // = --ember
+    'accent-deep': '#B43D1C',
     'on-accent': '#150F0C', // = --bg-primary
     'pill-active': '#F1E6D0',
     'pill-ink':    '#1C1410',
@@ -50,6 +51,7 @@ var themes = {
     brass:     '#7A5A20',
     ember:     '#9A3812',
     accent:    '#9A3812',   // = --ember
+    'accent-deep': '#7A2C10',
     'on-accent': '#FAF4E4', // = --sheet
     'pill-active': '#F1E6D0',
     'pill-ink':    '#1C1410',
@@ -77,6 +79,14 @@ function pairs(t, themeName) {
     { name: 'sheet-ink-soft on sheet',  fg: t['sheet-ink-soft'], bg: t.sheet, need: 3.0, level: 'large' },
     { name: 'sheet-ink-soft on sheet (body)', fg: t['sheet-ink-soft'], bg: t.sheet, need: 4.5, level: 'body' },
     { name: 'line vs bg (non-text)',     fg: t.line,           bg: t.bg,        need: 3.0, level: 'large' },
+    // Paper-surface pairs (ink-on-paper fixes in base/open/compose/buttons):
+    // body text and outlined tag buttons on the cream sheet, the accent
+    // border a tag button takes on hover, and the sheet card's border.
+    { name: 'sheet-ink on sheet',         fg: t['sheet-ink'],    bg: t.sheet,   need: bodyNeed, level: 'body' },
+    { name: 'sheet-ink on sheet (UI)',    fg: t['sheet-ink'],    bg: t.sheet,   need: 3.0, level: 'large' },
+    { name: 'accent on sheet (hover)',    fg: t.accent,          bg: t.sheet,   need: 3.0, level: 'large' },
+    { name: 'accent-deep on sheet',       fg: t['accent-deep'],  bg: t.sheet,   need: bodyNeed, level: 'body' },
+    { name: 'line vs sheet (border)',     fg: t.line,            bg: t.sheet,   need: 3.0, level: 'large' },
     // The dial face is transparent over the page background, so the
     // date text (var(--text-soft)) is checked against t.bg.
     { name: 'dial date text on dial background', fg: t['text-soft'], bg: t.bg, need: 4.5, level: 'body' },

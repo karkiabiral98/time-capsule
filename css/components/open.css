@@ -99,6 +99,13 @@
   margin-bottom: 30px;
 }
 
+/* Paragraphs inside the card must keep the paper ink: base.css gives
+   every p the page --text colour, which is invisible on the cream sheet
+   at night (arrival view builds <p> lines inside __body). */
+.letter-reveal p {
+  color: var(--sheet-ink);
+}
+
 .letter-reveal__photo {
   display: block;
   max-width: 100%;
@@ -138,6 +145,23 @@
   font-size: 17px;
   color: var(--text-soft);
   min-height: 1em;
+}
+
+/* The status line repeats the heading once the letter is open
+   ("Your letter has arrived" appears in both). Hide it visually,
+   not from assistive tech, so the aria-live region still announces.
+   Scoped to the arrival view — the Write form's own .arrival line is
+   untouched. */
+#view-arrival .arrival:has(> #arrivalLetter:not([hidden])) > .arrival__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .arrival__sealed {

@@ -56,6 +56,35 @@
   transform: translateY(-1px);
 }
 
+/* Outlined tag buttons sitting on a paper surface (the Write sheet,
+   the letter-reveal cards, and the sealed card) use the paper ink so
+   their label and border are visible in both themes. The scoped hover
+   keeps the accent border that the page-level rule above would
+   otherwise win against. */
+.paper .btn--tag,
+.letter-reveal .btn--tag,
+.seal-result .btn--tag {
+  color: var(--sheet-ink);
+  border-color: var(--sheet-ink);
+}
+
+.paper .btn--tag:hover,
+.letter-reveal .btn--tag:hover,
+.seal-result .btn--tag:hover {
+  border-color: var(--accent);
+}
+
+/* The text-link inside the sealed card does the same: ink on paper. */
+.seal-result .text-link {
+  color: var(--sheet-ink);
+  border-bottom-color: var(--sheet-ink);
+}
+
+.seal-result .text-link:hover {
+  color: var(--accent-deep);
+  border-bottom-color: var(--accent-deep);
+}
+
 .text-link {
   display: inline-flex;
   align-items: center;
