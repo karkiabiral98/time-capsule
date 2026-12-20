@@ -77,17 +77,19 @@
     };
   }
 
-  // Build the three clock hands in one SVG group, pivoting at the exact dial
-  // centre (200,200). N is the numerals-ring radius (150).
-  //   hour   — spade hand, length ~0.58N, ~3px shaft, ~11px blade at ~70%,
-  //            sharp tip, ~0.14N tail with a round counterpoise (cream)
-  //   minute — moon-ring hand, length ~0.90N, ~2.2px shaft, a hollow ring
-  //            (outer r~4.5px, 1.6px stroke) at ~72%, needle tip, ~0.16N tail
-  //   second — hairline ember, length ~0.97N, ~1.2px, a filled dot r~3px at
-  //            ~82%, tail ~0.24N ending in a counterweight circle r~4.2px
-  // Each hand is its own <g> so its sub-parts rotate together; the boss
-  // stays in the group but is never transformed, so it stays fixed at the
-  // centre (a circle spun about its own centre is unchanged anyway).
+  // Build the three clock hands in one SVG group. Each hand is a <g>
+  // pivoting at the exact dial centre, drawn in the 400x400 viewBox with the
+  // hand pointing UP (negative y) and positioned by
+  // transform="translate(200 200) rotate(angle)".
+  //   hour   — ancient dagger/spade: a curved shaft that swells to a blade,
+  //            tip at r=88 (clear of the numerals at r=150), a short tail
+  //            through the pivot, and a small counterweight bead.
+  //   minute — needle with a hollow ring: sharp tip at r=134, a hollow ring
+  //            at r=95.5, a straight shaft, a short tail, a small bead.
+  //   second — hairline ember: a straight line from r=38 tail to r=138 tip,
+  //            a bead near the tip and a counterweight on the tail.
+  // The centre boss is drawn AFTER the hands so it covers the pivot.
+  // No drop shadows or filters on any hand — they rotate.
   function buildClockHands() {
     var NS = 'http://www.w3.org/2000/svg';
     var g = document.createElementNS(NS, 'g');
@@ -99,47 +101,69 @@
       (parent || g).appendChild(node);
       return node;
     }
+    function num(n) { return String(n); }
 
-    // Hour: spade. Tip at y=113 (r=87 ≈ 0.58N), blade widest (half 5.5px)
-    // at y=139 (r=61 ≈ 70% of the hand), shoulders at y=154, 3px shaft
-    // through the pivot, tail to y=221 (~0.14N) with a round counterpoise.
-    var hour = el('g', { 'class': 'dial-hand-hour' });
-    el('polygon', {
-      points: '200,113 205.5,139 201.5,154 201.5,221 198.5,221 198.5,154 194.5,139'
+    // Hour: ancient dagger. Curved shaft swelling to a blade, tip at r=88.
+    var hour = el('g', {
+      'class': 'dial-hand-hour',
+      transform: 'translate(200 200) rotate(0)'
+    });
+    el('path', {
+      'class': 'dial-hand-hour-blade',
+      d: 'M0,-88 C2.5,-80 6.5,-70 6.5,-58 C6.5,-50 3.2,-44 1.5,-40 L1.5,10 L-1.5,10 L-1.5,-40 C-3.2,-44 -6.5,-50 -6.5,-58 C-6.5,-70 -2.5,-80 0,-88 Z'
     }, hour);
     el('circle', {
       'class': 'dial-hand-hour-counter',
-      cx: 200, cy: 221, r: 4
+      cx: num(0), cy: num(14), r: num(3.4)
     }, hour);
 
-    // Minute: needle with a hollow moon ring. Tip at y=65 (r=135 ≈ 0.90N),
-    // ring centre at y=103 (r=97 ≈ 72%), tail to y=224 (~0.16N).
-    var minute = el('g', { 'class': 'dial-hand-minute' });
-    el('line', { x1: 200, y1: 224, x2: 200, y2: 65 }, minute);
+    // Minute: needle with a hollow ring. Tip at r=134.
+    var minute = el('g', {
+      'class': 'dial-hand-minute',
+      transform: 'translate(200 200) rotate(0)'
+    });
+    el('path', {
+      'class': 'dial-hand-minute-needle',
+      d: 'M0,-134 L1.3,-100.6 L-1.3,-100.6 Z'
+    }, minute);
     el('circle', {
       'class': 'dial-hand-minute-ring',
-      cx: 200, cy: 103, r: 4.5
+      cx: num(0), cy: num(-95.5), r: num(4.7)
+    }, minute);
+    el('path', {
+      'class': 'dial-hand-minute-shaft',
+      d: 'M1.5,12 L1.5,-90.8 L-1.5,-90.8 L-1.5,12 Z'
+    }, minute);
+    el('circle', {
+      'class': 'dial-hand-minute-tail',
+      cx: num(0), cy: num(15), r: num(2.6)
     }, minute);
 
-    // Second: hairline with a filled dot and a counterweight. Tip at y=54.5
-    // (r=145.5 ≈ 0.97N), dot at y=80.7 (r≈119 ≈ 82%), tail to y=236 (~0.24N).
-    var second = el('g', { 'class': 'dial-hand-second' });
-    el('line', { x1: 200, y1: 236, x2: 200, y2: 54.5 }, second);
+    // Second: hairline ember with a bead and a counterweight.
+    var second = el('g', {
+      'class': 'dial-hand-second',
+      transform: 'translate(200 200) rotate(0)'
+    });
+    el('line', {
+      'class': 'dial-hand-second-line',
+      x1: num(0), y1: num(38), x2: num(0), y2: num(-138)
+    }, second);
     el('circle', {
-      'class': 'dial-hand-second-dot',
-      cx: 200, cy: 80.7, r: 3
+      'class': 'dial-hand-second-bead',
+      cx: num(0), cy: num(-112), r: num(3)
     }, second);
     el('circle', {
       'class': 'dial-hand-second-counter',
-      cx: 200, cy: 236, r: 4.2
+      cx: num(0), cy: num(34), r: num(4.4)
     }, second);
 
-    // Centre boss: brass ring with a darker 1px edge, ember dot, cream
-    // specular highlight. Fixed — never rotated, so the hands pivot around
-    // it and the highlight stays put at the upper-left.
-    el('circle', { 'class': 'dial-boss', cx: 200, cy: 200, r: 9 });
-    el('circle', { 'class': 'dial-boss-dot', cx: 200, cy: 200, r: 4 });
-    el('circle', { 'class': 'dial-boss-hi', cx: 198.5, cy: 197.5, r: 1.4 });
+    // Centre boss: a brass disc with a dark 1px edge, an ember heart and a
+    // tiny cream glint. Fixed — never rotated — so it stays put on top of
+    // the pivoting hands. Local frame: the boss is centred at the pivot.
+    var boss = el('g', { 'class': 'dial-boss-group', transform: 'translate(200 200)' });
+    el('circle', { 'class': 'dial-boss', cx: num(0), cy: num(0), r: num(9) }, boss);
+    el('circle', { 'class': 'dial-boss-dot', cx: num(0), cy: num(0), r: num(4.2) }, boss);
+    el('circle', { 'class': 'dial-boss-hi', cx: num(-1.4), cy: num(-1.4), r: num(1.3) }, boss);
 
     return {
       group: g,
@@ -154,11 +178,12 @@
 
   // Live clock. Hands are aligned to the next whole-second boundary so the
   // second hand ticks instead of sweeping; rotation is cumulative, so no
-  // hand ever spins backward or flies around across 12. A ~150ms ease is
-  // applied only when the user does NOT prefer reduced motion; under
-  // reduced motion the second hand stays visible and steps with no easing.
-  // Pauses when the tab is hidden and resyncs immediately on visible.
-  // The dial SVG stays aria-hidden.
+  // hand ever spins backward or flies around across 12 (the wrap from
+  // ~359.9 back to 0 is applied as a forward +delta). The second hand takes
+  // a short ~240ms ease-out step with a tiny overshoot unless the user
+  // prefers reduced motion, where it stays visible and steps with no
+  // easing. Hour and minute snap instantly. Pauses when the tab is hidden
+  // and resyncs immediately on visible. The dial SVG stays aria-hidden.
   function initClockHands() {
     var handsEl = document.getElementById('dialHands');
     if (!handsEl) return;
@@ -178,7 +203,7 @@
     var total = { hour: last.hour, minute: last.minute, second: last.second };
 
     function setHand(node, deg) {
-      node.setAttribute('transform', 'rotate(' + deg + ' 200 200)');
+      node.setAttribute('transform', 'translate(200 200) rotate(' + deg + ')');
     }
 
     function apply(nowAngles, animate) {
@@ -189,20 +214,27 @@
         total[k] += delta;
       });
       last = nowAngles;
+      // Hour and minute snap to their new position with no easing.
       setHand(hands.hour, total.hour);
       setHand(hands.minute, total.minute);
-      setHand(hands.second, total.second);
-
-      if (!animate) {
-        // No easing: strip any transition so the step is instant.
-        hands.hour.style.transition = 'none';
-        hands.minute.style.transition = 'none';
-        hands.second.style.transition = 'none';
+      // The second hand steps: a short ease-out with a tiny overshoot,
+      // driven by a CSS transition on the group's transform. Under reduced
+      // motion the transition is stripped so the step is instant.
+      if (animate) {
+        hands.second.style.transition =
+          'transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1)';
+        // Clear the transition when the step finishes so the resting pose is
+        // exact and the next step starts from a clean state.
+        var done = function (e) {
+          if (e.propertyName !== 'transform') return;
+          hands.second.style.transition = 'none';
+          hands.second.removeEventListener('transitionend', done);
+        };
+        hands.second.addEventListener('transitionend', done);
       } else {
-        hands.hour.style.transition = 'transform 150ms ease';
-        hands.minute.style.transition = 'transform 150ms ease';
-        hands.second.style.transition = 'transform 150ms ease';
+        hands.second.style.transition = 'none';
       }
+      setHand(hands.second, total.second);
     }
 
     function update() {
@@ -281,32 +313,21 @@
     ticksContainer.innerHTML = generateTicksSVG();
     numeralsContainer.innerHTML = generateNumeralsSVG();
 
-    // Date readout: an SVG <text> below the dial centre (~38% of the r=178
-    // radius down, y=268), mono and tan, big enough to stay at least 12px
-    // rendered at the smallest dial width. Re-rendered only when the date
-    // string changes (local midnight).
+    // Date readout: an SVG <text> below the dial centre, centred at
+    // x=200 y=267, re-rendered only when the date string changes (local
+    // midnight). The plaque itself is static markup in index.html
+    // (.dial-date-plaque); the text is appended after it so it paints on
+    // top.
     if (dateContainer) {
       var t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
       t.setAttribute('id', 'dialDate');
       t.setAttribute('class', 'dial-date');
       t.setAttribute('x', '200');
-      t.setAttribute('y', '268');
+      t.setAttribute('y', '267');
       t.setAttribute('text-anchor', 'middle');
       t.textContent = formatClockDate(new Date());
       dateContainer.appendChild(t);
     }
-
-    // Date plaque: rounded rect below the centre, with fill from --dial-plaque
-    // used for its background colour. Its size varies with dial diameter
-    // but the default position is fixed at the default 400px viewBox scale.
-    var plaque = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    plaque.setAttribute('class', 'dial-date-plaque');
-    plaque.setAttribute('x', '180');
-    plaque.setAttribute('y', '256');
-    plaque.setAttribute('width', '40');
-    plaque.setAttribute('height', '24');
-    plaque.setAttribute('rx', '4');
-    dateContainer.appendChild(plaque);
 
     initClockHands();
   }

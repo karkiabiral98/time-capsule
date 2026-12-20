@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Time Capsule — Write it now, read it later</title>
 <meta name="description" content="A quiet space to write letters to your future self. Encrypted locally in your browser and delivered on the day you choose." />
+<meta name="referrer" content="no-referrer" />
 
 <link rel="stylesheet" href="css/tokens.css" />
 <link rel="preload" href="fonts/im-fell-english/im-fell-english-italic.woff2" as="font" type="font/woff2" crossorigin />
@@ -124,31 +125,45 @@
           <div class="dial-stage">
             <svg class="dial-svg" viewBox="0 0 400 400" aria-hidden="true">
             <defs>
+              <!-- Face: a real SVG radial gradient (CSS gradients are not valid
+                   SVG fills and would fall back to black). -->
+              <radialGradient id="dialFaceGrad" gradientUnits="userSpaceOnUse" cx="200" cy="190" r="190">
+                <stop offset="0" style="stop-color:var(--brass);stop-opacity:.16" />
+                <stop offset=".7" style="stop-color:var(--brass);stop-opacity:.06" />
+                <stop offset="1" style="stop-color:var(--brass);stop-opacity:0" />
+              </radialGradient>
               <style>
                 .dial-outer-ring { fill: none; stroke: var(--brass); stroke-width: 1.5; opacity: 0.6; }
                 .dial-tick { stroke: var(--sepia); stroke-width: 1.5; opacity: 0.6; }
                 .dial-tick-long { opacity: 0.75; }
                 .dial-inner-ring { fill: none; stroke: var(--brass); stroke-width: 1.2; opacity: 0.5; }
                 .dial-numeral { font-family: var(--f-display); font-size: 17px; font-weight: 500; fill: var(--brass); opacity: 0.85; text-anchor: middle; dominant-baseline: middle; }
-                .dial-hand-hour   { fill: var(--text); }
-                .dial-hand-minute  { stroke: var(--text-soft); stroke-width: 2.5; stroke-linecap: round; }
-                .dial-hand-second  { stroke: var(--ember); stroke-width: 1; stroke-linecap: round; }
-                .dial-hand-hour .dial-hand-hour-counter { fill: var(--ember); }
-                .dial-hand-minute .dial-hand-minute-ring { stroke: var(--ember); stroke-width: 1.6; fill: none; }
-                .dial-hand-second .dial-hand-second-dot { fill: var(--ember); }
-                .dial-hand-second .dial-hand-second-counter { fill: var(--ember); }
-                .dial-date         { font-family: var(--f-label); font-size: 18px; fill: var(--text); text-anchor: middle; dominant-baseline: middle; letter-spacing: 0.08em; opacity: 0.9; }
+                .dial-date         { font-family: var(--f-label); font-size: 18px; fill: var(--text); text-anchor: middle; dominant-baseline: central; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; opacity: 0.9; }
                 /* Bezel ring: 6px outside the tick ring */
                 .dial-bezel { fill: none; stroke: var(--brass); stroke-width: 1; opacity: 0.5; }
-                /* Face gradient: lighter warm at centre */
-                .dial-face { fill: var(--face-gradient); }
-                /* Date plaque: rounded rect below centre */
-                .dial-date-plaque { fill: var(--dial-plaque); }
+                /* Face circle: faint warm brass wash, transparent at the edge */
+                .dial-face { fill: url(#dialFaceGrad); }
+                /* Date plaque: rounded rect below centre, translucent fill +
+                   a 1px brass edge at ~55% opacity. */
+                .dial-date-plaque { fill: var(--dial-plaque); stroke: var(--brass); stroke-opacity: 0.55; stroke-width: 1; }
+                /* Ancient-style hands — no shadows or filters (they rotate) */
+                .dial-hand-hour { fill: var(--text); stroke: var(--brass); stroke-width: 0.6; stroke-opacity: 0.85; }
+                .dial-hand-hour .dial-hand-hour-tail { fill: var(--text); stroke: var(--brass); stroke-width: 0.6; stroke-opacity: 0.85; }
+                .dial-hand-hour .dial-hand-hour-counter { fill: var(--text); }
+                .dial-hand-minute { fill: var(--brass-light, #C9A86A); stroke: rgba(0,0,0,0.35); stroke-width: 0.6; }
+                .dial-hand-minute .dial-hand-minute-ring { fill: none; stroke: var(--brass-light, #C9A86A); stroke-width: 1.5; }
+                .dial-hand-second { stroke: var(--ember); }
+                .dial-hand-second .dial-hand-second-line { stroke: var(--ember); stroke-width: 1.1; stroke-linecap: round; }
+                .dial-hand-second .dial-hand-second-bead { fill: var(--ember); }
+                .dial-hand-second .dial-hand-second-counter { fill: var(--ember); }
+                .dial-boss { fill: var(--brass); stroke: rgba(0,0,0,0.4); stroke-width: 1; }
+                .dial-boss-dot { fill: var(--ember); }
+                .dial-boss-hi { fill: var(--boss-hi); }
               </style>
             </defs>
-            <!-- Face gradient: lighter warm at centre — drawn first so rings,
-                 numerals and hands sit on top of it. -->
-            <circle class="dial-face" cx="200" cy="200" r="200" fill="var(--face-gradient)" />
+            <!-- Face circle: drawn FIRST so rings, ticks, numerals and hands
+                 paint on top of it. -->
+            <circle class="dial-face" cx="200" cy="200" r="178" fill="url(#dialFaceGrad)" />
             <g class="dial-rotating-group" transform-box="fill-box" transform-origin="center">
               <circle class="dial-outer-ring" cx="200" cy="200" r="178" />
               <g class="dial-ticks" id="dialTicks"></g>
@@ -157,11 +172,12 @@
             <circle class="dial-inner-ring" cx="200" cy="200" r="124" />
             <!-- Bezel ring: 6px outside the tick ring -->
             <circle class="dial-bezel" cx="200" cy="200" r="184" />
-            <g class="dial-hands" id="dialHands"></g>
+            <!-- Date plaque + text BEFORE the hands, so the hands pass over
+                 the date, not under it. -->
             <g class="dial-date-slot" id="dialDateSlot">
-              <!-- Date plaque: rounded rect below centre -->
-              <rect class="dial-date-plaque" x="180" y="256" width="40" height="24" rx="4" />
+              <rect class="dial-date-plaque" x="124" y="250" width="152" height="34" rx="7" />
             </g>
+            <g class="dial-hands" id="dialHands"></g>
           </svg>
           <div class="home-envelope">
             <button type="button" class="hero-object__envelope" id="homeEnvelope"
@@ -368,6 +384,7 @@
       <p class="seal-result__link"><span id="sealResultLink" tabindex="0"></span></p>
       <div class="seal-result__actions">
         <button class="btn btn--wax" type="button" id="copyLinkBtn">Copy link</button>
+        <button class="btn btn--tag" type="button" id="shareLinkBtn">Share</button>
         <button class="text-link" type="button" id="writeAnotherBtn">Write another letter</button>
       </div>
       <p class="seal-result__copy" id="copyStatus" aria-live="polite"></p>
@@ -426,6 +443,41 @@
     </article>
   </section>
 
+  <section id="view-arrival" class="view" hidden>
+    <div class="arrival">
+      <div class="section-head">
+        <h2 class="section-head__title" id="arrivalHeading" tabindex="-1">A letter is waiting</h2>
+      </div>
+
+      <div class="arrival__status" id="arrivalStatus" role="status" aria-live="polite"></div>
+
+      <div class="arrival__sealed" id="arrivalSealed" hidden>
+        <p class="arrival__until" id="arrivalUntil">—</p>
+        <p class="arrival__count" id="arrivalCount">—</p>
+      </div>
+
+      <article class="letter-reveal" id="arrivalLetter" hidden>
+        <div class="letter-reveal__head">
+          <span>To: <strong id="arrivalTo">—</strong></span>
+          <span>From: <strong id="arrivalFrom">—</strong></span>
+          <span>Written: <strong id="arrivalWritten">—</strong></span>
+        </div>
+        <div class="letter-reveal__delivered" id="arrivalDelivered" hidden></div>
+        <div class="letter-reveal__body" id="arrivalBody"></div>
+        <img id="arrivalPhoto" class="letter-reveal__photo" alt="A photo sent with the letter" hidden />
+        <div class="letter-reveal__foot">
+          <button class="btn btn--wax" type="button" id="arrivalSaveBtn">Save a copy to my Vault</button>
+          <button class="btn btn--tag" type="button" id="arrivalPrintBtn">Print</button>
+          <button class="btn btn--tag" type="button" id="arrivalWriteBackBtn">Write a letter back</button>
+        </div>
+      </article>
+
+      <div class="arrival__actions" id="arrivalActions" hidden>
+        <button class="btn btn--wax" type="button" id="arrivalRetryBtn">Try again</button>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <footer class="site-footer">
@@ -455,6 +507,7 @@
 <script src="lib/store.js"></script>
 <script src="lib/send.js"></script>
 <script src="js/config.js"></script>
+<script src="lib/arrival.js"></script>
 <script src="script.js"></script>
 <script src="js/postmark-date.js"></script>
 <script src="js/dial-years.js"></script>

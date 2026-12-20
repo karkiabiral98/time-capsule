@@ -32,6 +32,7 @@
       vault:   document.getElementById('view-vault'),
       about:   document.getElementById('view-about'),
       open:    document.getElementById('view-open'),
+      arrival: document.getElementById('view-arrival'),
     };
     el.navLinks       = document.querySelectorAll('.nav-link');
     el.homeNavLinks   = document.querySelectorAll('.home-nav__link');
@@ -78,7 +79,27 @@
     el.deliveredDays  = document.getElementById('deliveredDays');
     el.openedPhoto    = document.getElementById('openedPhoto');
     el.backToVaultBtn = document.getElementById('backToVaultBtn');
-    el.toast          = document.getElementById('toast');
+
+    // Recipient-side arrival view
+    el.arrivalHeading   = document.getElementById('arrivalHeading');
+    el.arrivalStatus    = document.getElementById('arrivalStatus');
+    el.arrivalSealed    = document.getElementById('arrivalSealed');
+    el.arrivalUntil     = document.getElementById('arrivalUntil');
+    el.arrivalCount     = document.getElementById('arrivalCount');
+    el.arrivalLetter    = document.getElementById('arrivalLetter');
+    el.arrivalTo        = document.getElementById('arrivalTo');
+    el.arrivalFrom      = document.getElementById('arrivalFrom');
+    el.arrivalWritten   = document.getElementById('arrivalWritten');
+    el.arrivalDelivered = document.getElementById('arrivalDelivered');
+    el.arrivalBody      = document.getElementById('arrivalBody');
+    el.arrivalPhoto     = document.getElementById('arrivalPhoto');
+    el.arrivalSaveBtn   = document.getElementById('arrivalSaveBtn');
+    el.arrivalPrintBtn  = document.getElementById('arrivalPrintBtn');
+    el.arrivalWriteBackBtn = document.getElementById('arrivalWriteBackBtn');
+    el.arrivalRetryBtn  = document.getElementById('arrivalRetryBtn');
+    el.arrivalActions   = document.getElementById('arrivalActions');
+    el.shareLinkBtn     = document.getElementById('shareLinkBtn');
+    el.toast            = document.getElementById('toast');
     el.homeVaultCount = document.getElementById('homeVaultCount');
     el.homeVaultLabel = document.getElementById('homeVaultLabel');
     el.homePostmarkDate = document.getElementById('homePostmarkDate');
@@ -208,6 +229,7 @@
     vault:   'The Vault — Time Capsule',
     about:   'Colophon — Time Capsule',
     open:    'Open your letter — Time Capsule',
+    arrival: 'Your letter has arrived — Time Capsule',
   };
 
   function showView(name) {
@@ -247,6 +269,11 @@
     if (name !== 'open') {
       el.openIntro.hidden = false;
       el.letterReveal.hidden = true;
+    }
+    if (name !== 'arrival') {
+      // Route change away from the arrival view: stop the countdown and
+      // drop any pending retry/decrypt work for it.
+      cancelArrival();
     }
     document.title = VIEW_TITLES[name] || VIEW_TITLES.home;
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -915,7 +942,7 @@
       statusHtml = `<div class="capsule__countdown">Sent · arrives ${formatLongDate(capsule.openDate)}</div>`;
     } else {
       statusHtml = (s === 'waiting')
-        ? `<div class="capsule__countdown" data-countdown="${capsule.id}">Opens in — </div>`
+        ? `<div class="capsule__countdown" data-countdown="${escapeHtml(capsule.id).replace(/"/g, '&quot;')}">Opens in — </div>`
         : (s === 'ready'
           ? `<div class="capsule__countdown">The day has arrived.</div>`
           : `<div class="capsule__countdown">Kept safely.</div>`);
@@ -924,22 +951,25 @@
     const copyLinkBtn = canCopy
       ? `<button class="capsule__btn" data-act="copylink">Copy link</button>`
       : '';
+    const shareBtn = canCopy
+      ? `<button class="capsule__btn" data-act="share">Share</button>`
+      : '';
 
     let actionsHtml = '';
     if (s === 'ready') {
       actionsHtml = `
         <button class="capsule__btn capsule__btn--primary" data-act="open">Break the seal</button>
-        ${copyLinkBtn}
+        ${copyLinkBtn}${shareBtn}
         <button class="capsule__btn capsule__btn--danger" data-act="delete">Discard</button>`;
     } else if (s === 'opened') {
       actionsHtml = `
         <button class="capsule__btn" data-act="read">Read again</button>
-        ${copyLinkBtn}
+        ${copyLinkBtn}${shareBtn}
         <button class="capsule__btn capsule__btn--danger" data-act="delete">Discard</button>`;
     } else {
       actionsHtml = `
         <button class="capsule__btn" disabled>Sealed — cannot be edited</button>
-        ${copyLinkBtn}
+        ${copyLinkBtn}${shareBtn}
         <button class="capsule__btn capsule__btn--danger" data-act="delete">Discard</button>`;
     }
 
@@ -983,6 +1013,8 @@
           }
         } else if (act === 'copylink') {
           copyCapsuleLink(capsule, btn);
+        } else if (act === 'share') {
+          shareLetterLink(capsule, () => copyCapsuleLink(capsule, btn));
         } else if (act === 'open' || act === 'read') {
           openCapsuleExperience(capsule.id);
         }
@@ -991,7 +1023,7 @@
 
     // Start live countdown
     if (s === 'waiting') {
-      const cd = card.querySelector(`[data-countdown="${capsule.id}"]`);
+      const cd = card.querySelector(`[data-countdown="${CSS.escape(String(capsule.id))}"]`);
       startLiveCountdown(capsule, cd);
     }
 
@@ -1117,10 +1149,10 @@
       // Quota path: say exactly what did and did not save.
       html += '<p class="vault-report__title vault-report__title--bad">The drawer is too full — some new letters did not save.</p>';
       html += '<p>' + didSave.length + ' new letter' + (didSave.length === 1 ? '' : 's') + ' saved' +
-        (didSave.length ? ': ' + didSave.map(letterLine).join(', ') : '') + '.</p>';
+        (didSave.length ? ': ' + didSave.map(c => escapeHtml(letterLine(c))).join(', ') : '') + '.</p>';
       if (didNotSave.length) {
         html += '<p>' + didNotSave.length + ' did not save: ' +
-          didNotSave.map(letterLine).join(', ') +
+          didNotSave.map(c => escapeHtml(letterLine(c))).join(', ') +
           ' — make room in the drawer and bring this file back; the letters already here are untouched.</p>';
       }
     } else {
@@ -1137,6 +1169,333 @@
     }
     el.vaultBackupReport.hidden = false;
     el.vaultBackupReport.innerHTML = html;
+  }
+
+  /* ----------------------------------------------------------
+     ARRIVAL — recipient side (a private link #/l/<id>.<key>)
+     No account. The server holds only scrambled text; we open it
+     here with the key from the link. Letter text is rendered with
+     textContent only — never innerHTML. The key is never stored
+     anywhere unless the visitor clicks "Save a copy".
+  ---------------------------------------------------------- */
+  const arrival = {
+    id: null, key: null,
+    receivedAtMs: 0,
+    unlockAt: null,
+    timer: null,
+    tries: 0,
+    paused: false,
+    gen: 0, // bumps on every route entry / manual retry, so a pending
+    letter: null,
+  };
+  let arrivalSealedRow = null; // the row we are counting down from
+  const RETRY_DELAYS = [2000, 5000, 10000, 10000, 10000]; // 2/5/10 s, cap 5 tries
+
+  function cancelArrival() {
+    stopArrivalTimer();
+    arrivalSealedRow = null;
+    arrival.tries = 0;
+    arrival.paused = false;
+  }
+
+  function stopArrivalTimer() {
+    if (arrival.timer) { clearInterval(arrival.timer); arrival.timer = null; }
+  }
+
+  function focusArrivalHeading() {
+    if (el.arrivalHeading && el.arrivalHeading.focus) el.arrivalHeading.focus();
+  }
+
+  function resetArrivalDom() {
+    el.arrivalSealed.hidden = true;
+    el.arrivalLetter.hidden = true;
+    el.arrivalActions.hidden = true;
+    el.arrivalStatus.textContent = 'Checking...';
+    el.arrivalHeading.textContent = 'A letter is waiting';
+    el.arrivalTo.textContent = '—';
+    el.arrivalFrom.textContent = '—';
+    el.arrivalWritten.textContent = '—';
+    el.arrivalUntil.textContent = '—';
+    el.arrivalCount.textContent = '—';
+    el.arrivalDelivered.hidden = true;
+    el.arrivalBody.replaceChildren();
+    el.arrivalPhoto.hidden = true;
+    el.arrivalPhoto.removeAttribute('src');
+    el.arrivalSaveBtn.disabled = false;
+    el.arrivalSaveBtn.textContent = 'Save a copy to my Vault';
+    arrival.letter = null;
+  }
+
+  function startArrivalRoute(id, key) {
+    cancelArrival();
+    arrival.gen++;
+    arrival.id = id;
+    arrival.key = key;
+    arrival.receivedAtMs = Date.now();
+    resetArrivalDom();
+    showView('arrival');
+    fetchArrival();
+  }
+
+  function manualArrivalRetry() {
+    if (!arrival.id) return;
+    arrival.tries = 0;
+    arrival.gen++;
+    resetArrivalDom();
+    fetchArrival();
+  }
+
+  function fetchArrival() {
+    const gen = arrival.gen;
+    window.TCStore.ServerStore(window.TC_CONFIG).get(arrival.id)
+      .then(row => {
+        if (gen !== arrival.gen) return; // route changed mid-flight
+        if (row === null) {
+          showArrivalError('We could not find this letter. The link may be incomplete or the letter may not exist.');
+          return;
+        }
+        arrival.unlockAt = row.unlockAt;
+        const st = window.TCArrival.arrivalState({
+          unlockAt: row.unlockAt,
+          serverNow: row.serverNow,
+          receivedAtMs: arrival.receivedAtMs,
+          nowMs: Date.now(),
+        });
+        if (st.due) {
+          if (row.released && row.iv && row.ct) {
+            stopArrivalTimer();
+            decryptAndRender(row);
+          } else {
+            // Past the clock but not released yet — check again.
+            showArrivalChecking();
+            scheduleRetry(gen);
+          }
+        } else {
+          showArrivalSealed(row);
+        }
+      })
+      .catch(e => {
+        if (gen !== arrival.gen) return; // route changed mid-flight
+        // ServerStore's plain error text: not configured, or network.
+        if (e && e.message === 'ServerStore not configured') {
+          showArrivalError(e.message);
+        } else {
+          showArrivalChecking();
+          scheduleRetry(gen);
+        }
+      });
+  }
+
+  function showArrivalChecking() {
+    el.arrivalStatus.textContent = 'Almost there. Checking again...';
+  }
+
+  function scheduleRetry(gen) {
+    if (arrival.tries >= RETRY_DELAYS.length) {
+      showArrivalError('Almost there. We could not reach the letter yet.');
+      return;
+    }
+    arrival.tries++;
+    setTimeout(() => {
+      if (gen !== arrival.gen) return; // route changed while we waited
+      if (arrival.tries === RETRY_DELAYS.length) el.arrivalActions.hidden = false;
+      fetchArrival();
+    }, RETRY_DELAYS[arrival.tries - 1]);
+  }
+
+  function showArrivalError(msg, showRetry = true) {
+    stopArrivalTimer();
+    arrivalSealedRow = null;
+    el.arrivalSealed.hidden = true;
+    el.arrivalLetter.hidden = true;
+    el.arrivalStatus.textContent = msg;
+    el.arrivalHeading.textContent = 'A letter is waiting';
+    el.arrivalActions.hidden = !showRetry;
+    focusArrivalHeading();
+  }
+
+  /* A link that does not parse cannot be retried — the address itself
+     is what is wrong. Stay on the arrival view, explain, no Retry. */
+  function showArrivalIncompleteLink() {
+    cancelArrival();
+    arrival.gen++;
+    arrival.id = null;
+    arrival.key = null;
+    resetArrivalDom();
+    showView('arrival');
+    showArrivalError('This link looks incomplete. Ask the sender to share it again.', false);
+  }
+
+  function showArrivalSealed(row) {
+    el.arrivalStatus.textContent = '';
+    el.arrivalSealed.hidden = false;
+    el.arrivalLetter.hidden = true;
+    el.arrivalActions.hidden = true;
+    el.arrivalHeading.textContent = 'A letter is waiting';
+    el.arrivalUntil.textContent = 'Sealed until ' + formatDateTimeLocal(row.unlockAt);
+    el.arrivalCount.textContent = window.TCArrival.formatChronometer(
+      window.TCArrival.arrivalState({
+        unlockAt: row.unlockAt,
+        serverNow: row.serverNow,
+        receivedAtMs: arrival.receivedAtMs,
+        nowMs: Date.now(),
+      }).msRemaining
+    );
+    startArrivalCountdown(row);
+    focusArrivalHeading();
+  }
+
+  function startArrivalCountdown(row) {
+    stopArrivalTimer();
+    arrivalSealedRow = row;
+    arrival.timer = setInterval(tickArrival, 1000); // 1 s chronometer
+  }
+
+  function tickArrival() {
+    if (!arrivalSealedRow) return;
+    const st = window.TCArrival.arrivalState({
+      unlockAt: arrivalSealedRow.unlockAt,
+      serverNow: arrivalSealedRow.serverNow,
+      receivedAtMs: arrival.receivedAtMs,
+      nowMs: Date.now(),
+    });
+    el.arrivalCount.textContent = window.TCArrival.formatChronometer(st.msRemaining);
+    if (st.due) {
+      stopArrivalTimer();
+      arrivalSealedRow = null;
+      fetchArrival(); // the clock says due — refetch for the release
+    }
+  }
+
+  // Pause the countdown while the tab is hidden, resume on return.
+  function handleArrivalVisibility() {
+    if (document.visibilityState === 'hidden') {
+      stopArrivalTimer();
+      arrival.paused = !!arrivalSealedRow;
+    } else if (arrival.paused) {
+      arrival.paused = false;
+      if (arrivalSealedRow) startArrivalCountdown(arrivalSealedRow);
+    }
+  }
+
+  async function decryptAndRender(row) {
+    const gen = arrival.gen;
+    el.arrivalStatus.textContent = 'Opening your letter...';
+    let key;
+    try {
+      key = await window.TCCrypto.importKey(arrival.key);
+    } catch (e) {
+      if (gen !== arrival.gen) return;
+      showArrivalError(e && e.message ? e.message : 'Could not open this letter.');
+      return;
+    }
+    if (gen !== arrival.gen) return;
+    let letter;
+    try {
+      letter = await window.TCCrypto.decryptLetter({ v: 1, iv: row.iv, ct: row.ct }, key);
+    } catch (e) {
+      if (gen !== arrival.gen) return;
+      showArrivalError(e && e.message ? e.message : 'Could not open this letter.');
+      return;
+    }
+    if (gen !== arrival.gen) return;
+    renderArrivalLetter(letter);
+  }
+
+  function renderArrivalLetter(letter) {
+    el.arrivalSealed.hidden = true;
+    el.arrivalStatus.textContent = 'Your letter has arrived.';
+    el.arrivalHeading.textContent = 'Your letter has arrived';
+    el.arrivalLetter.hidden = false;
+    el.arrivalActions.hidden = true;
+
+    el.arrivalTo.textContent = letter.to || '—';
+    el.arrivalFrom.textContent = letter.from || '—';
+    el.arrivalWritten.textContent = letter.writtenAt ? formatLongDate(letter.writtenAt) : '—';
+
+    // Body split on newlines into <p>, each via textContent only.
+    el.arrivalBody.replaceChildren();
+    String(letter.body || '').split('\n').forEach(line => {
+      const p = document.createElement('p');
+      p.textContent = line;
+      el.arrivalBody.appendChild(p);
+    });
+
+    const photo = window.TCArrival.safePhotoSrc(letter.photo);
+    if (photo) {
+      el.arrivalPhoto.src = photo;
+      el.arrivalPhoto.hidden = false;
+    } else {
+      el.arrivalPhoto.hidden = true;
+      el.arrivalPhoto.removeAttribute('src');
+    }
+
+    if (letter.writtenAt) {
+      const days = window.TCArrival.deliveredDays(letter.writtenAt, Date.now());
+      el.arrivalDelivered.textContent = `Delivered after ${days} day${days === 1 ? '' : 's'}`;
+      el.arrivalDelivered.hidden = false;
+    } else {
+      el.arrivalDelivered.hidden = true;
+    }
+
+    arrival.letter = letter;
+    focusArrivalHeading();
+  }
+
+  function saveArrivalCopy() {
+    if (!arrival.letter) return;
+    const letter = arrival.letter;
+    const nowIso = new Date().toISOString();
+    const openDate = arrival.unlockAt
+      ? new Date(arrival.unlockAt).toISOString().slice(0, 10)
+      : nowIso.slice(0, 10);
+    const capsule = {
+      id: 'recv-' + arrival.id,
+      recipient: letter.to || '',
+      sender: letter.from || null,
+      subject: null,
+      message: String(letter.body || ''),
+      openDate,
+      image: window.TCArrival.safePhotoSrc(letter.photo) || null,
+      createdAt: nowIso,
+      sealedAt: nowIso,
+      openedAt: nowIso,
+      status: 'opened',
+      received: true,
+      receivedFrom: arrival.id,
+    };
+    const list = loadCapsules();
+    list.push(capsule);
+    if (!saveCapsules(list)) return; // quota toast already shown
+    el.arrivalSaveBtn.disabled = true;
+    el.arrivalSaveBtn.textContent = 'Saved to your Vault';
+    showToast('Saved a copy to your Vault.');
+  }
+
+  function formatDateTimeLocal(value) {
+    return new Date(value).toLocaleString('en-US', {
+      year: 'numeric', month: 'long', day: 'numeric',
+      hour: '2-digit', minute: '2-digit',
+    });
+  }
+
+  /* ----------------------------------------------------------
+     SHARE (sender side) — Web Share API with a copy fallback
+  ---------------------------------------------------------- */
+  function shareLetterLink(capsule, onFallback) {
+    if (!capsule || !capsule.keyB64) { onFallback(); return; }
+    const link = window.TCLink.buildLink(linkBase(), capsule.id, capsule.keyB64);
+    const text = 'A letter for you. It opens on ' + formatLongDate(capsule.openDate) + '.';
+    if (navigator.share) {
+      navigator.share({ title: 'A letter for you', text, url: link }).catch(() => {});
+    } else {
+      onFallback();
+    }
+  }
+
+  function shareSealedLetter() {
+    if (!state.lastSealed) return;
+    shareLetterLink(state.lastSealed, copySealedLink);
   }
 
   /* ----------------------------------------------------------
@@ -1211,6 +1570,31 @@
     // Back button from open view
     el.backToVaultBtn.addEventListener('click', () => showView('vault'));
 
+    // Recipient-side arrival view actions
+    el.arrivalRetryBtn.addEventListener('click', manualArrivalRetry);
+    el.arrivalSaveBtn.addEventListener('click', saveArrivalCopy);
+    el.arrivalPrintBtn.addEventListener('click', () => window.print());
+    el.arrivalWriteBackBtn.addEventListener('click', startNewLetter);
+
+    // Sender-side Share button (Sealed screen)
+    el.shareLinkBtn.addEventListener('click', shareSealedLetter);
+
+    // Pause the sealed countdown while the tab is hidden
+    document.addEventListener('visibilitychange', handleArrivalVisibility);
+
+    // Recipient links (#/l/<id>.<key>): run on load and on hashchange.
+    window.addEventListener('hashchange', handleHashRoute);
+
+    // Initial route
+    const boot = window.TCLink.parseLink(window.location.hash);
+    if (boot) {
+      startArrivalRoute(boot.id, boot.key);
+    } else if (/^#?\/l\//.test(window.location.hash)) {
+      showArrivalIncompleteLink();
+    } else {
+      showView('home');
+    }
+
     // Vault backup actions (P3)
     el.vaultExportBtn.addEventListener('click', exportBackup);
     el.vaultImportBtn.addEventListener('click', () => el.vaultImportInput.click());
@@ -1220,11 +1604,31 @@
       el.vaultImportInput.value = ''; // allow the same file to be chosen again
     });
 
-    // Initial route
-    showView('home');
-
     // Default seal hint
     checkSealReady();
+  }
+
+  /* ----------------------------------------------------------
+     ROUTING — recipient links
+  ---------------------------------------------------------- */
+  function handleHashRoute() {
+    const hash = window.location.hash;
+    const parsed = window.TCLink.parseLink(hash);
+    if (parsed) {
+      startArrivalRoute(parsed.id, parsed.key);
+      return;
+    }
+    if (/^#?\/l\//.test(hash)) {
+      // Looks like a recipient link but does not parse: stay on the
+      // arrival view and explain, do not silently drop to home.
+      showArrivalIncompleteLink();
+      return;
+    }
+    if (!el.views.arrival.hidden) {
+      // The link is gone (browser Back to a non-link URL): settle to home.
+      cancelArrival();
+      showView('home');
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);

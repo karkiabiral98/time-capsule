@@ -22,11 +22,11 @@
   --text-soft-2:  #8C7352;   /* footer, captions, muted italic lines */
   --ember-soft:   #F08A5A;   /* hover/secondary ember */
 
-  /* Hero radial glow — subtle warm ember behind the dial, both themes */
-  --hero-glow: radial-gradient(circle 450px at 50% 50%,
-    rgba(228, 81, 43, 0.10) 0%,
-    rgba(228, 81, 43, 0.05) 30%,
-    transparent 35%,
+  /* Hero radial glow — subtle warm ember centred on the dial (right of the
+     hero copy column). */
+  --hero-glow: radial-gradient(circle 520px at 74% 50%,
+    rgba(122, 52, 24, 0.30) 0%,
+    rgba(122, 52, 24, 0.12) 48%,
     transparent 100%);
 
   /* Nav pill fill (active): a filled CREAM pill with dark text. */
@@ -127,20 +127,9 @@
 
   /* Dial — wall-clock face details (Home hero). The hands, boss and date
      chip use these; they resolve per theme so the face inverts cleanly. */
-  --face-center: rgba(255, 244, 220, 0.06); /* faint warm light at dial centre */
   --dial-plaque: rgba(28, 20, 16, 0.55);    /* date chip: dark translucent (night) */
-  --plaque-hi:   rgba(255, 250, 235, 0.14); /* date chip top inner highlight */
   --boss-hi:     rgba(255, 250, 235, 0.9);  /* specular dot on the centre boss */
-
-  /* Face gradient: lighter warm at centre, fading before any edge */
-  --face-gradient: radial-gradient(circle at center, rgba(255, 250, 240, 0.20) 0%, transparent 80%);
-
-  /* Dial — wall-clock face details (Home hero). The hands, boss and date
-     chip use these; they resolve per theme so the face inverts cleanly. */
-  --face-center: rgba(255, 244, 220, 0.06); /* faint warm light at dial centre */
-  --dial-plaque: rgba(28, 20, 16, 0.55);    /* date chip: dark translucent (night) */
-  --plaque-hi:   rgba(255, 250, 235, 0.14); /* date chip top inner highlight */
-  --boss-hi:     rgba(255, 250, 235, 0.9);  /* specular dot on the centre boss */
+  --brass-light: #C9A86A;                     /* minute hand: light brass on the night dial */
 
   /* Motion — ease-out only; 150–300ms window */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -171,10 +160,9 @@
   --text-soft-2:  #8C7352;
   --ember-soft:   #B4552B;
 
-  --hero-glow: radial-gradient(circle 450px at 50% 50%,
-    rgba(154, 56, 18, 0.08) 0%,
-    rgba(154, 56, 18, 0.04) 30%,
-    transparent 35%,
+  --hero-glow: radial-gradient(circle 520px at 74% 50%,
+    rgba(176, 96, 48, 0.20) 0%,
+    rgba(176, 96, 48, 0.08) 48%,
     transparent 100%);
 
   /* Active pill: cream fill, dark text (light theme). */
@@ -217,13 +205,9 @@
   --shadow-capsule:       4px 4px 0 var(--line);
   --shadow-overlay-bg:    rgba(74, 60, 40, 0.42);
 
-  /* Dial face details — daylight: centre light gets stronger and whiter,
-     the date chip is light translucent so the dark text reads on it. */
-  --face-center: rgba(255, 252, 240, 0.16);
+  /* Dial face details — daylight: the date chip is light translucent so the
+     dark text reads on it. */
   --dial-plaque: rgba(250, 244, 228, 0.72);
-  --plaque-hi:   rgba(255, 255, 250, 0.55);
   --boss-hi:     rgba(255, 252, 240, 0.9);
-
-  /* Face gradient — daylight: stronger centre light */
-  --face-gradient: radial-gradient(circle at center, rgba(255, 255, 245, 0.30) 0%, transparent 80%);
+  --brass-light: #5A4A38;                     /* minute hand: dark brown on the light dial */
 }

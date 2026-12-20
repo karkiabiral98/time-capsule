@@ -113,6 +113,84 @@
 .letter-reveal__foot { text-align: center; padding-top: 10px; }
 
 /* ============================================================
+   ARRIVAL VIEW — the recipient-side letter
+   Job: when a visitor lands on a recipient link (#/l/...),
+   show the sealed countdown, the error/Retry states, or the
+   opened letter. Reuses .letter-reveal for the paper look.
+   ============================================================ */
+
+#view-arrival .arrival {
+  padding: clamp(28px, 4vw, 44px) 20px 40px;
+  animation: letterIntro 0.7s var(--ease) both;
+}
+
+/* The shared heading sits above the status/sealed/letter blocks.
+   Scoped to #view-arrival — the compose form has its own .arrival line. */
+#view-arrival .arrival .section-head {
+  text-align: left;
+  margin-bottom: 22px;
+}
+
+.arrival__status {
+  max-width: 760px;
+  margin: 0 auto 20px;
+  font-family: var(--f-body);
+  font-size: 17px;
+  color: var(--text-soft);
+  min-height: 1em;
+}
+
+.arrival__sealed {
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.arrival__until {
+  margin: 24px 0 6px;
+  font-family: var(--f-body);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.arrival__count {
+  margin: 0 0 20px;
+  font-family: var(--f-label);
+  font-size: clamp(30px, 7vw, 52px);
+  letter-spacing: var(--label-track);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.arrival__actions {
+  max-width: 760px;
+  margin: 20px auto 0;
+  text-align: center;
+}
+
+/* keep the opened letter's buttons tidy on narrow screens */
+#arrivalLetter .letter-reveal__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  .letter-reveal {
+    padding: 44px 26px;
+  }
+  #arrivalLetter .letter-reveal__foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #arrivalLetter .letter-reveal__foot .btn {
+    width: 100%;
+  }
+}
+
+/* ============================================================
    PRINT — a letter on its own sheet
    Job: when the Open view is printed, only the letter (and its
    photograph) reaches the paper. The site chrome, the "Break
@@ -127,7 +205,11 @@
   .seal-overlay,
   #toast,
   .open-intro,
-  .letter-reveal__foot {
+  .letter-reveal__foot,
+  .arrival__status,
+  .arrival__sealed,
+  .arrival__actions,
+  #view-arrival .section-head {
     display: none !important;
   }
 

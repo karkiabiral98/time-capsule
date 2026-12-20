@@ -1,45 +1,48 @@
-/* ============================================================
-   TIME CAPSULE — Dynamic header height
-   Measures the sticky header's actual rendered height and exposes
-   it as --header-h on :root. Updates on load, resize, and via
-   ResizeObserver so it stays accurate when the nav wraps or font
-   size changes. Falls back to 72px if measurement fails.
-   ============================================================ */
+/* Time Capsule - dynamic header height.
+   Measures the sticky header's rendered height and exposes it as --header-h
+   on :root. Safe to load in <head>: the header is looked up lazily, so it
+   works even if the header does not exist yet when this script runs. */
 (function () {
   'use strict';
 
-  var header = document.querySelector('.site-header');
   var root = document.documentElement;
-  var fallback = 72; // px — matches old static token
+  var fallback = 72; // px
+  var header = null;
+  var observing = false;
+
+  function getHeader() {
+    if (!header) header = document.querySelector('.site-header');
+    return header;
+  }
 
   function measure() {
-    if (!header) return fallback;
-    var h = header.offsetHeight;
-    // Guard against 0 (element not rendered yet) or absurd values
+    var el = getHeader();
+    if (!el) return fallback;
+    var h = el.offsetHeight;
+    // Guard against 0 (not rendered yet) or absurd values
     if (!h || h < 40 || h > 200) return fallback;
     return h;
   }
 
-  function apply() {
-    var h = measure();
-    root.style.setProperty('--header-h', h + 'px');
+  function observe() {
+    var el = getHeader();
+    if (observing || !el || !window.ResizeObserver) return;
+    observing = true;
+    new ResizeObserver(apply).observe(el);
   }
 
-  // Initial measurement (after layout)
+  function apply() {
+    root.style.setProperty('--header-h', measure() + 'px');
+    observe();
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', apply);
   } else {
     apply();
   }
-
-  // Re-measure on viewport resize (nav may wrap)
+  window.addEventListener('load', apply);
   window.addEventListener('resize', apply, { passive: true });
-
-  // Re-measure when the header's own layout changes
-  if (window.ResizeObserver) {
-    var ro = new ResizeObserver(apply);
-    ro.observe(header);
-  }
 
   // Expose for tests / debugging
   window.TimeCapsuleHeaderHeight = {
