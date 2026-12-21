@@ -6,6 +6,7 @@
 <title>Time Capsule — Write it now, read it later</title>
 <meta name="description" content="A quiet space to write letters to your future self. Encrypted locally in your browser and delivered on the day you choose." />
 <meta name="referrer" content="no-referrer" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://nguyghmkggvgkzuudyxm.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'" />
 
 <link rel="stylesheet" href="css/tokens.css" />
 <link rel="preload" href="fonts/im-fell-english/im-fell-english-italic.woff2" as="font" type="font/woff2" crossorigin />
@@ -27,7 +28,7 @@
 <header class="site-header">
   <div class="scroll-progress" aria-hidden="true"><span class="scroll-progress__fill"></span></div>
   <div class="nav-wrap">
-    <a href="#" class="brand" onclick="TC.showView('home');return false;">
+    <a href="#" class="brand" data-tc-action="home">
       <span class="brand__emblem" aria-hidden="true">
         <svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true">
           <rect x="4" y="4" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1"/>
@@ -95,7 +96,7 @@
           It stays shut until the date you choose — and anyone with the link can read it on that day.
         </p>
         <div class="home-intro__actions">
-          <button class="btn btn--wax" type="button" onclick="TC.startNewLetter()">
+          <button class="btn btn--wax" type="button" data-tc-action="compose">
             <svg class="btn__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/>
               <line x1="16" y1="8" x2="2" y2="22"/>
@@ -103,7 +104,7 @@
             </svg>
             Compose a letter
           </button>
-          <button class="text-link text-link--arrow" type="button" onclick="TC.showView('vault')">
+          <button class="text-link text-link--arrow" type="button" data-tc-action="vault">
             Visit the vault
             <svg class="text-link__arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="5" y1="12" x2="19" y2="12"/>
@@ -284,7 +285,7 @@
             <p class="home-vault__sub">Nothing is sealed yet. Your first letter will rest here until its day.</p>
           </div>
         </div>
-        <button class="btn btn--outline" type="button" onclick="TC.showView('vault')">
+        <button class="btn btn--outline" type="button" data-tc-action="vault">
           Open the vault
           <svg class="home-vault__arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="5" y1="12" x2="19" y2="12"/>

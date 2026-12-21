@@ -1,4 +1,8 @@
 ﻿.claude/
+backup/
 .tmp-test/
+node_modules/
+*.log
+.env*
 tools/measure-fit.html
 tools/font-preview.html

@@ -904,7 +904,7 @@
         <div class="vault-empty">
           <div class="vault-empty__icon">✉</div>
           <p class="vault-empty__text">The vault is empty. Your first letter awaits.</p>
-          <button class="btn btn--wax" onclick="TC.startNewLetter()">Compose a Letter</button>
+          <button class="btn btn--wax" data-tc-action="compose">Compose a Letter</button>
         </div>`;
       return;
     }
@@ -1553,6 +1553,24 @@
   function init() {
     cacheDom();
 
+    // Delegated view actions (data-tc-action) — replaces the old inline
+    // onclick handlers so the page works under a script-src 'self' CSP.
+    document.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-tc-action]');
+      if (!target) return;
+      // Let the browser handle new tabs / new windows / middle-click.
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
+      const action = target.dataset.tcAction;
+      const handler = {
+        home: () => showView('home'),
+        compose: () => startNewLetter(),
+        vault: () => showView('vault'),
+      }[action];
+      if (!handler) return;
+      if (target.tagName === 'A') e.preventDefault();
+      handler();
+    });
+
     // Nav
     el.navLinks.forEach(link => {
       link.addEventListener('click', () => showView(link.dataset.view));
@@ -1633,7 +1651,7 @@
 
   document.addEventListener('DOMContentLoaded', init);
 
-  // Expose minimal API for inline handlers
+  // Expose minimal API (used by the home-envelope fallback and tests)
   window.TC = {
     showView,
     startNewLetter,
