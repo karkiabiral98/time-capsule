@@ -44,6 +44,8 @@
     el.message        = document.getElementById('letterMessage');
     el.wordCount      = document.getElementById('wordCount');
     el.letterDate     = document.getElementById('letterDate');
+    el.letterDateText = document.getElementById('letterDateText');
+    el.dateCalendarBtn = document.getElementById('dateCalendarBtn');
     el.letterDateLong = document.getElementById('letterDateLong');
     el.arrivalText    = document.getElementById('arrivalText');
     el.arrivalBlock   = document.querySelector('.arrival');
@@ -311,8 +313,40 @@
     // Enclosed photograph (EXIF stripped)
     el.photoInput.addEventListener('change', handlePhotoUpload);
 
-    // Date change
+    // Calendar button: the text field is the VISIBLE control; this hidden
+    // native input drives the browser's date picker.
+    el.dateCalendarBtn.addEventListener('click', () => {
+      try {
+        if (typeof el.letterDate.showPicker === 'function') {
+          el.letterDate.showPicker();
+        } else {
+          el.letterDate.focus();
+          el.letterDate.click();
+        }
+      } catch (_) {
+        el.letterDate.focus();
+        el.letterDate.click();
+      }
+    });
+
+    // Date typing: auto-insert "/" as digits come in; a typed or pasted
+    // "2027-01-20" / "2027/1/20" normalises to the same slash form.
+    el.letterDateText.addEventListener('input', () => {
+      const formatted = window.TCDateField.formatTyping(el.letterDateText.value);
+      if (formatted !== el.letterDateText.value) {
+        el.letterDateText.value = formatted;
+        el.letterDateText.setSelectionRange(formatted.length, formatted.length);
+      }
+      syncIsoFromText();
+      updateArrivalText();
+      checkSealReady();
+      saveDraft();
+      el.presets.forEach(p => p.classList.remove('is-active'));
+    });
+
+    // Date change (calendar picker; presets set both fields directly)
     el.letterDate.addEventListener('change', () => {
+      syncDateTextFromIso();
       updateArrivalText();
       checkSealReady();
       saveDraft();
@@ -325,7 +359,7 @@
         const months = parseInt(btn.dataset.months, 10);
         const d = new Date();
         d.setMonth(d.getMonth() + months);
-        el.letterDate.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        setDeliveryDate(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
         updateArrivalText();
         checkSealReady();
         el.presets.forEach(p => p.classList.remove('is-active'));
@@ -502,6 +536,35 @@
   }
 
   /* ----------------------------------------------------------
+     DELIVERY DATE — visible text field <-> hidden native picker
+     The VISIBLE value is "YYYY/MM/DD"; the canonical internal
+     value (el.letterDate.value) stays "YYYY-MM-DD" everywhere
+     else (drafts, preview, days-left, openDate -> prepareSend).
+  ---------------------------------------------------------- */
+  // Text field -> ISO: strict parse; only a complete real date is kept.
+  // Incomplete/invalid text leaves the ISO value empty so nothing
+  // downstream changes and Seal stays disabled.
+  function syncIsoFromText() {
+    const parts = window.TCDateField.parseYmd(el.letterDateText.value);
+    el.letterDate.value = parts ? window.TCDateField.toIso(parts) : '';
+  }
+
+  // ISO -> text field: show "YYYY/MM/DD" (or clear when empty).
+  function syncDateTextFromIso() {
+    const iso = el.letterDate.value;
+    const parts = iso ? window.TCDateField.fromIso(iso) : null;
+    el.letterDateText.value = parts
+      ? parts.y + '/' + String(parts.m).padStart(2, '0') + '/' + String(parts.d).padStart(2, '0')
+      : '';
+  }
+
+  // Write an ISO date into BOTH controls (presets, drafts, reset).
+  function setDeliveryDate(iso) {
+    el.letterDate.value = iso || '';
+    syncDateTextFromIso();
+  }
+
+  /* ----------------------------------------------------------
      DRAFT AUTOSAVE
   ---------------------------------------------------------- */
   function saveDraft() {
@@ -533,7 +596,9 @@
         el.message.value = d.message;
         el.wordCount.textContent = countWords(d.message);
       }
-      if (!el.letterDate.value && d.date) el.letterDate.value = d.date;
+      // Old drafts store the canonical "YYYY-MM-DD"; show it as YYYY/MM/DD.
+      // Guard on both controls so half-typed text is never clobbered.
+      if (!el.letterDate.value && !el.letterDateText.value && d.date) setDeliveryDate(d.date);
       if (d.photo && !state.currentPhotoDataUrl) {
         state.currentPhotoDataUrl = d.photo;
         el.photoPreview.src = d.photo;
@@ -648,6 +713,9 @@
       el.sealHint.textContent = 'Who is this letter addressed to?';
     } else if (!hasMessage) {
       el.sealHint.textContent = 'Your letter needs a few words before it can be sealed.';
+    } else if (el.letterDateText.value && !hasDate) {
+      // Something typed but not a complete valid date: ask for the form.
+      el.sealHint.textContent = 'Enter the delivery date as YYYY/MM/DD.';
     } else if (!hasDate) {
       el.sealHint.textContent = 'Choose the day your letter should arrive.';
     } else if (!futureDate) {
@@ -872,6 +940,7 @@
     el.subject.value = '';
     el.message.value = '';
     el.letterDate.value = '';
+    el.letterDateText.value = '';
     el.wordCount.textContent = '0';
     el.arrivalText.textContent = '—';
     el.arrivalBlock.classList.remove('is-error');

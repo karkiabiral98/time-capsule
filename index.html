@@ -329,7 +329,23 @@
             <button type="button" class="preset" data-months="60">+5 yr</button>
           </div>
           <div class="date-row">
-            <input type="date" id="letterDate" class="date-input" aria-label="Delivery date" />
+            <div class="date-field">
+              <input type="text" id="letterDateText" class="date-input date-input--text"
+                inputmode="numeric" autocomplete="off" maxlength="10" placeholder="YYYY/MM/DD"
+                aria-label="Delivery date" aria-describedby="letterDateLong" />
+              <button type="button" id="dateCalendarBtn" class="date-field__calendar"
+                aria-label="Open calendar">
+                <svg class="date-field__icon" viewBox="0 0 24 24" width="15" height="15"
+                  aria-hidden="true" focusable="false">
+                  <rect x="3" y="4.5" width="18" height="16" rx="2"/>
+                  <line x1="3" y1="9.5" x2="21" y2="9.5"/>
+                  <line x1="8" y1="2.5" x2="8" y2="6.5"/>
+                  <line x1="16" y1="2.5" x2="16" y2="6.5"/>
+                </svg>
+              </button>
+            </div>
+            <input type="date" id="letterDate" class="date-input date-input--hidden"
+              tabindex="-1" aria-hidden="true" />
             <span class="tag-card__longdate" id="letterDateLong">no date chosen</span>
           </div>
           <p class="arrival">Your letter arrives in <strong id="arrivalText">—</strong></p>
@@ -509,6 +525,7 @@
 <script src="lib/send.js"></script>
 <script src="js/config.js"></script>
 <script src="lib/arrival.js"></script>
+<script src="js/date-field.js"></script>
 <script src="script.js"></script>
 <script src="js/postmark-date.js"></script>
 <script src="js/dial-years.js"></script>

@@ -92,7 +92,11 @@ function pairs(t, themeName) {
     { name: 'dial date text on dial background', fg: t['text-soft'], bg: t.bg, need: 4.5, level: 'body' },
     // Date text sits on the --dial-plaque chip (dark translucent on night,
     // light translucent on day). Plaque bg = resolved over t.bg.
-    { name: 'dial date text on plaque',        fg: t['text-soft'], bg: t['dial-plaque'], need: 4.5, level: 'body' }
+    { name: 'dial date text on plaque',        fg: t['text-soft'], bg: t['dial-plaque'], need: 4.5, level: 'body' },
+    // Delivery date field: placeholder text and the calendar icon button
+    // use --sheet-ink-soft on the cream sheet.
+    { name: 'date-field placeholder on sheet',  fg: t['sheet-ink-soft'], bg: t.sheet, need: 4.5, level: 'body' },
+    { name: 'date-field calendar icon on sheet',fg: t['sheet-ink-soft'], bg: t.sheet, need: 3.0, level: 'large' }
   ];
 }
 
