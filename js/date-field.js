@@ -74,6 +74,7 @@
     const day = digits.slice(monthEnd);
     let out = year + '/' + pad2(digits.slice(4, monthEnd));
     if (day !== '') out += '/' + (padDay ? pad2(day) : day);
+    else out += '/'; // day slot opened, day still empty: keep the slash
     return out;
   }
 
@@ -132,6 +133,7 @@
 
   const api = {
     formatTyping: formatTyping,
+    normalizeFinal: normalizeFinal,
     parseYmd: parseYmd,
     toIso: toIso,
     fromIso: fromIso,

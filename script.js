@@ -344,6 +344,41 @@
       el.presets.forEach(p => p.classList.remove('is-active'));
     });
 
+    // Blur: the day is no longer being typed, so pad it ("2027/1/5" -> "2027/01/05").
+    el.letterDateText.addEventListener('blur', () => {
+      const final = window.TCDateField.normalizeFinal(el.letterDateText.value);
+      if (final !== el.letterDateText.value) {
+        el.letterDateText.value = final;
+      }
+      syncIsoFromText();
+      updateArrivalText();
+      checkSealReady();
+      saveDraft();
+    });
+
+    // Paste: insert the pasted text where the cursor is; a complete pasted
+    // date ("2027-01-20") gets the final padded form, anything else keeps
+    // the while-typing form.
+    el.letterDateText.addEventListener('paste', (e) => {
+      e.preventDefault();
+      const pasted = e.clipboardData && e.clipboardData.getData ?
+        (e.clipboardData.getData('text') || '') : '';
+      if (pasted === '') return;
+      const v = el.letterDateText.value;
+      const start = el.letterDateText.selectionStart != null ? el.letterDateText.selectionStart : v.length;
+      const end = el.letterDateText.selectionEnd != null ? el.letterDateText.selectionEnd : start;
+      const next = v.slice(0, start) + pasted + v.slice(end);
+      const isFullDate = window.TCDateField.parseYmd(window.TCDateField.formatTyping(pasted)) != null;
+      const value = isFullDate ? window.TCDateField.normalizeFinal(next) : window.TCDateField.formatTyping(next);
+      el.letterDateText.value = value;
+      el.letterDateText.setSelectionRange(value.length, value.length);
+      syncIsoFromText();
+      updateArrivalText();
+      checkSealReady();
+      saveDraft();
+      el.presets.forEach(p => p.classList.remove('is-active'));
+    });
+
     // Date change (calendar picker; presets set both fields directly)
     el.letterDate.addEventListener('change', () => {
       syncDateTextFromIso();

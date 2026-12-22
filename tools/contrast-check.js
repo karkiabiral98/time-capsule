@@ -96,7 +96,13 @@ function pairs(t, themeName) {
     // Delivery date field: placeholder text and the calendar icon button
     // use --sheet-ink-soft on the cream sheet.
     { name: 'date-field placeholder on sheet',  fg: t['sheet-ink-soft'], bg: t.sheet, need: 4.5, level: 'body' },
-    { name: 'date-field calendar icon on sheet',fg: t['sheet-ink-soft'], bg: t.sheet, need: 3.0, level: 'large' }
+    { name: 'date-field calendar icon on sheet',fg: t['sheet-ink-soft'], bg: t.sheet, need: 3.0, level: 'large' },
+   // Ruled paper textarea: ink on paper with ruling
+   { name: 'sheet-ink on sheet with ruling',   fg: t['sheet-ink'], bg: t.sheet, need: 4.5, level: 'body' },
+   // Ruled paper textarea: placeholder italic on paper
+   { name: 'sheet-ink-soft italic on sheet',  fg: t['sheet-ink-soft'], bg: t.sheet, need: 4.5, level: 'body' },
+   // Ruled paper textarea: focus indicator on paper
+   { name: 'accent focus on sheet',           fg: t.accent, bg: t.sheet, need: 3.0, level: 'large' }
   ];
 }
 

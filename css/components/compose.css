@@ -209,7 +209,7 @@
 }
 
 .date-input--text {
-  width: 10ch;
+  width: 12ch;
 }
 
 .date-input--text::placeholder {
@@ -295,26 +295,47 @@
 .arrival.is-error { color: var(--accent-deep); }
 .arrival.is-error strong { color: var(--accent-deep); }
 
-/* ---------- The letter body ---------- */
+/* ---------- The letter body ----------
+   Ruled paper: faint horizontal rules spaced exactly one line-height
+   (2rem) apart, scrolling with the text (background-attachment: local).
+   The rule colour mixes the sheet-ink token at ~14% over the sheet so it
+   reads as subtle graphite in both themes. */
 .paper__writing { margin: 0 0 8px; }
 
 .paper__body {
   display: block;
   width: 100%;
-  min-height: 280px;
+  min-height: 14rem; /* approx 14 lines at 2rem line-height */
   font-family: var(--f-body);
-  font-size: var(--type-body);
+  font-size: 1.2rem;
   font-weight: 500;
-  line-height: 1.7;
+  line-height: 2rem;
   color: var(--sheet-ink);
-  background: transparent;
+  background-color: var(--sheet);
   border: none;
   outline: none;
   resize: none;
+  padding: 1.25rem var(--s-4);
+  /* Faint rules: a 1px line every 2rem (= line-height). Background sits
+     inside the padding box and repeats with local attachment so the rules
+     stay locked to the text as it grows or the font scales. */
+  --rule-color: color-mix(in srgb, var(--sheet-ink) 14%, transparent);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(2rem - 1px),
+    var(--rule-color) calc(2rem - 1px),
+    var(--rule-color) 2rem
+  );
+  background-size: 100% 2rem;
+  background-attachment: local;
+  /* Nudge the first rule down to sit under the first baseline. */
+  background-position: 0 1.25rem;
 }
 
 .paper__body::placeholder {
   font-size: 14px;
+  font-style: italic;
   color: var(--sheet-ink-soft);
 }
 
@@ -381,6 +402,13 @@
   border: 4px solid var(--sheet);
   outline: 1px solid var(--sheet-rule);
   box-shadow: var(--shadow-paper-strong);
+}
+
+/* The empty bordered frame was showing even with no photo because
+   `display: block` above overrode the UA [hidden] rule. Respect the
+   hidden attribute (toggled by JS when a photo is attached/removed). */
+.memory__preview[hidden] {
+  display: none;
 }
 
 .memory-field:focus-within .memory-field__label { color: var(--sheet-ink); }
@@ -614,11 +642,21 @@
 }
 
 /* ---------- Keyboard focus in the Write view ----------
-   2px brass ring, 2px offset — never a glow. */
-#view-compose input:focus-visible,
-#view-compose textarea:focus-visible {
+   2px accent ring, 2px offset — never a glow. The letter textarea
+   gets its own softer indicator (see below) so it doesn't look like a
+   form control on the sheet. */
+#view-compose input:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* The letter textarea: a 3px ember left rail (inset box-shadow) plus a
+   very faint warm tint of the sheet. The rail alone meets WCAG 1.4.11
+   non-text contrast (>= 3:1 against the sheet in both themes). */
+#view-compose textarea.paper__body:focus-visible {
+  outline: none;
+  box-shadow: inset 3px 0 0 var(--accent);
+  background-color: color-mix(in srgb, var(--sheet) 92%, var(--accent));
 }
 
 /* ---------- Small screens ---------- */
