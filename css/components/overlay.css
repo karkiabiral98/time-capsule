@@ -16,6 +16,14 @@
 
 .prose p { margin-bottom: 26px; }
 
+.prose h3 {
+  font-family: var(--f-body);
+  font-weight: 600;
+  font-size: 28px;
+  margin: 34px 0 14px;
+  color: var(--text);
+}
+
 .prose__sign {
   font-family: var(--f-body);
   font-style: italic;

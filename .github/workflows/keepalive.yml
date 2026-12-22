@@ -1,0 +1,23 @@
+name: supabase-keepalive
+on:
+  schedule:
+    - cron: '17 3 * * 1,4'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read-only call to get_capsule with a dummy id
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          code=$(curl -sS -o /dev/null -w "%{http_code}" -X POST "$SUPABASE_URL/rest/v1/rpc/get_capsule" \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_PUBLISHABLE_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{"p_id":"keepalive_dummy_id0"}')
+          echo "HTTP $code"
+          case "$code" in 2*) exit 0 ;; *) exit 1 ;; esac

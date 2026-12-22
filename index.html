@@ -7,6 +7,9 @@
 <meta name="description" content="A quiet space to write letters to your future self. Encrypted locally in your browser and delivered on the day you choose." />
 <meta name="referrer" content="no-referrer" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://nguyghmkggvgkzuudyxm.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<meta property="og:title" content="Time Capsule — Write it now, read it later" />
+<meta property="og:description" content="A quiet space to write letters to your future self. Encrypted locally in your browser and delivered on the day you choose." />
 
 <link rel="stylesheet" href="css/tokens.css" />
 <link rel="preload" href="fonts/im-fell-english/im-fell-english-italic.woff2" as="font" type="font/woff2" crossorigin />
@@ -434,6 +437,15 @@
       <p>Time Capsule is a quiet workshop for writing letters to your future self. Your letter is encrypted in your browser before it is sent anywhere. The server keeps only scrambled text and cannot read it; there are no accounts to create.</p>
       <p>Write when you're happy. Write when you're lost. Choose a date in the future. Seal the letter with wax. Post it. Then wait. When the day arrives, your past self will be there waiting to speak.</p>
       <p class="prose__sign">Set in Fraunces and Newsreader. Made in Kathmandu.</p>
+    </div>
+
+    <div class="prose">
+      <h3>Privacy</h3>
+      <p>The server stores one row per letter: its id, its unlock date, and the scrambled text (an initialization vector and the ciphertext). It cannot read your letter — the key that unlocks it lives only in your share link, never on the server. A temporary log (network address and time) is used only for the abuse limits and is cleared automatically, normally within about a day. The hosting providers (GitHub Pages for the site, Supabase for the database) may keep their own standard server logs, which the author does not control.</p>
+      <p>There are no accounts, no cookies, no analytics and no tracking. The readable copies of your letters and your vault live in this browser only (localStorage). Clearing your browser data removes them, and they are not recoverable from the server.</p>
+      <h3>Terms</h3>
+      <p>Use this place kindly and lawfully. Do not send illegal, harmful or abusive content. The service is provided as-is, with no guarantee of delivery or of being available at any time. If you lose a share link, the letter cannot be recovered. I may remove data that breaks these terms, or that breaks the law.</p>
+      <p class="prose__sign">Contact: [add contact link]</p>
     </div>
   </section>
 
