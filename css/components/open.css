@@ -132,10 +132,13 @@
 }
 
 /* The shared heading sits above the status/sealed/letter blocks.
-   Scoped to #view-arrival — the compose form has its own .arrival line. */
+   Scoped to #view-arrival — the compose form has its own .arrival line.
+   It shares the 760px column of the card below it, so its left edge
+   lines up with the card's instead of running to the page edge. */
 #view-arrival .arrival .section-head {
+  max-width: 760px;
+  margin: 0 auto 22px;
   text-align: left;
-  margin-bottom: 22px;
 }
 
 .arrival__status {
@@ -199,6 +202,19 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
+}
+
+/* A1 — the three arrival buttons read as one set. They already share
+   a fixed 262px measure, so the 2+1 wrap is even and centred rather
+   than ragged; phones stack them full-width in the media block below.
+   The tag buttons (Print / Write a letter back) were the odd ones out
+   in lowercase — bring them up to the wax button's uppercase mono
+   label. CSS text-transform only, no HTML text touched. */
+#arrivalLetter .letter-reveal__foot .btn {
+  min-width: 262px;
+  text-transform: uppercase;
+  font-size: 15px;
+  letter-spacing: 0.08em;
 }
 
 @media (max-width: 560px) {

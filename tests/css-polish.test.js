@@ -311,4 +311,59 @@ check('--header-h token defined in tokens.css', () => {
     'tokens.css must define --header-h: 72px for viewport-height calculations');
 });
 
+console.log('vault + arrival polish (this session)');
+
+check('sealed card shows a plain-text note, not a disabled button; actions wrap', () => {
+  const vault = read('components/vault.css');
+  const actions = block(vault, '.capsule__actions');
+  assert.match(actions, /flex-wrap\s*:\s*wrap/,
+    '.capsule__actions must wrap so its buttons never overflow the card');
+  const btn = block(vault, '.capsule__btn');
+  assert.match(btn, /flex\s*:\s*1 1 auto/, '.capsule__btn must be `flex: 1 1 auto` so buttons share a row evenly');
+  assert.match(btn, /min-width\s*:\s*0/, '.capsule__btn must allow shrinking (min-width: 0)');
+  assert.match(btn, /min-height\s*:\s*40px/, '.capsule__btn must keep a uniform min-height');
+  const sealed = block(vault, '.capsule__sealed');
+  assert.match(sealed, /color\s*:\s*var\(--text-soft\)/, 'the sealed note must use the readable --text-soft token');
+  assert.match(sealed, /font-style\s*:\s*italic/, 'the sealed note is a calm italic text line, not a button');
+  const script = readRoot('script.js');
+  assert.doesNotMatch(script, /<button[^>]*disabled>Sealed/,
+    'the disabled "Sealed — cannot be edited" button must be gone from the card markup');
+  assert.match(script, /<p class="capsule__sealed">Sealed — cannot be edited<\/p>/,
+    'the sealed note must be a <p class="capsule__sealed"> with the same wording for screen readers');
+});
+
+check('vault backup warning is --text-soft with a small ember rule, not dark red on near-black', () => {
+  const vault = read('components/vault.css');
+  const warning = block(vault, '.vault-backup__warning');
+  assert.match(warning, /color\s*:\s*var\(--text-soft\)/,
+    '.vault-backup__warning must use --text-soft (passes 4.5:1 in both themes)');
+  assert.doesNotMatch(warning, /accent-deep/, 'the old dark-red --accent-deep color must be gone');
+  assert.match(warning, /border-left\s*:\s*2px solid var\(--ember\)/,
+    'the warning keeps a small left ember rule');
+});
+
+check('arrival buttons read as one set: all three uppercase mono, even 262px measure', () => {
+  const open = read('components/open.css');
+  const m = open.match(/#arrivalLetter \.letter-reveal__foot \.btn \{\n([\s\S]*?)\n\}/);
+  assert.ok(m, 'expected a base `#arrivalLetter .letter-reveal__foot .btn` rule (outside the media block)');
+  const body = m[1];
+  assert.match(body, /min-width\s*:\s*262px/, 'all three arrival buttons must keep the 262px measure');
+  assert.match(body, /text-transform\s*:\s*uppercase/, 'tag buttons must be brought up to the wax button\'s uppercase style');
+  assert.match(body, /font-size\s*:\s*15px/);
+  assert.match(body, /letter-spacing\s*:\s*0\.08em/);
+});
+
+check('arrival heading shares the 760px column of the letter card', () => {
+  const open = read('components/open.css');
+  const head = block(open, '#view-arrival .arrival .section-head');
+  assert.match(head, /max-width\s*:\s*760px/, 'the arrival heading must sit in the same 760px column as the card');
+  assert.match(head, /margin\s*:\s*0 auto 22px/, 'the heading must be centred on that column');
+});
+
+check('contrast-check.js carries the vault-backup warning pair', () => {
+  const tool = readRoot('tools/contrast-check.js');
+  assert.match(tool, /vault backup warning \(text-soft on bg\)/,
+    'expected the named pair `vault backup warning (text-soft on bg)` in tools/contrast-check.js');
+});
+
 console.log('  css-polish: ' + passed + ' checks passed');

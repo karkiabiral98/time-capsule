@@ -1059,6 +1059,7 @@
       ? `<button class="capsule__btn" data-act="share">Share</button>`
       : '';
 
+    let sealedNote = '';
     let actionsHtml = '';
     if (s === 'ready') {
       actionsHtml = `
@@ -1071,8 +1072,8 @@
         ${copyLinkBtn}${shareBtn}
         <button class="capsule__btn capsule__btn--danger" data-act="delete">Discard</button>`;
     } else {
+      sealedNote = `<p class="capsule__sealed">Sealed — cannot be edited</p>`;
       actionsHtml = `
-        <button class="capsule__btn" disabled>Sealed — cannot be edited</button>
         ${copyLinkBtn}${shareBtn}
         <button class="capsule__btn capsule__btn--danger" data-act="delete">Discard</button>`;
     }
@@ -1094,6 +1095,7 @@
           <span class="capsule__date-value">${formatLongDate(capsule.openDate)}</span>
         </div>
       </div>
+      ${sealedNote}
       <div class="capsule__actions">${actionsHtml}</div>
     `;
 

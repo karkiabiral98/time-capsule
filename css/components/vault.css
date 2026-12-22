@@ -182,12 +182,25 @@
 
 .capsule__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 4px;
 }
 
+/* A calm one-line note above the buttons for a sealed (waiting) card.
+   It is plain text, not a button-shaped box. */
+.capsule__sealed {
+  margin: 0;
+  font-family: var(--f-body);
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--text-soft);
+}
+
 .capsule__btn {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 40px;
   padding: 10px 14px;
   font-family: var(--f-label);
   font-size: 13px;
@@ -338,10 +351,15 @@
 }
 
 .vault-backup__warning {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--ember);
   font-family: var(--f-body);
   font-style: italic;
   font-size: 0.95rem;
-  color: var(--accent-deep);
+  line-height: 1.5;
+  color: var(--text-soft);
 }
 
 /* Import / refusal report — plain sentences, mono labels */

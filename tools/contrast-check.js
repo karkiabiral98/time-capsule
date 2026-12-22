@@ -72,6 +72,7 @@ function pairs(t, themeName) {
     { name: 'text-soft on surface',     fg: t['text-soft'],   bg: t.surface,   need: bodyNeed, level: 'body' },
     { name: 'text-soft on surface-2 (ticker)', fg: t['text-soft'], bg: t['surface-2'], need: bodyNeed, level: 'body' },
     { name: 'footer text on bg',        fg: t['text-soft'],   bg: t.bg,        need: bodyNeed, level: 'body' },
+    { name: 'vault backup warning (text-soft on bg)', fg: t['text-soft'], bg: t.bg, need: bodyNeed, level: 'body' },
     { name: 'pill-ink on pill-active (nav)', fg: t['pill-ink'], bg: t['pill-active'], need: 3.0, level: 'large' },
     { name: 'ember on bg (links)',      fg: t.ember,          bg: t.bg,        need: 4.5, level: 'body' },
     { name: 'ember on bg (large/UI)',    fg: t.ember,          bg: t.bg,        need: 3.0, level: 'large' },
