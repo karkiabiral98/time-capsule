@@ -2,7 +2,7 @@
 
 Write a letter to your future self, seal it, and it is delivered on the day you choose. Encrypted in your browser before it is ever sent.
 
-[ADD LIVE DEMO URL]
+https://karkiabiral98.github.io/time-capsule/
 
 ## How it works
 
