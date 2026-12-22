@@ -1,4 +1,4 @@
-﻿.claude/
+.claude/
 backup/
 .tmp-test/
 node_modules/
@@ -6,3 +6,7 @@ node_modules/
 .env*
 tools/measure-fit.html
 tools/font-preview.html
+memory/
+design-reference/
+REMAINING-WORK.md
+TASKS.md
