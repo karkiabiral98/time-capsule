@@ -102,6 +102,18 @@
           Write what you feel today. Send it to yourself or someone you love,
           and choose the day they can open it.
         </p>
+        <button type="button" class="home-intro__preview" data-tc-action="compose" aria-label="Start writing a letter">
+          <span class="home-intro__preview__label">Who is it for?</span>
+          <span class="home-intro__preview__chips">
+            <span class="home-intro__preview__chip home-intro__preview__chip--on">Future me</span>
+            <span class="home-intro__preview__chip">My mother</span>
+            <span class="home-intro__preview__chip">A friend</span>
+            <span class="home-intro__preview__chip">My child</span>
+          </span>
+          <span class="home-intro__preview__rule"></span>
+          <span class="home-intro__preview__salute">Dear future me,</span>
+          <span class="home-intro__preview__lede">Today I want to tell you...</span>
+        </button>
         <div class="home-intro__actions">
           <button class="btn btn--wax" type="button" data-tc-action="compose">
             <svg class="btn__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -228,8 +240,8 @@
          assistive tech so the facts are only read once. -->
     <div class="home-ticker">
       <div class="home-ticker__track">
-        <span class="home-ticker__run"><span>Written today<span class="ticker-dot" aria-hidden="true">·</span></span><span>Encrypted on your device<span class="ticker-dot" aria-hidden="true">·</span></span><span>Opened on your chosen day<span class="ticker-dot" aria-hidden="true">·</span></span><span>Never changed<span class="ticker-dot" aria-hidden="true">·</span></span><span>Nothing left out<span class="ticker-dot" aria-hidden="true">·</span></span><span>Written today<span class="ticker-dot" aria-hidden="true">·</span></span><span>Encrypted on your device<span class="ticker-dot" aria-hidden="true">·</span></span><span>Opened on your chosen day<span class="ticker-dot" aria-hidden="true">·</span></span><span>Never changed<span class="ticker-dot" aria-hidden="true">·</span></span><span>Nothing left out<span class="ticker-dot" aria-hidden="true">·</span></span></span>
-        <span class="home-ticker__run" aria-hidden="true"><span>Written today<span class="ticker-dot">·</span></span><span>Encrypted on your device<span class="ticker-dot">·</span></span><span>Opened on your chosen day<span class="ticker-dot">·</span></span><span>Never changed<span class="ticker-dot">·</span></span><span>Nothing left out<span class="ticker-dot">·</span></span><span>Written today<span class="ticker-dot">·</span></span><span>Encrypted on your device<span class="ticker-dot">·</span></span><span>Opened on your chosen day<span class="ticker-dot">·</span></span><span>Never changed<span class="ticker-dot">·</span></span><span>Nothing left out<span class="ticker-dot">·</span></span></span>
+        <span class="home-ticker__run"><span>Written today<span class="ticker-dot" aria-hidden="true">✦</span></span><span>Encrypted on your device<span class="ticker-dot" aria-hidden="true">✦</span></span><span>Opened on your chosen day<span class="ticker-dot" aria-hidden="true">✦</span></span><span>Never changed<span class="ticker-dot" aria-hidden="true">✦</span></span><span>Nothing left out<span class="ticker-dot" aria-hidden="true">✦</span></span><span>Written today<span class="ticker-dot" aria-hidden="true">✦</span></span><span>Encrypted on your device<span class="ticker-dot" aria-hidden="true">✦</span></span><span>Opened on your chosen day<span class="ticker-dot" aria-hidden="true">✦</span></span><span>Never changed<span class="ticker-dot" aria-hidden="true">✦</span></span><span>Nothing left out<span class="ticker-dot" aria-hidden="true">✦</span></span></span>
+        <span class="home-ticker__run" aria-hidden="true"><span>Written today<span class="ticker-dot">✦</span></span><span>Encrypted on your device<span class="ticker-dot">✦</span></span><span>Opened on your chosen day<span class="ticker-dot">✦</span></span><span>Never changed<span class="ticker-dot">✦</span></span><span>Nothing left out<span class="ticker-dot">✦</span></span><span>Written today<span class="ticker-dot">✦</span></span><span>Encrypted on your device<span class="ticker-dot">✦</span></span><span>Opened on your chosen day<span class="ticker-dot">✦</span></span><span>Never changed<span class="ticker-dot">✦</span></span><span>Nothing left out<span class="ticker-dot">✦</span></span></span>
       </div>
     </div>
 
@@ -242,22 +254,28 @@
         </div>
         <ol class="home-steps">
           <li class="home-steps__item">
-            <span class="home-steps__dot" aria-hidden="true"></span>
-            <span class="home-steps__num" aria-hidden="true">i.</span>
+            <span class="home-steps__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" /><path d="M16 8 2 22" /><path d="M10 13h4" /></svg>
+            </span>
             <h3 class="home-steps__title">Write</h3>
             <p class="home-steps__text">Start with what is on your mind right now. It doesn't need to be perfect. Just be honest.</p>
+            <p class="home-steps__example">"Today the kitchen smelled of..."</p>
           </li>
           <li class="home-steps__item">
-            <span class="home-steps__dot" aria-hidden="true"></span>
-            <span class="home-steps__num" aria-hidden="true">ii.</span>
+            <span class="home-steps__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 6l-10 7L2 6" /><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" /></svg>
+            </span>
             <h3 class="home-steps__title">Seal</h3>
             <p class="home-steps__text">Share your worries and your hopes too. Then close the envelope.</p>
+            <p class="home-steps__example">"I'm scared that... I hope that..."</p>
           </li>
           <li class="home-steps__item">
-            <span class="home-steps__dot" aria-hidden="true"></span>
-            <span class="home-steps__num" aria-hidden="true">iii.</span>
+            <span class="home-steps__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12" /><path d="M6 21h12" /><path d="M7.5 3v2.8c0 1.1.5 2.2 1.4 3L12 12l-3.1 3.2c-.9.8-1.4 1.9-1.4 3V21" /><path d="M16.5 3v2.8c0 1.1-.5 2.2-1.4 3L12 12l3.1 3.2c.9.8 1.4 1.9 1.4 3V21" /></svg>
+            </span>
             <h3 class="home-steps__title">Wait</h3>
             <p class="home-steps__text">Pick an unlock date. We keep your letter locked until then.</p>
+            <p class="home-steps__example">"Open on my next birthday."</p>
           </li>
         </ol>
       </div>
@@ -265,6 +283,7 @@
       <div class="home-specimen">
         <div class="home-specimen__inner">
         <figure class="home-specimen__frame">
+          <span class="home-specimen__tag">Example letter</span>
           <p class="home-specimen__meta">
             <strong>Written</strong> five years ago<br />
             <strong>Opened</strong> this morning
@@ -272,8 +291,9 @@
           <blockquote class="home-specimen__body">
             I couldn't sleep for a week after I quit, so I wrote this the day it happened.
             If you're reading it, tell me it stopped mattering that you'd quit.
-            I think it did. I think you're doing something new and you're scared of it
-            in a good way. That's the part I was worried about, not the leaving.
+            I think it did. I think you're doing something new and you're
+            <span class="home-specimen__hl">scared of it in a good way</span>.
+            That's the part I was worried about, not the leaving.
           </blockquote>
           <p class="home-specimen__signature">— Me, five years ago</p>
         </figure>
@@ -515,6 +535,7 @@
 </main>
 
 <footer class="site-footer">
+  <p class="site-footer__script">Some words are worth the wait.</p>
   <p>Set in Fraunces &amp; Newsreader · Made in Kathmandu · Encrypted on your device before it is sent</p>
 </footer>
 

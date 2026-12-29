@@ -34,6 +34,13 @@ var themes = {
     'on-accent': '#150F0C', // = --bg-primary
     'pill-active': '#F1E6D0',
     'pill-ink':    '#1C1410',
+    // Phase-3 home restyle: fixed warm decorative values set on #view-home
+    // in css/home.css (same in both themes — judged, not token-derived).
+    'home-tape':   '#decba4',
+    'home-tint':   '#f0c9af',
+    // Vault count sits on a 20%-ember radial glow; this is that glow
+    // composited over the night page background.
+    'vault-glow':  '#3E1C12',
     // Date chip: dark translucent on night (rgba composited over bg at check time).
     'dial-plaque': 'rgba(28, 20, 16, 0.55)'
   },
@@ -55,6 +62,13 @@ var themes = {
     'on-accent': '#FAF4E4', // = --sheet
     'pill-active': '#F1E6D0',
     'pill-ink':    '#1C1410',
+    // Phase-3 home restyle: fixed warm decorative values set on #view-home
+    // in css/home.css (same in both themes — judged, not token-derived).
+    'home-tape':   '#decba4',
+    'home-tint':   '#f0c9af',
+    // Vault count sits on a 20%-ember radial glow; this is that glow
+    // composited over the day page background.
+    'vault-glow':  '#d8bb9d',
     // Date chip: light translucent on day (rgba composited over bg at check time).
     'dial-plaque': 'rgba(250, 244, 228, 0.72)'
   }
@@ -103,7 +117,24 @@ function pairs(t, themeName) {
    // Ruled paper textarea: placeholder italic on paper
    { name: 'sheet-ink-soft italic on sheet',  fg: t['sheet-ink-soft'], bg: t.sheet, need: 4.5, level: 'body' },
    // Ruled paper textarea: focus indicator on paper
-   { name: 'accent focus on sheet',           fg: t.accent, bg: t.sheet, need: 3.0, level: 'large' }
+   { name: 'accent focus on sheet',           fg: t.accent, bg: t.sheet, need: 3.0, level: 'large' },
+   // --- Phase 4: home restyle (Phase 3) new pairs, both themes ---
+   // Step cards + compose-preview card: raised surface = --home-surface (= --surface-2)
+   { name: 'text on surface-2 (step title, preview)', fg: t.text,        bg: t['surface-2'], need: bodyNeed, level: 'body' },
+   { name: 'text-soft on surface-2 (step body, example, chip label)', fg: t['text-soft'], bg: t['surface-2'], need: bodyNeed, level: 'body' },
+   // Ember step icons on the raised card surface (large/UI, non-text 3.0)
+   { name: 'ember on surface-2 (step icon)',  fg: t.ember,       bg: t['surface-2'], need: 3.0, level: 'large' },
+   // Vault teaser: the 96px count is ember over its 20%-ember radial glow
+   // (vault-glow = glow colour composited over the page background).
+   { name: 'ember on vault glow (vault count)', fg: t.ember, bg: t['vault-glow'], need: 3.0, level: 'large' },
+   // Vault "Open the vault" outline button border (non-text 3.0)
+   { name: 'brass on bg (vault button border)', fg: t.brass,  bg: t.bg,  need: 3.0, level: 'large' },
+   // Specimen letter card: the card's paper face vs its 1px --line border
+   // is the edge that identifies the card against the raised band (1.4.11).
+   { name: 'line on surface-2 (specimen card edge)', fg: t.line, bg: t['surface-2'], need: 3.0, level: 'large' },
+   { name: 'sheet-ink on home-tint (highlight)',  fg: t['sheet-ink'], bg: t['home-tint'], need: 4.5, level: 'body' },
+   // Decorative tape strip: pure decoration, no WCAG contrast requirement.
+   { name: 'home-tape on sheet (decorative)',   fg: t['home-tape'], bg: t.sheet,       need: 1.0, level: 'deco' }
   ];
 }
 

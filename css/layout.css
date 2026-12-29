@@ -54,18 +54,27 @@
   min-height: 44px;
 }
 
+/* Ember circle badge with the cream "TC" monogram. --pill-active is cream
+   in both themes, so the mark stays legible on the ember disc in light mode. */
 .brand__emblem {
-  color: var(--text);
+  color: var(--pill-active);
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ember);
 }
 
+/* Wordmark in Fraunces — the mockup keeps it in title case. */
 .brand__name {
   font-family: var(--f-display);
-  font-size: 15px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--text-primary);
 }
 
 .brand:hover .brand__name {
@@ -144,6 +153,7 @@ html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
   font-weight: 500;
   letter-spacing: 0.15em;
   text-transform: uppercase;
+  /* Muted cream — the mockup's inactive nav state. */
   color: var(--text-soft);
   border-radius: var(--radius-pill);
   transition: color var(--dur) var(--ease),
@@ -302,6 +312,19 @@ html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
   max-width: 640px;
   margin: 0 auto;
   white-space: nowrap;
+}
+
+/* Hand-written closing line, above the mono colophon. The descendant form
+   outspecifics the `.site-footer p` rule above (which would otherwise keep
+   this line in mono at 12px, nowrap). */
+.site-footer .site-footer__script {
+  font-family: 'Pinyon Script', cursive;
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--text-soft);
+  white-space: normal;
+  margin-bottom: 10px;
 }
 
 @media (max-width: 768px) {

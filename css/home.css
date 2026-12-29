@@ -2,6 +2,17 @@
    TIME CAPSULE — Home (editorial layout)
    ============================================================ */
 
+/* Home-scoped decorative tokens. Surface/border alias the global
+   theme tokens so both themes track automatically; tape and tint are
+   fixed warm values chosen to read on the cream sheet in both themes
+   (final judgement in the Phase 4 contrast check). */
+#view-home {
+  --home-surface: var(--surface-2);
+  --home-border:  var(--line);
+  --home-tape:    #decba4;
+  --home-tint:    #f0c9af;
+}
+
 .home-intro {
   display: grid;
   /* Text column at ~46% of the container (~510px at 1440); dial gets the rest. */
@@ -36,16 +47,20 @@
   min-width: 0;
 }
 
+/* Hand-written greeting. Pinyon Script carries the mockup's Caveat-style
+   script note; kept small so it stays legible. */
 .home-intro__eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-family: var(--f-label);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-soft);
+  font-family: 'Pinyon Script', cursive;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 22px;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--ember);
+  transform: rotate(-1deg);
   /* Margin scales with available height */
   margin-bottom: clamp(16px, 2vh, 22px);
   white-space: nowrap;
@@ -100,10 +115,96 @@
   font-size: 18px;
   font-weight: 400;
   line-height: 32px;
-  color: var(--text);
+  color: color-mix(in srgb, var(--text) 80%, transparent);
   max-width: var(--measure);
   /* Margin scales with available height */
   margin-bottom: clamp(24px, 3vh, 32px);
+}
+
+/* Compose preview — a miniature letter inside the intro, drawn on the
+   raised surface. It is one real <button> (data-tc-action="compose");
+   the chips, rule and lines are decorative spans, not separate controls. */
+.home-intro__preview {
+  display: block;
+  width: 100%;
+  max-width: var(--measure);
+  box-sizing: border-box;
+  text-align: left;
+  background: var(--home-surface);
+  border: 1px solid var(--home-border);
+  border-radius: 18px;
+  padding: 20px 22px 24px;
+  cursor: pointer;
+  margin: 0 0 clamp(16px, 2vh, 24px);
+  transition: border-color var(--dur) var(--ease);
+}
+
+.home-intro__preview:hover {
+  border-color: var(--accent);
+}
+
+.home-intro__preview:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.home-intro__preview__label {
+  display: block;
+  font-family: var(--f-label);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  margin-bottom: 12px;
+}
+
+.home-intro__preview__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.home-intro__preview__chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--home-border);
+  font-family: var(--f-body);
+  font-size: 13px;
+  color: var(--text-soft);
+}
+
+/* Selected chip: filled cream pill, dark ink — the nav's active pill. */
+.home-intro__preview__chip--on {
+  background: var(--pill-active);
+  border-color: var(--pill-active);
+  color: var(--pill-ink);
+  font-weight: 600;
+}
+
+.home-intro__preview__rule {
+  display: block;
+  height: 1px;
+  background: var(--home-border);
+  margin: 16px 0 14px;
+}
+
+.home-intro__preview__salute {
+  display: block;
+  font-family: 'Pinyon Script', cursive;
+  font-size: 26px;
+  line-height: 1.3;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.home-intro__preview__lede {
+  display: block;
+  font-family: var(--f-body);
+  font-size: 18px;
+  color: var(--text-soft);
 }
 
 .home-intro__actions {
@@ -134,7 +235,7 @@
   align-items: center;
   gap: 8px;
   font-family: var(--f-body);
-  font-size: 14px;
+  font-size: 13px;
   color: var(--text-soft);
   margin: 0;
 }
@@ -188,11 +289,13 @@
      group edge). The -50% loop point therefore looks the same as
      any point inside a group. */
   padding: 14px 20px;
-  font-family: var(--f-label);
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  /* Scripted facts: Newsreader italic, no caps, softer tracking. */
+  font-family: var(--f-body);
+  font-style: italic;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--text-soft);
   white-space: nowrap;
 }
@@ -202,15 +305,15 @@
   flex: none;
 }
 
-/* Ticker separator dots — circular emblems between facts. */
+/* Ticker separators — ember ✦ glyphs between the facts. */
 .home-ticker__run .ticker-dot {
   display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ember);
-  margin: 0 6px;
   flex-shrink: 0;
+  font-family: var(--f-body);
+  font-style: normal;
+  font-size: 12px;
+  color: var(--ember);
+  margin: 0 6px;
 }
 
 /* Under reduced motion the strip must stay readable: one group shown,
@@ -224,11 +327,6 @@
   .home-ticker__run + .home-ticker__run {
     display: none;
   }
-}
-
-.home-ticker__run .ticker-dot {
-  color: var(--ember);
-  margin: 0 6px;
 }
 
 @keyframes ticker-scroll {
@@ -287,7 +385,8 @@
   margin: 16px 0 0;
 }
 
-/* Three quiet steps — ember dot on a thin line, italic numeral. */
+/* Three step cards on the raised surface, each with an ember icon and a
+   hand-written example line. */
 .home-steps {
   list-style: none;
   display: grid;
@@ -298,29 +397,20 @@
 
 .home-steps__item {
   position: relative;
-  padding: 20px 0 0 0;
-  border-top: 1px solid var(--line);
+  background: var(--home-surface);
+  border: 1px solid var(--home-border);
+  border-radius: 18px;
+  padding: 24px;
 }
 
-.home-steps__dot {
-  position: absolute;
-  top: -5px;
-  left: 0;
-  width: 9px;
-  height: 9px;
-  border-radius: var(--radius-pill);
-  background: var(--ember);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ember) 14%, transparent);
-}
-
-.home-steps__num {
+.home-steps__icon {
   display: block;
-  font-family: var(--f-display);
-  font-style: italic;
-  font-size: clamp(44px, 9vw, 72px);
   color: var(--ember);
-  margin: 0 0 28px;
-  line-height: 1;
+  margin-bottom: 20px;
+}
+
+.home-steps__icon svg {
+  display: block;
 }
 
 .home-steps__title {
@@ -338,6 +428,15 @@
   color: var(--text-soft);
   margin: 0;
   max-width: 34ch;
+}
+
+/* Hand-written example under each step — Pinyon, muted. */
+.home-steps__example {
+  font-family: 'Pinyon Script', cursive;
+  font-size: 19px;
+  line-height: 1.35;
+  color: var(--text-soft);
+  margin: 16px 0 0;
 }
 
 /* Specimen — card rotated -2deg. The band bleeds to the true screen edges;
@@ -367,16 +466,46 @@
 
 /* The card is capped so it always sits fully inside the column and the band. */
 .home-specimen__frame {
+  position: relative;
   background: var(--sheet);
   color: var(--sheet-ink);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: clamp(28px, 4vw, 40px);
-  box-shadow: var(--shadow-paper);
+  /* The first shadow is the card's own drop shadow; the stacked pair fakes
+     the second sheet lying behind: an offset block of the sheet colour,
+     with a 1px hairline ring one pixel in so the back sheet has an edge. */
+  box-shadow: var(--shadow-paper),
+              10px 12px 0 -2px var(--sheet),
+              10px 12px 0 -1px var(--line);
   margin: 0;
   max-width: 580px;
   justify-self: start;
   transform: rotate(-2deg);
+}
+
+/* Tape strip across the top of the card. */
+.home-specimen__frame::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 96px;
+  height: 24px;
+  background: var(--home-tape);
+  opacity: 0.9;
+  transform: translateX(-50%) rotate(2deg);
+}
+
+.home-specimen__tag {
+  display: block;
+  font-family: var(--f-label);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sheet-ink-soft);
+  margin: 0 0 14px;
 }
 
 .home-specimen__meta {
@@ -412,6 +541,14 @@
   line-height: 0.85;
   padding: 4px 12px 0 0;
   color: var(--wax);
+}
+
+/* Tinted highlight on the phrase the mockup marks up. */
+.home-specimen__hl {
+  background: var(--home-tint);
+  border-radius: 2px;
+  padding: 0 3px;
+  color: var(--sheet-ink);
 }
 
 .home-specimen__aside {
