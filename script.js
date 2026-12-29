@@ -104,6 +104,7 @@
     el.toast            = document.getElementById('toast');
     el.homeVaultCount = document.getElementById('homeVaultCount');
     el.homeVaultLabel = document.getElementById('homeVaultLabel');
+    el.homeVaultSub = document.getElementById('homeVaultSub');
     el.homePostmarkDate = document.getElementById('homePostmarkDate');
     el.homeEnvelope   = document.getElementById('homeEnvelope');
     el.navToggle      = document.querySelector('.nav-toggle');
@@ -453,7 +454,12 @@
       return s === 'waiting' || s === 'ready';
     }).length;
     el.homeVaultCount.textContent = String(n);
-    if (el.homeVaultLabel) el.homeVaultLabel.textContent = n === 1 ? 'letter is waiting in your vault' : 'letters are waiting in your vault';
+    if (el.homeVaultLabel) {
+      el.homeVaultLabel.textContent = n === 0 ? 'Your vault is empty.' : (n === 1 ? 'letter is waiting in your vault' : 'letters are waiting in your vault');
+    }
+    if (el.homeVaultSub) {
+      el.homeVaultSub.textContent = n === 0 ? "Seal your first letter and it will wait here." : 'Your letters stay locked until their unlock dates.';
+    }
   }
 
   function initHomeEnvelope() {
@@ -500,15 +506,33 @@
 
   function initNavToggle() {
     if (!el.navToggle || !el.siteNav) return;
+
+    function setNavOpen(open) {
+      el.siteNav.classList.toggle('is-open', open);
+      el.navToggle.classList.toggle('is-open', open);
+      el.navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
     el.navToggle.addEventListener('click', () => {
-      const isOpen = el.siteNav.classList.toggle('is-open');
-      el.navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      setNavOpen(!el.siteNav.classList.contains('is-open'));
     });
+
     el.navLinks.forEach(link => {
-      link.addEventListener('click', () => {
-        el.siteNav.classList.remove('is-open');
-        el.navToggle.setAttribute('aria-expanded', 'false');
-      });
+      link.addEventListener('click', () => setNavOpen(false));
+    });
+
+    // Close on Escape or a tap outside the panel + toggle button.
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && el.siteNav.classList.contains('is-open')) {
+        setNavOpen(false);
+        el.navToggle.focus();
+      }
+    });
+    document.addEventListener('click', e => {
+      if (!el.siteNav.classList.contains('is-open')) return;
+      const inside = e.target.closest && e.target.closest('.site-nav');
+      const onToggle = e.target.closest && e.target.closest('.nav-toggle');
+      if (!inside && !onToggle) setNavOpen(false);
     });
   }
 
